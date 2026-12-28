@@ -22,14 +22,14 @@ Working with a coding agent? The project's rules for it are in [AGENTS.md](AGENT
 
 ### Running the tests
 
-CI runs the first five on every pull request and every push to main (not for changes to docs and markdown alone), without a graphics card. To keep it quick, its hover and reaction tests take a short list of wallpapers, one for each kind of renderer (`AFTERGLOW_SCENE` in `.github/workflows/tests.yml`); run on your own computer, the same commands test every wallpaper. So run `bun run test:logic` and `bun run test:reactions` yourself when you change a wallpaper or anything they share, and before a release.
+CI runs the first five on every pull request and every push to main (not for changes to docs and markdown alone), without a graphics card. A pull request runs on Windows only; the Mac's tests and build run on main, or on a branch when you start them there (Actions → tests or build → Run workflow): do that for a change to Mac code. To keep it quick, its hover and reaction tests take a short list of wallpapers, one for each kind of renderer (`AFTERGLOW_SCENE` in `.github/workflows/tests.yml`); run on your own computer, the same commands test every wallpaper. So run `bun run test:logic` and `bun run test:reactions` yourself when you change a wallpaper or anything they share, and before a release.
 
 | Command | What it checks |
 |---|---|
 | `cargo test --manifest-path src-tauri/Cargo.toml --lib` | the app's unit tests |
 | `bun run test:logic` | the wallpapers' logic: waiting apps, hover-to-dismiss on a simulated clock, corners layout, cursor mapping, old settings files |
 | `bun run test:pictures` | every wallpaper's stills, GPU and CPU, against the reference pictures ([test-references/README.md](test-references/README.md)) |
-| `bun run test:reactions` | messages, waiting apps and flashes drawn where and when they should be |
+| `bun run test:reactions` | on the graphics card: messages, waiting apps and flashes drawn where and when they should be, hover-to-dismiss |
 | `bun run test:settings` | the Settings window in headless Chrome or Edge (`CHROME_PATH` to pick one): every page shows, every choice takes and is still there after a reload, no script errors |
 | `bun run test:app -- -Exe <copy> -Identifier <id>` | Windows: a release build driven through the local endpoint (start, every wallpaper, signals, pause, quit) |
 | `bun run test:perf -- -Exe <copy> -Identifier <id>` | Windows: memory and CPU per wallpaper, to a CSV |
