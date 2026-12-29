@@ -159,7 +159,7 @@ fn fs_light(@builtin(position) pos: vec4f) -> LightOut {
     // the wash: the surface's light, melting into the haze with distance
     wash = haze * (1.0 - fog) * HAZE + deep * fog * 0.7 + sky_c * lum * 0.34 + sun_c * glint * 0.12;
     g = glint;
-    col = mix(sky_c, sun_c, clamp(glint * 0.6, 0.0, 1.0));
+    col = mix(sky_c, sun_c, clamp(glint * 0.6, 0.0, select(1.0, 0.35, TH_LIGHT)));
     if (rk > 0.05) {
       col = mix(col, rc, clamp(rk * 2.2, 0.0, 1.0));
       wash += rc * rk * 0.06;

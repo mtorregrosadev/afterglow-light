@@ -42,7 +42,7 @@ fn fs_light(@builtin(position) pos: vec4f) -> @location(0) vec4f {
 /// textures it reads, bound as `ins` says (texture numbers start at 1: 0 is the light).
 #[allow(clippy::too_many_arguments)]
 pub fn lit(gpu: &Gpu, to: Target, name: &str, font: FontSize, glyphs: &str, flags: Flags, wgsl: &str, extra: Vec<wgpu::TextureView>, ins: &'static [(u32, usize)]) -> Layers {
-    let dims = Dims::new(to.px_w, to.px_h, to.dpr, font);
+    let dims = Dims::new(to.px_w, to.px_h, to.dpr, font.dense(to.theme.density));
     let head = consts(flags, false);
     let parts = [include_str!("../common.wgsl"), &head, include_str!("../night.wgsl"), wgsl, LIGHT_PASS];
     // full floats: the dithered cut-off for fading light needs them exact
@@ -50,7 +50,7 @@ pub fn lit(gpu: &Gpu, to: Target, name: &str, font: FontSize, glyphs: &str, flag
         PassSpec { entry: "fs_light", uniform: true, out: &[0], ins, atlas: None, sampler: None },
         PassSpec { entry: "fs_glyph", uniform: true, out: &[], ins: &[(1, 0)], atlas: Some(2), sampler: None },
     ];
-    Layers::new(gpu, to.format, dims, name, &parts, glyphs, &[TexSpec { size: None, format: FULL }], extra, &passes, X_LEN)
+    Layers::new(gpu, to, dims, name, &parts, glyphs, &[TexSpec { size: None, format: FULL }], extra, &passes, X_LEN)
 }
 
 /// A grid of characters a scene fills in each frame (cells.js cellBuffer),
@@ -80,7 +80,7 @@ fn q4(v: f64) -> u8 {
 impl Grid {
     /// `glyphs`: every character the scene draws. `gpu`: None draws on the CPU.
     pub fn new(gpu: Device, to: Target, name: &str, font: FontSize, glyphs: &str, flags: Flags) -> Grid {
-        let mut dims = Dims::new(to.px_w, to.px_h, to.dpr, font);
+        let mut dims = Dims::new(to.px_w, to.px_h, to.dpr, font.dense(to.theme.density));
         dims.fill = flags.fill;
         let (cols, rows) = (dims.cols as usize, dims.rows as usize);
         let draws = match gpu {
@@ -98,12 +98,12 @@ impl Grid {
                 let head = consts(Flags { direct: true, ..flags }, true);
                 let parts = [include_str!("../common.wgsl"), &head, include_str!("../night.wgsl")];
                 let passes = [PassSpec { entry: "fs_glyph", uniform: true, out: &[], ins: &[(1, 0)], atlas: Some(2), sampler: None }];
-                let layers = Layers::new(gpu, to.format, dims, name, &parts, glyphs, &[], vec![texture.create_view(&Default::default())], &passes, X_LEN);
+                let layers = Layers::new(gpu, to, dims, name, &parts, glyphs, &[], vec![texture.create_view(&Default::default())], &passes, X_LEN);
                 GridDraws::Gpu(layers, texture)
             }
             None => {
                 let atlas = atlas_pixels(&dims, glyphs, FONT_BOLD);
-                GridDraws::Cpu(cpu::cells::Cells::new(&atlas, glyphs.chars().count().max(1), &dims, flags.crt, true, flags.soft))
+                GridDraws::Cpu(cpu::cells::Cells::new(&atlas, glyphs.chars().count().max(1), &dims, flags.crt, true, flags.soft).themed(to.theme))
             }
         };
         Grid { dims, cols, rows, cell: vec![0; cols * rows * 4], glyphs: glyphs.chars().collect(), draws }
@@ -116,7 +116,7 @@ impl Grid {
     pub fn lit_cpu(to: Target, name: &str, font: FontSize, glyphs: &str, flags: Flags) -> Grid {
         let mut grid = Grid::new(None, to, name, font, glyphs, flags);
         let atlas = atlas_pixels(&grid.dims, glyphs, FONT_BOLD);
-        grid.draws = GridDraws::Cpu(cpu::cells::Cells::new(&atlas, glyphs.chars().count().max(1), &grid.dims, flags.crt, false, flags.soft));
+        grid.draws = GridDraws::Cpu(cpu::cells::Cells::new(&atlas, glyphs.chars().count().max(1), &grid.dims, flags.crt, false, flags.soft).themed(to.theme));
         grid
     }
 

@@ -956,7 +956,7 @@ fn run(options: Options, mut scene: &'static Scene, rx: Receiver<Msg>, calls: Ca
         config.present_mode = wgpu::PresentMode::Fifo;
         config.desired_maximum_frame_latency = 1;
         part.surface.configure(&device, &config);
-        let target = Target { format, px_w: w, px_h: h, dpr: scale };
+        let target = Target { format, px_w: w, px_h: h, dpr: scale, theme: crate::theme::Theme::from_opts(&opts) };
         if forced("panic-start") {
             panic!("a wallpaper panicked while being made (AFTERGLOW_FAIL=panic-start)");
         }
@@ -966,8 +966,7 @@ fn run(options: Options, mut scene: &'static Scene, rx: Receiver<Msg>, calls: Ca
     }
     let format = monitors.first().map_or(wgpu::TextureFormat::Bgra8Unorm, |m| m.target.format);
     let mut overlay = Overlay::new(Some(&Gpu { device: &device, queue: &queue }), format, monitors.len(), state, act, toggle);
-    let tint_of = |opts: &Opts| opts.get("tint").cloned().unwrap_or_default();
-    overlay.set_wall(scene.name, &tint_of(&opts));
+    overlay.set_wall(scene.name, &opts);
     if options.stats {
         println!("{} monitor(s) ready: {:?} MB", monitors.len(), memory_mb());
     }
@@ -1028,8 +1027,9 @@ fn run(options: Options, mut scene: &'static Scene, rx: Receiver<Msg>, calls: Ca
                         scene = s;
                         opts = new_opts;
                         pacer.set_fps(cap(fps, scene));
-                        overlay.set_wall(scene.name, &tint_of(&opts));
+                        overlay.set_wall(scene.name, &opts);
                         for m in &mut monitors {
+                            m.target.theme = crate::theme::Theme::from_opts(&opts);
                             m.painter = (scene.make)(&Gpu { device: &device, queue: &queue }, m.target, &opts);
                             m.picture = None;
                         }
@@ -1058,7 +1058,7 @@ fn run(options: Options, mut scene: &'static Scene, rx: Receiver<Msg>, calls: Ca
         if lost.load(Ordering::Relaxed) || (now > 3.0 && forced("lost")) {
             return Err(format!("the graphics device was lost{}", if forced("lost") { " (AFTERGLOW_FAIL)" } else { "" }));
         }
-        clock += (now - clock_at).min(0.1);
+        clock += (now - clock_at).min(0.1) * monitors.first().map_or(1.0, |m| m.target.theme.speed) as f64;
         clock_at = now;
         let t = crate::motion::scene_time(clock);
         apps.quiet = crate::motion::reduced();

@@ -558,7 +558,7 @@ impl Card {
                     };
                     t.ty.text(&mut canvas, chr, pad + x as f32 * cw, pad + y as f32 * ch, ch, &st);
                 }
-                self.ring_pic = Some((t.quads.tex(t.gpu, &canvas.finish(sigma)), pad, n));
+                self.ring_pic = Some((t.lit(canvas.finish(sigma)), pad, n));
                 out.changed = true;
             }
         }

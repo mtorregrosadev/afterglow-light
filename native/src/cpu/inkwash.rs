@@ -14,6 +14,7 @@
 use super::glyphs::{Cover, level_u8};
 use super::{Frame, in_bands};
 use crate::gpu::AtlasPixels;
+use crate::theme::Theme;
 
 /// Full light in the whole-number maths: a byte (255) times 256
 pub const ONE: f32 = 255.0 * 256.0;
@@ -44,12 +45,19 @@ pub struct Glyphs {
     cw: f32,
     ch: f32,
     dpr: f32,
+    pub theme: Theme,
 }
 
 impl Glyphs {
     pub fn new(atlas: AtlasPixels, ink: [f32; 2], cw: f32, ch: f32, dpr: f32) -> Glyphs {
         let (cwd, chd) = ((cw * dpr).round().max(1.0) as usize, (ch * dpr).round().max(1.0) as usize);
-        Glyphs { atlas, cover: Cover::new(ink), cwd, chd, cw, ch, dpr }
+        Glyphs { atlas, cover: Cover::new(ink), cwd, chd, cw, ch, dpr, theme: Theme::default() }
+    }
+
+    /// Drawn on `theme`'s background
+    pub fn themed(mut self, theme: Theme) -> Glyphs {
+        self.theme = theme;
+        self
     }
 
     /// The whole frame: the wash, plus `inks[cell]`'s glyph in each cell.
@@ -83,6 +91,7 @@ impl Glyphs {
         };
         // each cell's ink: its weight level, and its colour times 256/255 (so colour x coverage(0..255) is in 1/65280ths)
         let ink_of = |ink: Ink| (level_u8(ink.rgb[0], ink.rgb[1], ink.rgb[2]), ink.rgb.map(|v| ((v as u32 * 256 + 127) / 255) as i32));
+        let themed = self.theme.on();
         in_bands(&mut frame.px, w, |y0, band| {
             let mut line = vec![0i32; 3 * w];
             // the two rows of cells blended across that the current pixel row lies between
@@ -112,7 +121,7 @@ impl Glyphs {
                 // the characters: this pixel row is row `ly` of its cells
                 let row = (y / self.chd).min(rows - 1);
                 let ly = y - row * self.chd;
-                if ly < self.atlas.slot_h {
+                if !themed && ly < self.atlas.slot_h {
                     let glyph_row = &self.atlas.px[ly * self.atlas.w..(ly + 1) * self.atlas.w];
                     for c in 0..cols {
                         let ink = inks[row * cols + c];
@@ -135,12 +144,45 @@ impl Glyphs {
                     }
                 }
                 extra(y, &mut line);
+                if themed {
+                    let ly = y - row * self.chd;
+                    self.lay(out, &line, &inks[row * cols..(row + 1) * cols], ly);
+                    continue;
+                }
                 for (o, p) in out.iter_mut().zip(line.chunks_exact(3)) {
                     let b = |v: i32| ((v + 128) >> 8).clamp(0, 255) as u32;
                     *o = b(p[0]) << 16 | b(p[1]) << 8 | b(p[2]);
                 }
             }
         });
+    }
+}
+
+impl Glyphs {
+    /// A row of pixels with the theme (theme.wgsl `surface`): `light` is the
+    /// wash and blooms behind (1/65280ths), `inks` the row's characters, `ly`
+    /// the pixel row inside its cells
+    fn lay(&self, out: &mut [u32], light: &[i32], inks: &[Ink], ly: usize) {
+        let theme = self.theme;
+        let paper = theme.light();
+        // each pixel's character: its colour and coverage
+        let mut chars = vec![([0.0f32; 3], 0.0f32); out.len()];
+        if ly < self.atlas.slot_h {
+            let glyph_row = &self.atlas.px[ly * self.atlas.w..(ly + 1) * self.atlas.w];
+            for (c, ink) in inks.iter().enumerate().filter(|(_, i)| i.slot != 0) {
+                let level = level_u8(ink.rgb[0], ink.rgb[1], ink.rgb[2]);
+                let q = ink.rgb.map(|v| v as f32 / 255.0);
+                let from = (ink.slot as usize - 1) * self.atlas.slot_w;
+                for (lx, o) in chars.iter_mut().skip(c * self.cwd).take(self.cwd).enumerate() {
+                    *o = (q, self.cover.get(level, glyph_row[from + lx]) as f32 / 255.0);
+                }
+            }
+        }
+        for ((o, p), &(q, cover)) in out.iter_mut().zip(light.chunks_exact(3)).zip(&chars) {
+            let wash = [p[0], p[1], p[2]].map(|v| v as f32 / ONE);
+            let v = if paper || cover > 0.0 || wash != [0.0; 3] { theme.surface(wash, q, cover) } else { theme.bg };
+            *o = super::pack(super::byte(v[0]), super::byte(v[1]), super::byte(v[2]));
+        }
     }
 }
 

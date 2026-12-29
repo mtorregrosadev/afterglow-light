@@ -208,7 +208,7 @@ pub fn still(h: &Headless, scene: &crate::scenes::Scene, opts: &crate::scenes::O
     let mut opts = opts.clone();
     opts.insert("still".into(), "1".into());
     let gpu = h.gpu();
-    let mut painter = (scene.make)(&gpu, crate::scenes::Target { format: FORMAT, px_w, px_h, dpr }, &opts);
+    let mut painter = (scene.make)(&gpu, crate::scenes::Target { format: FORMAT, px_w, px_h, dpr, theme: crate::theme::Theme::from_opts(&opts) }, &opts);
     let picture = h.picture(px_w, px_h);
     painter.paint(&gpu, &picture.view, &crate::scenes::Look { t, now, apps, cursor: None });
     h.read(&picture)

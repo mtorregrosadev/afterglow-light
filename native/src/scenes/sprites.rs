@@ -1150,7 +1150,7 @@ mod tests {
     fn a_ready_background_draws_the_same_pixels() {
         let (w, h) = (900u32, 500u32);
         for dpr in [1.0f32, 1.5] {
-            let to = Target { format: wgpu::TextureFormat::Bgra8Unorm, px_w: w, px_h: h, dpr };
+            let to = Target { format: wgpu::TextureFormat::Bgra8Unorm, px_w: w, px_h: h, dpr, theme: Default::default() };
             let (cw, ch) = (w as f32 / dpr, h as f32 / dpr);
             let px = 22.0;
             let dims = Dims { w: cw, h: ch, dpr, font_px: px, cw: px * 0.6, ch: px, cols: (cw / (px * 0.6)).ceil() as u32, rows: (ch / px).ceil() as u32, fill: false };

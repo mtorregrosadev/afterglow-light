@@ -604,14 +604,14 @@ impl Corner {
             let colour = if bright { WHITE } else { ink.fg };
             let key = format!("{:.0}{colour:?}{:?}{}", self.arc * d, ink.glow, self.place);
             if self.arc_pic.as_ref().is_none_or(|p| p.1 != key) {
-                self.arc_pic = Some((t.quads.tex(t.gpu, &arc_bitmap(self.arc * d, 3.0 * d, &self.place, colour, ink.glow)), key));
+                self.arc_pic = Some((t.lit(arc_bitmap(self.arc * d, 3.0 * d, &self.place, colour, ink.glow)), key));
                 out.changed = true;
             }
         }
         if self.light_a > 0.0 {
             let key = format!("{:?}{}{d}", ink.glow, self.place);
             if self.light_pic.as_ref().is_none_or(|p| p.1 != key) {
-                self.light_pic = Some((t.quads.tex(t.gpu, &light_bitmap(GLOW_BOX * d, &self.place, ink.glow)), key));
+                self.light_pic = Some((t.lit(light_bitmap(GLOW_BOX * d, &self.place, ink.glow)), key));
             }
         }
 

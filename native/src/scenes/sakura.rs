@@ -38,6 +38,13 @@ struct Palette {
 }
 /// palettes.js SAKURA
 fn palette(opts: &Opts) -> Palette {
+    if let Some((p, a)) = crate::theme::duo(opts) {
+        use crate::theme::{between, pale};
+        let wide = |c: [f32; 3]| c.map(f64::from);
+        let dim = |c: [f32; 3], k: f32| wide(c.map(|v| v * k));
+        let mid = between(p, a, 0.5);
+        return Palette { pale: wide(pale(p, 0.7)), petal: wide(pale(p, 0.3)), deep: wide(p), heart: wide(mid), bark: dim(mid, 0.55), leaf: dim(a, 0.55), moon: wide(pale(a, 0.8)), anther: wide(a) };
+    }
     match opts.get("tint").map(String::as_str) {
         Some("cool") => Palette { pale: [0.9, 0.95, 1.0], petal: [0.72, 0.82, 1.0], deep: [0.5, 0.58, 0.95], heart: [0.6, 0.55, 1.0], bark: [0.45, 0.48, 0.58], leaf: [0.3, 0.48, 0.45], moon: [0.85, 0.92, 1.0], anther: [0.95, 0.97, 1.0] },
         Some("warm") => Palette { pale: [1.0, 0.9, 0.8], petal: [1.0, 0.68, 0.55], deep: [0.98, 0.45, 0.38], heart: [1.0, 0.5, 0.3], bark: [0.62, 0.42, 0.32], leaf: [0.5, 0.48, 0.2], moon: [1.0, 0.9, 0.75], anther: [1.0, 0.8, 0.4] },

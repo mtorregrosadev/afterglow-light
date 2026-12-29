@@ -7,12 +7,14 @@
 use super::glyphs::{CellMasks, level_u8};
 use super::{Frame, in_bands, pack};
 use crate::gpu::{AtlasPixels, Dims, INK};
+use crate::theme::Theme;
 
 pub struct Cells {
     masks: CellMasks,
     pub cols: usize,
     pub rows: usize,
     crt: Option<Crt>,
+    theme: Theme,
 }
 
 /// The CRT look, worked out for one size of picture
@@ -52,11 +54,20 @@ impl Cells {
         let (w, h) = ((d.cw * d.dpr).round().max(1.0) as usize, (d.ch * d.dpr).round().max(1.0) as usize);
         let masks = CellMasks::new(atlas, glyphs, w, h, *INK, direct, soft);
         let crt = crt.then(|| Crt { dpr: d.dpr, mid: (0.5 * d.w, 0.5 * d.h), scale: (std::f32::consts::FRAC_1_SQRT_2 * d.w, std::f32::consts::FRAC_1_SQRT_2 * d.h) });
-        Cells { masks, cols: d.cols as usize, rows: d.rows as usize, crt }
+        Cells { masks, cols: d.cols as usize, rows: d.rows as usize, crt, theme: Theme::default() }
+    }
+
+    /// Drawn on `theme`'s background
+    pub fn themed(mut self, theme: Theme) -> Cells {
+        self.theme = theme;
+        self
     }
 
     /// Draw the grid (`cell`: 4 bytes a cell, row by row) over the whole frame
     pub fn draw(&self, frame: &mut Frame, cell: &[u8]) {
+        if self.theme.on() {
+            return self.draw_themed(frame, cell);
+        }
         let (fw, cw, ch) = (frame.w, self.masks.w, self.masks.h);
         let (cols, rows) = (self.cols, self.rows);
         in_bands(&mut frame.px, fw, |y0, band| {
@@ -95,6 +106,62 @@ impl Cells {
                             v = v.map(|v| (v as f32 * f + 0.5) as u32);
                         }
                         line[x] = pack(v[0] as u8, v[1] as u8, v[2] as u8);
+                    }
+                }
+            }
+        });
+    }
+
+    /// The same with the theme (night.wgsl `fs_glyph` with theme.wgsl `surface`)
+    fn draw_themed(&self, frame: &mut Frame, cell: &[u8]) {
+        let (fw, cw, ch) = (frame.w, self.masks.w, self.masks.h);
+        let (cols, rows) = (self.cols, self.rows);
+        let theme = self.theme;
+        let light = theme.light();
+        let bg = theme.ground([0.0; 3]);
+        let ground = if light { bg } else { theme.surface([0.0; 3], [0.0; 3], 0.0) };
+        let blank = pack(super::byte(ground[0]), super::byte(ground[1]), super::byte(ground[2]));
+        // how much of a pixel a glyph's coverage takes on paper
+        let thick: [f32; 256] = std::array::from_fn(|m| (m as f32 / 255.0).powf(0.7));
+        in_bands(&mut frame.px, fw, |y0, band| {
+            band.fill(blank);
+            for by in 0..band.len() / fw {
+                let y = y0 + by;
+                let (r, ly) = (y / ch, y % ch);
+                if r >= rows {
+                    continue;
+                }
+                let line = &mut band[by * fw..(by + 1) * fw];
+                let crt = self.crt.as_ref().filter(|_| !light).map(|c| (c, c.row(y)));
+                for c in 0..cols {
+                    let k = (r * cols + c) * 4;
+                    let slot = cell[k + 3];
+                    if slot == 0 {
+                        continue;
+                    }
+                    let (q0, q1, q2) = (cell[k], cell[k + 1], cell[k + 2]);
+                    let q = [q0, q1, q2].map(|v| v as f32 / 255.0);
+                    // the cell's ink (paper), or its graded light (a dark colour)
+                    let (ink, op) = if light { theme.ink(q) } else { (theme.grade(q), 1.0) };
+                    let mask = &self.masks.get(slot as usize - 1, level_u8(q0, q1, q2))[ly * cw..(ly + 1) * cw];
+                    let x0 = c * cw;
+                    for (lx, &m) in mask.iter().enumerate() {
+                        let x = x0 + lx;
+                        if x >= fw {
+                            break;
+                        }
+                        if m == 0 {
+                            continue;
+                        }
+                        let v: [f32; 3] = if light {
+                            let a = thick[m as usize] * op;
+                            std::array::from_fn(|i| bg[i] + (ink[i] - bg[i]) * a)
+                        } else {
+                            let dim = crt.as_ref().map_or(1.0, |(crt, (scan, dy2))| scan * crt.at(x, *dy2));
+                            let a = m as f32 / 255.0;
+                            std::array::from_fn(|i| theme.bg[i] + (ink[i] * a * dim).clamp(0.0, 1.0) * (1.0 - theme.bg[i]))
+                        };
+                        line[x] = pack(super::byte(v[0]), super::byte(v[1]), super::byte(v[2]));
                     }
                 }
             }

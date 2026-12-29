@@ -128,7 +128,7 @@ impl Offscreen {
         if w == 0 || h == 0 {
             return Err(format!("a picture {w}x{h} px has nothing in it"));
         }
-        let to = target(w, h, dpr);
+        let to = Target { theme: crate::theme::Theme::from_opts(opts), ..target(w, h, dpr) };
         // a wallpaper that panics while it's made comes back as an error, not a crash
         let made = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| -> Result<Preview, String> {
             Ok(match self.choose(scene, opts, w, h)? {
@@ -180,7 +180,7 @@ enum Use {
 }
 
 fn target(w: u32, h: u32, dpr: f32) -> Target {
-    Target { format: headless::FORMAT, px_w: w, px_h: h, dpr }
+    Target { format: headless::FORMAT, px_w: w, px_h: h, dpr, theme: Default::default() }
 }
 
 /// A wallpaper kept drawing off screen (`Offscreen::preview`)
@@ -330,7 +330,7 @@ impl Offscreen {
             Out::Cpu(_) => (Overlay::new(None, headless::FORMAT, 1, ask, act, Box::new(|| {})), CornersOut::Cpu(Frame::new(w as usize, h as usize))),
         };
         let mut corners = Corners { preview, overlay, view, state, out, start: std::time::Instant::now(), ahead: 0.0 };
-        corners.overlay.set_wall(name, opts.get("tint").map_or("", String::as_str));
+        corners.overlay.set_wall(name, opts);
         corners.overlay.set_hue(0, corners.preview.hue());
         Ok(corners)
     }

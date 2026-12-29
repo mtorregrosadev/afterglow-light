@@ -71,6 +71,8 @@ pub struct Target {
     pub px_h: u32,
     /// the monitor's display scale: characters keep their size in CSS px
     pub dpr: f32,
+    /// the background and how light lands on it (theme.rs)
+    pub theme: crate::theme::Theme,
 }
 
 pub trait Painter {
@@ -252,7 +254,7 @@ mod tests {
             for (w, h, dpr) in [(480, 270, 1.0), (270, 480, 1.0), (640, 360, 2.0)] {
                 // (a still: a wallpaper that fades in shows its whole picture at once)
                 let opts = Opts::from([("still".to_string(), "1".to_string())]);
-                let to = Target { format: wgpu::TextureFormat::Rgba8Unorm, px_w: w, px_h: h, dpr };
+                let to = Target { format: wgpu::TextureFormat::Rgba8Unorm, px_w: w, px_h: h, dpr, theme: Default::default() };
                 let mut painter = scene.make_cpu(to, &opts).unwrap_or_else(|| panic!("{} has no CPU painter", scene.name));
                 let mut frame = Frame::new(w as usize, h as usize);
                 for t in [20.0, 30.0] {

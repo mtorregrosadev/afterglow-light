@@ -38,10 +38,10 @@ impl Lumen {
     /// the light behind them is
     pub fn new(gpu: Device, to: Target, name: &str, vs: &str, rows: f32, glow: f32) -> Lumen {
         let tall = to.px_h as f32 / (1.1 * to.px_w as f32);
-        let dims = Dims::new(to.px_w, to.px_h, to.dpr, FontSize { rows: rows * tall.max(1.0), min: 5.0, max: f32::INFINITY, line: 1.02 });
+        let dims = Dims::new(to.px_w, to.px_h, to.dpr, FontSize { rows: rows * tall.max(1.0), min: 5.0, max: f32::INFINITY, line: 1.02 }.dense(to.theme.density));
         let draws = match gpu {
             Some(gpu) => Draws::Gpu(Box::new(OnCard::new(gpu, to, name, vs, dims))),
-            None => Draws::Cpu(Box::new(cpu::Picture::new(dims))),
+            None => Draws::Cpu(Box::new(cpu::Picture::new(dims, to.theme))),
         };
         Lumen { dims, glow, draws }
     }
@@ -98,7 +98,7 @@ impl OnCard {
             PassSpec { entry: "fs_light", uniform: true, out: &[0], ins: &[(3, 3)], atlas: None, sampler: None },
             PassSpec { entry: "fs_picture", uniform: true, out: &[], ins: &[(1, 0), (6, 2)], atlas: Some(2), sampler: BLEND },
         ];
-        let layers = Layers::new(gpu, to.format, dims, name, &parts, GLYPHS, &made, vec![points.acc.clone()], &passes, night::X_LEN);
+        let layers = Layers::new(gpu, to, dims, name, &parts, GLYPHS, &made, vec![points.acc.clone()], &passes, night::X_LEN);
         OnCard { points, layers }
     }
 }

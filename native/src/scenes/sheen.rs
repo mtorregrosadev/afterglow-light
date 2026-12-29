@@ -88,8 +88,8 @@ const PASSES: &[PassSpec] = &[
 
 /// The CPU version: the same `frame`, the same character size, sheen/cpu.rs drawing
 fn make_cpu(to: Target, size: FontSize, glyphs: &str, frame: fn(&Dims, &Look, &Setup) -> Out, setup: Setup, scene: cpu::Scene) -> Option<Box<dyn Painter>> {
-    let dims = Dims::new(to.px_w, to.px_h, to.dpr, size);
-    Some(Box::new(cpu::SheenCpu::new(dims, glyphs, frame, setup, scene)))
+    let dims = Dims::new(to.px_w, to.px_h, to.dpr, size.dense(to.theme.density));
+    Some(Box::new(cpu::SheenCpu::new(dims, glyphs, frame, setup, scene, to.theme)))
 }
 
 /// small, dense characters: about 150 rows a screen
@@ -100,9 +100,9 @@ const PLAIN: &str = "const SPECKS = 0.0;\nconst DITHER = false;\n";
 
 /// `glyphs`: one atlas slot each: strokes `.-/|=`, or a ramp from faint to bright
 fn make(gpu: &Gpu, to: Target, name: &str, wgsl: &str, glyphs: &str, frame: fn(&Dims, &Look, &Setup) -> Out, setup: Setup) -> Box<dyn Painter> {
-    let dims = Dims::new(to.px_w, to.px_h, to.dpr, SIZE);
+    let dims = Dims::new(to.px_w, to.px_h, to.dpr, SIZE.dense(to.theme.density));
     let parts = [include_str!("../common.wgsl"), include_str!("../sheen.wgsl"), PLAIN, wgsl];
-    Box::new(Sheen { layers: Layers::new(gpu, to.format, dims, name, &parts, glyphs, &[CELLS; 4], vec![], PASSES, 32), frame, setup })
+    Box::new(Sheen { layers: Layers::new(gpu, to, dims, name, &parts, glyphs, &[CELLS; 4], vec![], PASSES, 32), frame, setup })
 }
 
 /// The shader's block: the scene's 8 vec4, then the reactions' places and colours, 12 each

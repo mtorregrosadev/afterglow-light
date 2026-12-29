@@ -69,10 +69,12 @@ fn screenCol(css: vec2f, c: vec2i, g: f32) -> vec3f {
         continue;
       }
       let sc = textureLoad(L2, n, 0);
-      let scol = mix(sc.rgb, vec3f(1.0), 0.45 * whiteOf(sc.a));
+      let scol = mix(sc.rgb, vec3f(1.0), select(0.45 * whiteOf(sc.a), 0.0, TH_LIGHT));
       col += scol * (0.6 * a.y * bloomAt(a.y, a.z, css - (vec2f(n) + 0.5) * u.cell));
     }
   }
+  var lit = vec3f(0.0); // the character's colour, and how much of the pixel it covers
+  var cover = 0.0;
   // the cell's character by brightness, so a highlight has a hot middle and a dim rim
   if (g > 0.07) {
     var slot = 6.0;
@@ -92,11 +94,14 @@ fn screenCol(css: vec2f, c: vec2i, g: f32) -> vec3f {
     let lc = textureLoad(L2, c, 0);
     let gcol = lc.rgb;
     var ink = gcol * (0.3 + 0.7 * clamp(g * 0.9, 0.0, 1.0));
-    ink = mix(ink, vec3f(1.0), clamp((g - 1.2) * 0.6, 0.0, 0.85) * whiteOf(lc.a));
+    if (!TH_LIGHT) {
+      ink = mix(ink, vec3f(1.0), clamp((g - 1.2) * 0.6, 0.0, 0.85) * whiteOf(lc.a));
+    }
     let q = clamp(floor(ink * 255.0 / 6.0 + 0.5) * 6.0, vec3f(0.0), vec3f(255.0)) / 255.0; // colours in steps of 6, like the web's
     let local = (css - vec2f(c) * u.cell) * u.dpr;
     let raw = textureLoad(atlas, vec2i(i32(slot * u.atlas.x + local.x), i32(local.y)), 0).r;
-    col += q * glyphCover(raw, q, u.ink);
+    cover = glyphCover(raw, q, u.ink);
+    lit = q;
   }
-  return col;
+  return surface(col, lit, cover);
 }

@@ -224,7 +224,7 @@ fn cpu_cost(w: u32, h: u32, frames: u32, only: Option<&'static Scene>) {
     let mut apps = Apps::default();
     apps.on(Reaction::Lanterns(demo_apps()), 0.0);
     for (label, scene, opts) in cases {
-        let target = Target { format: wgpu::TextureFormat::Bgra8Unorm, px_w: w, px_h: h, dpr: scale_arg() };
+        let target = Target { format: wgpu::TextureFormat::Bgra8Unorm, px_w: w, px_h: h, dpr: scale_arg(), theme: afterglow_native::theme::Theme::from_opts(&opts) };
         let Some(mut painter) = scene.make_cpu(target, &opts) else { continue };
         let fps = scene.cpu_rate(&opts).map_or(15, |r| r.fps);
         let mut frame = Frame::new(w as usize, h as usize);
@@ -307,7 +307,7 @@ fn still(path: &str, w: u32, h: u32, t: f32, scene: &'static Scene, opts: &Opts,
     // (like the web's ?still: a wallpaper that fades in when it starts shows its whole picture at once)
     let mut opts = opts.clone();
     opts.insert("still".into(), "1".into());
-    let mut painter = (scene.make)(&gpu, Target { format, px_w: w, px_h: h, dpr: scale_arg() }, &opts);
+    let mut painter = (scene.make)(&gpu, Target { format, px_w: w, px_h: h, dpr: scale_arg(), theme: afterglow_native::theme::Theme::from_opts(&opts) }, &opts);
     let texture = device.create_texture(&wgpu::TextureDescriptor {
         label: Some("still"),
         size: wgpu::Extent3d { width: w, height: h, depth_or_array_layers: 1 },
@@ -334,7 +334,7 @@ fn still(path: &str, w: u32, h: u32, t: f32, scene: &'static Scene, opts: &Opts,
         let stop = args.iter().position(|a| a == "--at").and_then(|i| args.get(i + 1)?.parse::<f64>().ok()).unwrap_or(4.0);
         let scale = args.iter().position(|a| a == "--scale").and_then(|i| args.get(i + 1)?.parse::<f32>().ok()).unwrap_or(1.0);
         let mut overlay = Overlay::new(Some(&gpu), format, 1, Box::new(stand_in_state), Box::new(|action| Ok(action.to_string())), Box::new(|| {}));
-        overlay.set_wall(scene.name, opts.get("tint").map_or("", String::as_str));
+        overlay.set_wall(scene.name, &opts);
         for (name, value) in corner_events() {
             overlay.event(name, &value, 0.0);
         }
@@ -400,7 +400,7 @@ fn save_png(path: &str, w: u32, h: u32, t: f32, pixels: &[u8]) {
 fn still_cpu(path: &str, w: u32, h: u32, t: f32, scene: &'static Scene, opts: &Opts, demo: bool) {
     let mut opts = opts.clone();
     opts.insert("still".into(), "1".into());
-    let target = Target { format: wgpu::TextureFormat::Rgba8Unorm, px_w: w, px_h: h, dpr: scale_arg() };
+    let target = Target { format: wgpu::TextureFormat::Rgba8Unorm, px_w: w, px_h: h, dpr: scale_arg(), theme: afterglow_native::theme::Theme::from_opts(&opts) };
     let Some(mut painter) = scene.make_cpu(target, &opts) else { fail(&format!("{} has no CPU renderer yet (with these options)", scene.name)) };
     let (mut apps, now) = (Apps::default(), 10.0);
     if demo {
@@ -499,7 +499,7 @@ fn corners_cpu(frame: &mut Frame, scene: &'static Scene, opts: &Opts) {
     let stop = args.iter().position(|a| a == "--at").and_then(|i| args.get(i + 1)?.parse::<f64>().ok()).unwrap_or(4.0);
     let scale = scale_arg();
     let mut overlay = Overlay::new(None, wgpu::TextureFormat::Rgba8Unorm, 1, Box::new(stand_in_state), Box::new(|action| Ok(action.to_string())), Box::new(|| {}));
-    overlay.set_wall(scene.name, opts.get("tint").map_or("", String::as_str));
+    overlay.set_wall(scene.name, &opts);
     for (name, value) in corner_events() {
         overlay.event(name, &value, 0.0);
     }

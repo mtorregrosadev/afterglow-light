@@ -24,7 +24,7 @@ fn main() {
 
     let scene = scenes::by_name(&name).unwrap_or_else(|| panic!("no wallpaper {name}"));
     let g = Headless::new().unwrap_or_else(|e| panic!("{e}"));
-    let to = scenes::Target { format: afterglow_native::headless::FORMAT, px_w: w, px_h: h, dpr: 1.0 };
+    let to = scenes::Target { format: afterglow_native::headless::FORMAT, px_w: w, px_h: h, dpr: 1.0, theme: Default::default() };
     let mut painter = (scene.make)(&g.gpu(), to, &opts);
     let picture = g.picture(w, h);
     // two waiting apps and a message along the way, so reactions are costed too

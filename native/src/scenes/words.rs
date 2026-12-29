@@ -141,7 +141,7 @@ impl Words {
                 let parts = [include_str!("../common.wgsl"), "const DIRECT = true;\nconst BYTES = true;\nconst SOFT = false;\nconst CRT = false;\n", include_str!("../night.wgsl"), include_str!("worldmap.wgsl")];
                 let passes = [PassSpec { entry: "fs_map", uniform: true, out: &[], ins: &[(1, 0), (3, 1)], atlas: Some(2), sampler: None }];
                 let views = vec![cells.create_view(&Default::default()), glow.create_view(&Default::default())];
-                Draws::Gpu { layers: Layers::new(gpu, to.format, dims, "words", &parts, glyphs, &[], views, &passes, night::X_LEN), cells, glow }
+                Draws::Gpu { layers: Layers::new(gpu, to, dims, "words", &parts, glyphs, &[], views, &passes, night::X_LEN), cells, glow }
             }
             None => Draws::Cpu(cpu::Draw::new(&dims, glyphs)),
         };
@@ -364,7 +364,7 @@ mod tests {
     fn painter(opts: &[(&str, &str)]) -> Words {
         crate::motion::force(false); // (written, not simply there)
         let opts = opts.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect();
-        Words::new(None, Target { format: wgpu::TextureFormat::Rgba8Unorm, px_w: 960, px_h: 540, dpr: 1.0 }, &opts)
+        Words::new(None, Target { format: wgpu::TextureFormat::Rgba8Unorm, px_w: 960, px_h: 540, dpr: 1.0, theme: Default::default() }, &opts)
     }
     /// How many cells show a character at scene time t
     fn shown(p: &mut Words, apps: &Apps, t: f64) -> usize {

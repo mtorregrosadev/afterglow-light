@@ -194,7 +194,7 @@ impl BlackCat {
                 let parts = [include_str!("../common.wgsl"), "const DIRECT = true;\nconst BYTES = true;\nconst SOFT = false;\nconst CRT = false;\n", include_str!("../night.wgsl"), include_str!("worldmap.wgsl")];
                 let passes = [PassSpec { entry: "fs_map", uniform: true, out: &[], ins: &[(1, 0), (3, 1)], atlas: Some(2), sampler: None }];
                 let views = vec![cells.create_view(&Default::default()), glow.create_view(&Default::default())];
-                Draws::Gpu { layers: Layers::new(gpu, to.format, dims, "blackcat", &parts, GLYPHS, &[], views, &passes, night::X_LEN), cells, glow }
+                Draws::Gpu { layers: Layers::new(gpu, to, dims, "blackcat", &parts, GLYPHS, &[], views, &passes, night::X_LEN), cells, glow }
             }
             None => Draws::Cpu(cpu::Draw::new(&dims, GLYPHS)),
         };

@@ -27,7 +27,7 @@ fn main() {
     let draw = |dev: &wgpu::Device, queue: &wgpu::Queue, name: &str| {
         let scene = scenes::by_name(name).unwrap();
         let gpu = afterglow_native::gpu::Gpu { device: dev, queue };
-        let to = Target { format, px_w: w, px_h: h, dpr: 1.0 };
+        let to = Target { format, px_w: w, px_h: h, dpr: 1.0, theme: Default::default() };
         let mut painter = (scene.make)(&gpu, to, &Opts::new());
         let picture = dev.create_texture(&wgpu::TextureDescriptor {
             label: Some("memmark"),

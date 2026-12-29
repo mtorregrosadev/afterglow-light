@@ -65,6 +65,17 @@ pub struct Tools<'a> {
     pub gpu: Option<&'a Gpu<'a>>,
     pub quads: &'a Quads,
     pub ty: &'a mut Type,
+    pub theme: crate::theme::Theme,
+}
+
+impl Tools<'_> {
+    /// A picture of writing or light as a texture, in ink on a light background
+    pub fn lit(&self, mut bitmap: draw::Bitmap) -> Tex {
+        if self.theme.light() {
+            bitmap.on_paper(&self.theme);
+        }
+        self.quads.tex(self.gpu, &bitmap)
+    }
 }
 
 /// A picture with its place: the top-left of what it shows (not of its padding), px of the target
@@ -77,7 +88,7 @@ pub struct Placed {
 
 impl Placed {
     pub fn new(t: &Tools, written: draw::Written) -> Placed {
-        Placed { tex: t.quads.tex(t.gpu, &written.bitmap), pad: written.pad, w: written.w, h: written.h }
+        Placed { tex: t.lit(written.bitmap), pad: written.pad, w: written.w, h: written.h }
     }
     pub fn item(&self, x: f32, y: f32, alpha: f32) -> Item<'_> {
         Item::at(&self.tex, x - self.pad, y - self.pad, alpha)
@@ -94,12 +105,12 @@ pub struct Haze {
 impl Haze {
     /// For a box w by h px, grown by (gx, gy) on each side
     pub fn fit(&mut self, t: &Tools, w: f32, h: f32, gx: f32, gy: f32, radius: f32, sigma: f32, alpha: f32) {
-        let key = [w as i32, h as i32, sigma as i32, (alpha * 100.0) as i32];
+        let key = [w as i32, h as i32, sigma as i32, (alpha * 100.0) as i32 + if t.theme.light() { 1000 } else { 0 }];
         if self.made.as_ref().is_some_and(|m| m.2 == key) {
             return;
         }
         let (bitmap, pad) = draw::haze(w + gx * 2.0, h + gy * 2.0, radius, sigma, alpha);
-        self.made = Some((t.quads.tex(t.gpu, &bitmap), pad, key, (gx, gy)));
+        self.made = Some((t.lit(bitmap), pad, key, (gx, gy)));
     }
     /// Behind the box whose top-left is (x, y)
     pub fn item(&self, x: f32, y: f32, w: f32, h: f32, alpha: f32) -> Option<Item<'_>> {
@@ -204,6 +215,8 @@ pub struct Shared {
     /// the wallpaper showing and its palette, for "match the wallpaper" colours
     pub wall: String,
     pub tint: String,
+    /// the wallpaper's appearance (theme.rs)
+    pub theme: crate::theme::Theme,
     pub oled: bool,
     pub rest: bool,
     /// the screensaver: how much darker everything is (0 = not at all)
@@ -305,7 +318,7 @@ impl Overlay {
             music: MusicCfg { on: false, show: "hover".into(), corner: "bottom-right".into(), size: "medium".into(), rest_to_pause: true },
             pet: PetCfg { on: false, pet: "cat".into(), corner: "bottom-right".into(), show: "always".into() },
             wall: String::new(),
-            tint: String::new(),
+            tint: String::new(), theme: Default::default(),
             oled: false,
             rest: false,
             dim: 0.0,
@@ -439,9 +452,10 @@ impl Overlay {
     }
 
     /// Another wallpaper (or palette) is showing
-    pub fn set_wall(&mut self, wall: &str, tint: &str) {
+    pub fn set_wall(&mut self, wall: &str, opts: &crate::scenes::Opts) {
         self.shared.wall = wall.to_string();
-        self.shared.tint = tint.to_string();
+        self.shared.tint = opts.get("tint").cloned().unwrap_or_default();
+        self.shared.theme = crate::theme::Theme::from_opts(opts);
         for sp in &mut self.spots {
             sp.hue = None;
             sp.clock.repaint();
@@ -529,7 +543,7 @@ impl Overlay {
         let dt = ((now - sp.last) as f32).clamp(0.0, 0.25);
         sp.last = now;
         let s = &self.shared;
-        let mut tools = Tools { gpu, quads: &self.quads, ty: &mut self.ty };
+        let mut tools = Tools { gpu, quads: &self.quads, ty: &mut self.ty, theme: s.theme };
         let mut changed = shift != sp.shift;
         sp.shift = shift;
         let mut drifted: Vec<(i32, i32)> = if s.drift { layout::SPOTS.iter().map(|spot| drift(spot, view, epoch_ms() / 1000.0)).collect() } else { Vec::new() };

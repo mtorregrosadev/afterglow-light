@@ -37,6 +37,25 @@ impl Bitmap {
         Bitmap { w, h, px: vec![0.0; w * h * 4] }
     }
 
+    /// The same picture for a light background (theme.rs): what was written in
+    /// light is written in ink, and a black patch behind it becomes paper
+    pub fn on_paper(&mut self, theme: &crate::theme::Theme) {
+        for p in self.px.chunks_exact_mut(4) {
+            let a = p[3];
+            if a <= 0.0 {
+                continue;
+            }
+            let c = [p[0] / a, p[1] / a, p[2] / a];
+            let m = c[0].max(c[1]).max(c[2]).min(1.0);
+            // (a shade of black is a shade of the paper, on the way to ink the lighter it is)
+            let lit = if m > 0.0 { theme.pigment(c, m) } else { theme.bg };
+            let k = (m * 2.0).min(1.0);
+            for i in 0..3 {
+                p[i] = (theme.bg[i] + (lit[i] - theme.bg[i]) * k) * a;
+            }
+        }
+    }
+
     /// Lay `a` of a colour over one pixel
     #[inline]
     pub fn over(&mut self, x: i32, y: i32, c: Rgb, a: f32) {
