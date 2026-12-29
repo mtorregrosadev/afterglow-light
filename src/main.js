@@ -28,6 +28,8 @@ import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/700.css";
 import { WALLPAPERS, HUE_NAMES, TAGS, DETAILS, queryFor } from "./wallpapers/catalog.js";
 import { check, decode, encode } from "./wallpapers/words.js";
+import { startAppearance } from "./appearancepage.js";
+import { parts as appearanceParts } from "./wallpapers/appearance.js";
 import { startApps } from "./appspage.js";
 import { startPower, attempt } from "./powerpage.js";
 import { startAwake } from "./awakepage.js";
@@ -150,6 +152,11 @@ function standIn(cmd, a) {
     case "set_reports":
       s.reports = a.ask;
       return save();
+    case "set_appearance":
+      s.appearance = a.appearance;
+      return save();
+    case "appearance_system_dark":
+      return matchMedia("(prefers-color-scheme: dark)").matches;
     case "set_rotation":
       s.rotate = { on: a.on, minutes: a.minutes, walls: a.walls };
       return save();
@@ -459,16 +466,18 @@ function nameHues(card) {
 // copied into the page).
 const pics = livePics({ invoke, inApp: IN_APP });
 // the options as the walls take them (settings.rs query, and the renderer)
-function nativeQuery(options) {
+function nativeQuery(options, id) {
   const render = settings.renderer && settings.renderer !== "auto" ? `render=${settings.renderer}` : "";
-  return [queryFor(options), render].filter(Boolean).join("&");
+  const look = appearance ? appearanceParts(appearance.state.a, id, appearance.state.systemDark) : [];
+  return [queryFor(options), render, ...look].filter(Boolean).join("&");
 }
-const nativeStill = async (id, options, size) => ({ blob: await pics.still(id, nativeQuery(options), size.w, size.h, size.at), w: size.w, h: size.h });
+let appearance = null; // appearancepage.js, started once the cards are
+const nativeStill = async (id, options, size) => ({ blob: await pics.still(id, nativeQuery(options, id), size.w, size.h, size.at), w: size.w, h: size.h });
 const cardStills = startStills({ render: nativeStill, visible: () => !!$("#cards").offsetWidth });
 $("main").addEventListener("scroll", () => cardStills.resume(), { passive: true });
 let liveCard = null, liveTimer = 0;
 function setPreview(card, options) {
-  card.want = `${card.id}?${nativeQuery(options)}`;
+  card.want = `${card.id}?${nativeQuery(options, card.id)}`;
   card.stillKey = card.want;
   cardStills.want(card);
   if (liveCard === card) {
@@ -503,7 +512,7 @@ async function nativeLive(card) {
   card.canvas.width = w;
   card.canvas.height = Math.round((w * 9) / 16);
   card.native = true;
-  const ok = await pics.live(card.canvas, card.id, nativeQuery(card.options()), () => liveCard === card && card.el.classList.add("live"));
+  const ok = await pics.live(card.canvas, card.id, nativeQuery(card.options(), card.id), () => liveCard === card && card.el.classList.add("live"));
   if (!ok) card.native = false;
   return ok;
 }
@@ -558,12 +567,22 @@ async function favourite(card) {
   }
 }
 
+appearance = startAppearance({
+  invoke,
+  showing: () => settings.wallpaper,
+  changed: () => {
+    for (const card of cards.values()) setPreview(card, optionsOf(card));
+    wallPage.refresh();
+  },
+});
+
 async function choose(id) {
   const options = optionsOf(cards.get(id));
   await invoke("set_wallpaper", { id, options });
   settings.wallpaper = id;
   settings.options = { ...settings.options, [id]: options };
   markShowing();
+  appearance.paint();
   wallPage.refresh(id);
   paintStatus();
 }
@@ -580,7 +599,7 @@ const wallPage = startWallPage({
   choose: (id) => choose(id),
   name: (id) => WALLPAPERS.find((w) => w.id === id)?.name ?? id,
   invoke,
-  query: (id) => nativeQuery(optionsOf(cards.get(id))),
+  query: (id) => nativeQuery(optionsOf(cards.get(id)), id),
   // the big preview at 20 fps at most; the full window at the saved frame rate
   fps: (full) => (full ? savedFps : Math.min(20, savedFps)),
 });
@@ -754,7 +773,7 @@ async function saveStill(id, button, note = stillNote) {
   button.textContent = "rendering…";
   try {
     if (!IN_APP) throw new Error("stills are drawn by the app");
-    const still = await invoke("save_still", { id, query: nativeQuery(options), at: Math.round(40 + Math.random() * 4000) });
+    const still = await invoke("save_still", { id, query: nativeQuery(options, id), at: Math.round(40 + Math.random() * 4000) });
     note.textContent = `saved ${still.path}`;
   } catch (e) {
     note.textContent = `couldn't save a still: ${e.message ?? e}`;
@@ -801,12 +820,12 @@ const playingPage = startNowPlaying({ invoke, changed: () => cornersPage?.redraw
 const petPage = startPet({ invoke, changed: () => cornersPage?.redraw() }); // petpage.js
 startShortcuts({ invoke }); // shortcutspage.js
 startReports({ invoke }); // reportspage.js
-startScreensaver({ invoke, pics: IN_APP ? pics : null, settings: () => settings, query: (options) => nativeQuery(options) }); // screensaverpage.js
-cornersPage = startCorners({ invoke, pics, query: (options) => nativeQuery(options), settings: () => settings, clockPage, playingPage, petPage }); // cornerspage.js
+startScreensaver({ invoke, pics: IN_APP ? pics : null, settings: () => settings, query: (options, id) => nativeQuery(options, id) }); // screensaverpage.js
+cornersPage = startCorners({ invoke, pics, query: (options, id) => nativeQuery(options, id), settings: () => settings, clockPage, playingPage, petPage }); // cornerspage.js
 welcomePage = startWelcome({
   invoke,
   pics,
-  query: () => nativeQuery({}),
+  query: (id) => nativeQuery({}, id),
   choose: (id) => choose(id),
   settings: () => settings,
   done: () => {
@@ -998,6 +1017,7 @@ async function load() {
   showRotation(saved.rotate);
   showTheme(saved.theme ?? "dark");
   showSyswall(saved.system_wallpaper ?? "still");
+  await appearance.show(saved.appearance);
   clockPage.show(saved.clock);
   oledBox.checked = saved.oled ?? false;
   echoBox.checked = saved.echo ?? false;

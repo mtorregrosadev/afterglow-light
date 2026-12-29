@@ -114,6 +114,8 @@ pub struct Settings {
     pub window: crate::winstate::Place,
     /// AfterGlow as the screensaver (screensaver.rs)
     pub screensaver: crate::screensaver::Prefs,
+    /// Dark, light, pastel, the system's or your own colours (appearance.rs)
+    pub appearance: crate::appearance::Appearance,
 }
 
 /// The frame rates on offer (Settings → performance)
@@ -178,6 +180,7 @@ impl Default for Settings {
             shortcuts: Default::default(),
             window: Default::default(),
             screensaver: Default::default(),
+            appearance: Default::default(),
         }
     }
 }
@@ -197,6 +200,7 @@ impl Settings {
         if self.renderer != "auto" && RENDERERS.contains(&self.renderer.as_str()) {
             parts.push(format!("render={}", self.renderer));
         }
+        parts.extend(self.appearance.parts(&self.wallpaper, crate::appearance::system_dark()));
         parts.join("&")
     }
 }
@@ -298,6 +302,7 @@ fn tidy(mut s: Settings) -> Settings {
     s.deskpet = s.deskpet.clone().tidy();
     s.shortcuts = s.shortcuts.clone().tidy();
     s.screensaver.tidy();
+    s.appearance = s.appearance.clone().tidy();
     // the screensaver's OLED care starts as the desktop's is
     s.screensaver.oled.get_or_insert(s.oled);
     crate::deskpet::keep_clear(&mut s);

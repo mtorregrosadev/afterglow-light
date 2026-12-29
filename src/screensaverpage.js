@@ -142,7 +142,7 @@ export function locksSooner(p, off) {
   return when ? `Your Mac turns the screen off after ${when} without input, and may ask for your password from then on.` : "";
 }
 
-/** query(options): main.js's, the options as the app takes them */
+/** query(options, id): main.js's, the options as the app takes them */
 export function startScreensaver({ invoke, pics, settings, query }) {
   const page = $("#page-screensaver");
   const root = $("#sv");
@@ -460,7 +460,7 @@ export function startScreensaver({ invoke, pics, settings, query }) {
   const PLAIN = { ...DEFAULTS, clock: "off", waiting: "lanterns" }; // your desktop: the wallpaper and its lights
   const shotOf = (el, screen, id, options, prefs) => {
     const w = Math.round(Math.max(el.clientWidth, 120) * devicePixelRatio);
-    return { id, query: query(options), w, h: Math.round((w * screen[1]) / screen[0]), screen, prefs, list: list() };
+    return { id, query: query(options, id), w, h: Math.round((w * screen[1]) / screen[0]), screen, prefs, list: list() };
   };
   const keyOf = ({ list: apps, ...rest }) => JSON.stringify([rest, apps.map((a) => [a.name, a.count, a.kind])]);
   // a still on a monitor: the newest one asked for wins, one at a time
@@ -592,7 +592,7 @@ export function startScreensaver({ invoke, pics, settings, query }) {
       if (!img) break;
       const key = thumbKey(img);
       const id = img.dataset.pic;
-      if (!thumbUrls.has(key)) thumbUrls.set(key, await pics.still(id, query(optsOf(id)), 288, 162).then((b) => URL.createObjectURL(b), () => ""));
+      if (!thumbUrls.has(key)) thumbUrls.set(key, await pics.still(id, query(optsOf(id), id), 288, 162).then((b) => URL.createObjectURL(b), () => ""));
       if (thumbKey(img) !== key) continue; // it shows another one by now
       img.thumb = key;
       if (thumbUrls.get(key)) img.src = thumbUrls.get(key);
@@ -600,7 +600,7 @@ export function startScreensaver({ invoke, pics, settings, query }) {
     }
     thumbing = false;
   }
-  const thumbKey = (img) => `${img.dataset.pic}?${query(optsOf(img.dataset.pic))}`;
+  const thumbKey = (img) => `${img.dataset.pic}?${query(optsOf(img.dataset.pic), img.dataset.pic)}`;
 
   // ---- changing ----
   async function load() {

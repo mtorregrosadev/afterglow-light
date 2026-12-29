@@ -330,6 +330,19 @@ try {
   const kept = await page.evaluate(() => document.querySelector("#syswall button[data-v=black]")?.getAttribute("aria-pressed"));
   if (kept !== "true") fail(`general: the system wallpaper choice wasn't there after a reload`);
 
+  // the wallpapers' appearance: a preset and a dial, kept
+  await page.evaluate(() => (location.hash = "wallpaper"));
+  await settle();
+  await page.click("#appearance summary");
+  await page.click("#ap-presets button:nth-child(2)");
+  await page.$eval('#ap-dials input[name="glow"]', (x) => ((x.value = "60"), x.dispatchEvent(new Event("input", { bubbles: true }))));
+  await settle(600);
+  await page.reload({ waitUntil: "load" });
+  await settle(800);
+  takeErrors("appearance");
+  const look = await page.evaluate(() => ({ mode: document.querySelector('#ap-modes [aria-pressed="true"]')?.dataset.v, glow: document.querySelector('#ap-dials input[name="glow"]').value }));
+  if (look.mode !== "light" || look.glow !== "60") fail(`wallpaper: the appearance wasn't there after a reload (${look.mode}, glow ${look.glow})`);
+
   // the words wallpaper's box: typed words are kept (in a spelling that is safe
   // in a query), come back after a reload, and stay out of "copy details"
   console.log("your own words");

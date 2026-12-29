@@ -326,6 +326,7 @@ pub fn query_for(s: &settings::Settings, id: &str) -> String {
     if s.renderer != "auto" && settings::safe(&s.renderer) {
         parts.push(format!("render={}", s.renderer));
     }
+    parts.extend(s.appearance.parts(id, crate::appearance::system_dark()));
     parts.join("&")
 }
 
