@@ -52,6 +52,13 @@ export const TINTS = {
 
 const C = (r, g, b) => [r / 255, g / 255, b / 255];
 
+// Sunset: warm glow, horizon rose, clouds
+// (native/src/scenes/sheen.rs `sunset_setup` holds the same colours)
+export const SUNSET = {
+  rose: { sun: C(255, 200, 170), horizon: C(255, 120, 145), cloud: C(255, 135, 175) },
+  golden: { sun: C(255, 210, 120), horizon: C(255, 130, 85), cloud: C(255, 155, 115) },
+  dusk: { sun: C(255, 195, 165), horizon: C(235, 125, 175), cloud: C(215, 145, 215) },
+};
 // Paw prints: one colour per walk, and what prints cool to as they fade
 export const PAWS = {
   natural: {

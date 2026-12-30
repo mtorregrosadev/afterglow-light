@@ -148,6 +148,22 @@ pub const INK_SCENE: Scene = Scene {
     cells: None,
     light: ink_light,
 };
+
+pub const SUNSET_TONE: Tone = Tone {
+    wash: 0.55,
+    wexp: 1.55,
+    base: 1.05,
+    white: 0.45,
+    dice: 0.18,
+    ..PLANET
+};
+
+pub const SUNSET_SCENE: Scene = Scene {
+    tone: SUNSET_TONE,
+    field: None,
+    cells: None,
+    light: sunset_light,
+};
 /// fluted.wgsl's look
 pub const FLUTED: Tone = Tone {
     wash: 0.5,
@@ -816,6 +832,75 @@ fn ink_plume(u: &U, p0: [f32; 2]) -> [f32; 3] {
         }
     }
     o
+}
+
+const SUNSET_NS: f32 = 0.48; // sunset.wgsl NS
+
+fn sunset_fbm(x0: f32, y0: f32, s: i32) -> f32 {
+    let (mut x, mut y, mut a, mut v) = (x0, y0, 0.5, 0.0);
+    for i in 0..4 {
+        v += a * (vnq(x, y, s + i) * 2.0 - 1.0);
+        x = x * 2.03 + 1.7;
+        y = y * 2.03 + 9.2;
+        a *= 0.5;
+    }
+    v * SUNSET_NS
+}
+
+fn sunset_light(u: &U, _: &Field, p: [f32; 2], _pix: [f32; 2], _c: usize, _r: usize) -> Lit {
+    let t = u.t * 0.022;
+    let px = p[0] * 1.15 - p[1] * 0.35;
+    let py = p[1] * 1.65;
+    let q = [
+        1.8 * sunset_fbm(px * 0.9 - t * 0.7, py * 0.9 + t * 0.2, 1),
+        1.8 * sunset_fbm(px * 0.9 + 5.2 - t * 0.5, py * 0.9 + 1.3, 5),
+    ];
+    let r = [
+        1.6 * sunset_fbm(px * 1.4 + 1.8 * q[0] + 1.7 - t * 0.9, py * 1.4 + 1.8 * q[1] + 9.2, 9),
+        1.6 * sunset_fbm(px * 1.4 + 1.8 * q[0] + 8.3, py * 1.4 + 1.8 * q[1] + 2.8 - t * 0.6, 13),
+    ];
+    let billow = sunset_fbm(px * 1.2 + 1.6 * r[0] - t * 0.4, py * 1.5 + 1.6 * r[1], 17);
+    let wisp = sunset_fbm(px * 2.6 + 2.0 * r[0] - t * 0.8, py * 3.1 + 1.8 * r[1] + 4.1, 23);
+
+    let y = p[1].clamp(0.0, 1.0);
+    let [c1, c2, c3, c4] = [rgb(u.p[1]), rgb(u.p[2]), rgb(u.p[3]), rgb(u.p[4])];
+    let mut sky = mix3(c1, c2, smooth(0.05, 0.48, y));
+    sky = mix3(sky, c3, smooth(0.32, 0.78, y));
+    sky = mix3(sky, c4, smooth(0.62, 1.0, y));
+
+    let dens = smooth(-0.22, 0.36, billow + 0.45 * wisp + 0.18 * q[1]);
+    let lit = smooth(0.15, 0.85, y + 0.25 * wisp - 0.15 * billow);
+    let edge = (1.0 - wisp.abs() * 2.4).max(0.0).powf(2.5) * smooth(0.15, 0.7, dens);
+
+    let mut cloud = mix3(c1.map(|v| v * 0.78), c3, lit);
+    cloud = mix3(cloud, c4, smooth(0.5, 0.98, lit) * 0.75);
+    let mut o = [0, 1, 2].map(|j| {
+        let base = sky[j] * 0.62 + (cloud[j] * (0.85 + 0.55 * lit) - sky[j] * 0.62) * dens;
+        base + (c3[j] + (c4[j] - c3[j]) * lit) * edge * 0.45
+    });
+
+    let dc = [p[0] - u.p[0][0], p[1] - u.p[0][1]];
+    let cur = (-(dc[0] * dc[0] + dc[1] * dc[1]) / 0.03).exp();
+    for j in 0..3 {
+        o[j] = (o[j] + c4[j] * cur * 0.28) * (1.0 + 1.1 * u.flash);
+    }
+
+    for (at, cc) in u.at.iter().zip(u.c) {
+        let (ex, ey) = (p[0] + 0.05 * r[0] - at[0], p[1] + 0.05 * r[1] - at[1]);
+        let d2 = ex * ex + ey * ey;
+        let dye = if at[2] < 0.5 {
+            gauss(d2 / 0.0022) * cc[3]
+        } else {
+            let age = at[3];
+            let rad = 0.03 + 0.14 * smooth(0.0, 4.0, age);
+            gauss(d2 / (rad * rad)) * cc[3] * smooth(0.0, 0.5, age)
+        };
+        let m = dye.min(1.0) * 0.85;
+        for j in 0..3 {
+            o[j] += (cc[j] * (0.5 + 1.2 * dens) - o[j]) * m;
+        }
+    }
+    (o, [0.0; 2])
 }
 
 fn ink_light(u: &U, _: &Field, p: [f32; 2], _pix: [f32; 2], c: usize, r: usize) -> Lit {
