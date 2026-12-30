@@ -15,6 +15,7 @@ use crate::cpu::Frame;
 use crate::apps::Fresh;
 use crate::gpu::Gpu;
 use crate::noise::{Seeded, sstep};
+use crate::owncolours::{between, own};
 
 const fn c(r: u8, g: u8, b: u8) -> Rgb {
     [r as f64 / 255.0, g as f64 / 255.0, b as f64 / 255.0]
@@ -157,7 +158,7 @@ struct Dye {
 struct Currents {
     strands: Strands,
     field: Field,
-    hues: &'static [Rgb],
+    hues: Vec<Rgb>,
     pace: f64,
     /// each strand's root: x, y, length factor, brightness factor
     roots: Vec<[f64; 4]>,
@@ -175,12 +176,16 @@ pub fn currents_cpu(to: Target, opts: &Opts) -> Option<Box<dyn Painter>> {
     Some(make(None, to, opts))
 }
 fn make(gpu: Device, to: Target, opts: &Opts) -> Box<dyn Painter> {
-    let hues = match opts.get("tint").map(String::as_str) {
+    let named = match opts.get("tint").map(String::as_str) {
         Some("cool") => COOL,
         Some("warm") => WARM,
         Some("grey") => GREY,
         Some("green") => GREEN,
         _ => NATURAL,
+    };
+    let hues = match own(opts) {
+        Some((first, second)) => [0.0, 0.35, 1.0, 0.65].map(|k| rgb64(between(first, second, k))).to_vec(),
+        None => named.to_vec(),
     };
     let pace = match opts.get("flow").map(String::as_str) {
         Some("calm") => 0.55,
@@ -288,7 +293,7 @@ impl Currents {
         }
 
         self.strands.begin(dt);
-        let (field, hues, s) = (&self.field, self.hues, self.field.s);
+        let (field, hues, s) = (&self.field, &self.hues, self.field.s);
         for (id, root) in self.roots.iter().enumerate() {
             let (x, y) = (root[0], root[1]);
             let v = field.at(x, y);

@@ -19,6 +19,7 @@
 mod cpu;
 
 use super::night::{self, Flags, LIGHT_PASS};
+use crate::owncolours::{between, dim, own, pale};
 use super::points::{GLYPHS, PointLight};
 use super::{Device, Look, Opts, Painter, Target, techy};
 use crate::cpu::Frame;
@@ -61,6 +62,10 @@ struct Palette {
 }
 fn palette(opts: &Opts) -> Palette {
     let c = |r: u8, g: u8, b: u8| [r as f32 / 255.0, g as f32 / 255.0, b as f32 / 255.0];
+    if let Some((first, second)) = own(opts) {
+        // the birds, and the dusk behind them
+        return Palette { shade: dim(between(first, second, 0.7), 0.6), sun: first, hot: pale(first, 0.6), dusk: second, sky: dim(second, 0.45) };
+    }
     match opts.get("tint").map(String::as_str) {
         Some("cool") => Palette { shade: c(44, 70, 190), sun: c(92, 200, 245), hot: c(225, 248, 255), dusk: c(60, 150, 235), sky: c(50, 62, 160) },
         Some("warm") => Palette { shade: c(104, 58, 176), sun: c(255, 104, 150), hot: c(255, 208, 184), dusk: c(255, 104, 136), sky: c(116, 56, 134) },

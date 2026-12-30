@@ -4,7 +4,7 @@
 // all) is the corners page's: cornerspage.js puts it in a corner, and its
 // preview draws it there.
 
-import { brandColours, clockColours, paintGrid, wallColours } from "./wallpapers/clockcolours.js";
+import { brandColours, clockColours, paintGrid, tintOf, wallColours } from "./wallpapers/clockcolours.js";
 import { clockGrid, weightOf } from "./wallpapers/clockstyles.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -51,7 +51,7 @@ export function startClock({ invoke, settings, changed = () => {} }) {
   // what's showing; the clock wallpaper has no colours to match: the usual ones
   const wall = () => {
     const { wallpaper, options } = settings();
-    return { wall: wallpaper, tint: options?.[wallpaper]?.tint ?? "" };
+    return { wall: wallpaper, tint: tintOf(options?.[wallpaper]) };
   };
   const matched = () => {
     const w = wall();

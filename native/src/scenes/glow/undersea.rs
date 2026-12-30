@@ -14,6 +14,7 @@ use super::{Device, Drawn, Draws, Look, Opts, Out, Painter, RAMP, Rest, SIZE, Ta
 use crate::cpu::Frame;
 use crate::gpu::{CELLS, Dims, FULL, Gpu, HALF, Layers, PassSpec, TexSpec};
 use crate::noise::{hash3, smooth};
+use crate::owncolours::{dim, own, pale};
 
 // ---- the scene's numbers, shared by undersea.wgsl (as constants) and glow/cpu.rs ----
 pub(super) const ETA: f32 = 1.33; // water's refractive index
@@ -95,6 +96,10 @@ fn palette(opts: &Opts) -> Palette {
         }
         Palette { colours, sun_e, sun_a }
     };
+    if let Some((first, second)) = own(opts) {
+        // the water, and the sun through it
+        return p([pale(first, 0.4), pale(second, 0.8), dim(first, 0.17), dim(first, 0.08), dim(first, 0.015), pale(second, 0.3)], 0.62, 0.05, 1.0);
+    }
     match opts.get("tint").map(String::as_str) {
         Some("morning") => p([[1.0, 0.86, 0.7], [1.0, 0.94, 0.8], [0.02, 0.07, 0.14], [0.0, 0.03, 0.07], [0.0, 0.006, 0.016], [1.0, 0.82, 0.62]], 0.3, -0.3, 1.0),
         Some("dusk") => p([[1.0, 0.82, 0.72], [1.0, 0.95, 0.85], [0.12, 0.07, 0.2], [0.04, 0.02, 0.09], [0.008, 0.003, 0.02], [1.0, 0.75, 0.6]], 0.26, 0.32, 1.0),

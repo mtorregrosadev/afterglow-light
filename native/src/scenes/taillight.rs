@@ -28,6 +28,8 @@ use super::{Device, Look, Opts, Out, Painter, Target};
 use crate::cpu::Frame;
 use crate::gpu::{FontSize, Gpu};
 use crate::noise::{hash, sstep};
+use crate::owncolours::{own, pale};
+use super::techy::rgb64;
 use std::f64::consts::TAU;
 
 /// 360 rows to a 16:9 screen: small enough for a segment to be the size it is on the car and still a clean rhombus
@@ -48,6 +50,7 @@ const PERIOD: f64 = 9.0;
 const SWEEP: f64 = 1.8;
 
 /// What one car's lamp is made of
+#[derive(Clone, Copy)]
 struct Lamp {
     /// a panel's segments across and up (counted on the car)
     across: i32,
@@ -93,7 +96,7 @@ impl Panel {
 
 struct TailLight {
     grid: Grid,
-    lamp: &'static Lamp,
+    lamp: Lamp,
     road: bool,
     /// the two middle columns (the same when the count is odd), and from the middle to the lamp's end
     mid_l: i32,
@@ -131,7 +134,10 @@ fn taillight_on(gpu: Device, to: Target, opts: &Opts) -> Box<dyn Painter> {
     // the blocks fill their rows, so the lamp is one solid surface
     let n = narrow(to);
     let grid = Grid::new(gpu, to, "taillight", FontSize { rows: FINE.rows * n, ..FINE }, GLYPHS, Flags { fill: true, ..Default::default() });
-    let lamp = &RS5;
+    let lamp = match own(opts) {
+        Some((first, second)) => Lamp { ink: rgb64(first), hot: rgb64(pale(second, 0.45)), ..RS5 },
+        None => RS5,
+    };
     let d = grid.dims();
     let (cols, rows) = (grid.cols as i32, grid.rows as i32);
     let aspect = d.w / d.h;

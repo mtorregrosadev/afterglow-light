@@ -7,6 +7,7 @@ use super::{Device, Look, Opts, Out, Painter, Target};
 use crate::cpu::Frame;
 use crate::gpu::{CELLS, Dims, FontSize, Gpu, Layers, PassSpec};
 use crate::noise::{hash3, smooth};
+use crate::owncolours::{between, dim, own, pale};
 use std::collections::HashMap;
 use std::f64::consts::TAU;
 
@@ -77,6 +78,9 @@ fn to_water(d: &Dims, tall: f32, x: f32, y: f32) -> (f32, f32) {
 
 /// palettes.js SHIMMER: the water's colour, the light's
 fn palette(opts: &Opts) -> ([f32; 3], [f32; 3]) {
+    if let Some((first, second)) = own(opts) {
+        return (dim(first, 0.35), pale(second, 0.45)); // the water, and the light on it
+    }
     match opts.get("tint").map(String::as_str) {
         Some("warm") => ([0.3, 0.13, 0.08], [1.0, 0.74, 0.38]),
         Some("cool") => ([0.09, 0.15, 0.32], [0.82, 0.9, 1.0]),
@@ -463,6 +467,10 @@ fn make_cloudsea(gpu: Device, to: Target, opts: &Opts) -> Box<dyn Painter> {
         Some("grey") => ([[0.5, 0.53, 0.6], [0.76, 0.78, 0.83], [0.96, 0.96, 0.98]], [0.09, 0.095, 0.11]),
         Some("warm") => ([[0.65, 0.2, 0.3], [1.0, 0.4, 0.34], [1.0, 0.62, 0.22]], [0.15, 0.08, 0.09]),
         _ => ([[0.22, 0.26, 0.7], [0.95, 0.33, 0.5], [1.0, 0.52, 0.14]], [0.1, 0.09, 0.17]),
+    };
+    let (glow, amb) = match own(opts) {
+        Some((first, second)) => ([dim(first, 0.8), between(first, second, 0.5), second], dim(second, 0.24)),
+        None => (glow, amb),
     };
     // "ink" (default: a dimmer wash, more characters) or "glow"
     let look = if opts.get("look").is_some_and(|l| l == "glow") { [0.7, 2.0, 1.6, 1.0, 0.015, 7.0] } else { [0.4, 2.0, 1.8, 0.85, 0.01, 8.0] };

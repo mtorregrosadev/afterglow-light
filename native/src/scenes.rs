@@ -155,7 +155,14 @@ impl Scene {
 
     /// A CPU painter for these options, if there is one
     pub fn make_cpu(&self, to: Target, opts: &Opts) -> Option<Box<dyn Painter>> {
-        (self.cpu?.make)(to, opts)
+        let painter = (self.cpu?.make)(to, opts)?;
+        Some(crate::speed::paced(painter, opts))
+    }
+
+    /// Its painter on the graphics card, with these options (the speed too,
+    /// which `make` alone doesn't know)
+    pub fn open(&self, gpu: &Gpu, to: Target, opts: &Opts) -> Box<dyn Painter> {
+        crate::speed::paced((self.make)(gpu, to, opts), opts)
     }
 }
 

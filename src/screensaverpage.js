@@ -16,7 +16,7 @@
 import { WALLPAPERS, TAGS, HUE_NAMES } from "./wallpapers/catalog.js";
 import { decode, encode } from "./wallpapers/words.js";
 import { clockGrid, weightOf } from "./wallpapers/clockstyles.js";
-import { clockColours } from "./wallpapers/clockcolours.js";
+import { clockColours, tintOf } from "./wallpapers/clockcolours.js";
 import { GROUPS, STYLES, drawings } from "./clockpage.js";
 import { attempt } from "./powerpage.js";
 import { say } from "./terminal.js";
@@ -448,7 +448,7 @@ export function startScreensaver({ invoke, pics, settings, query }) {
       const rows = clockGrid(p.clock_style, `${twelve ? h % 12 || 12 : h}:${String(t.getMinutes()).padStart(2, "0")}`, t.getTime(), twelve);
       const big = p.clock_at === "centre";
       const px = Math.min((big ? 42 : 19) / (rows[0].length * 0.6), (big ? 18 : 9) / (rows.length * 1.05)) * { small: 0.55, medium: 0.77, large: 1, huge: 1.35 }[p.clock_size];
-      const [a, b] = clockColours(p.clock_colour, wall(), optsOf(wall()).tint ?? "", null).map((c) => `rgb(${c.map(Math.round)})`);
+      const [a, b] = clockColours(p.clock_colour, wall(), tintOf(optsOf(wall())), null).map((c) => `rgb(${c.map(Math.round)})`);
       pieces.clock.innerHTML = `<pre style="font-size:${px.toFixed(3)}cqw;font-weight:${weightOf(p.clock_style)};background-image:linear-gradient(${p.clock_fill === "solid" ? b : a},${b})">${gridText(rows)}</pre>${p.clock_date ? `<span class="date">${t.toLocaleDateString("en", { weekday: "short", month: "short", day: "numeric" }).toLowerCase()}</span>` : ""}`;
       place(pieces.clock, p.clock_at, names() && p.list_at.startsWith("top") ? "55%" : "50%");
     }

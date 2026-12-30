@@ -17,6 +17,7 @@ use crate::cpu::Frame;
 use crate::cpu::fast::{cos, sin};
 use crate::gpu::Gpu;
 use crate::noise::hash3;
+use crate::owncolours::own;
 
 const POINTS: u32 = 900_000;
 const VEIL: f32 = 0.23;
@@ -56,6 +57,7 @@ fn make(gpu: Device, to: Target, opts: &Opts) -> Box<dyn Painter> {
         Some("green") => (c(40, 190, 115), c(125, 255, 192)),
         _ => (c(70, 115, 255), c(255, 75, 165)),
     };
+    let (a, b) = own(opts).unwrap_or((a, b));
     // how the light turns into characters (?light=): b keeps the range, so a
     // veil's body sits mid-ramp and only folds reach the dense characters; c
     // adds an unsharp mask so the folds' bright edges stand out

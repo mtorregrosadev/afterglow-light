@@ -7,6 +7,7 @@
 use super::{Look, Opts, Painter, Target};
 use crate::gpu::{CELLS, Dims, FontSize, Gpu, Layers, PassSpec};
 use crate::noise::{hash3, smooth, vnq};
+use crate::owncolours::{between, dim, luma, own, pale};
 use std::f32::consts::TAU;
 use std::f64::consts::TAU as TAU64;
 
@@ -129,6 +130,9 @@ const STROKES: &str = r".-/|\=";
 
 /// Satin's and marble's palettes (palettes.js MARBLE, SATIN): line, highlight, shade
 fn cloth(opts: &Opts, natural: &str) -> [[f32; 3]; 3] {
+    if let Some((first, second)) = own(opts) {
+        return [dim(first, 0.75), pale(second, 0.35), dim(second, 0.12)];
+    }
     let name = opts.get("tint").map_or("natural", String::as_str);
     match if name == "natural" { natural } else { name } {
         "wine" => [[0.62, 0.07, 0.3], [1.0, 0.42, 0.64], [0.02, 0.13, 0.14]],
@@ -172,6 +176,7 @@ fn planet_setup(opts: &Opts) -> Setup {
     let rings = !is("rings", "0");
     // palettes.js PLANET: the top of the globe and the rings' rim, then the bottom and the inner rings
     let (a, b) = match opts.get("tint").map_or("natural", String::as_str) {
+        "custom" => own(opts).unwrap_or(([1.0; 3], [1.0; 3])),
         "cool" => ([0.85, 0.97, 1.0], [0.25, 0.55, 1.0]),
         "warm" => ([1.0, 0.85, 0.5], [1.0, 0.3, 0.15]),
         "grey" => ([0.97, 0.97, 1.0], [0.5, 0.53, 0.6]),
@@ -221,6 +226,10 @@ fn ink_setup(opts: &Opts) -> Setup {
         "green" => [[0.02, 0.12, 0.07], [0.2, 1.0, 0.6], [0.49, 1.0, 0.75], [0.8, 1.0, 0.9], [0.85, 1.0, 0.9], [0.1, 0.4, 0.3]],
         _ => [[0.16, 0.04, 0.38], [1.0, 0.22, 0.5], [0.1, 0.75, 0.85], [1.0, 0.72, 0.38], [1.0, 0.9, 0.85], [0.25, 0.2, 0.6]],
     };
+    let ink = match own(opts) {
+        Some((first, second)) => [dim(second, 0.25), first, second, pale(between(first, second, 0.5), 0.3), pale(first, 0.8), dim(second, 0.5)],
+        None => ink,
+    };
     Setup { ink, light: !off("light"), veil: !off("veil"), place: place(opts), ..Default::default() }
 }
 
@@ -256,6 +265,9 @@ pub fn sunset_cpu(to: Target, opts: &Opts) -> Option<Box<dyn Painter>> {
 
 /// Fluted glass's palettes (palettes.js FLUTED): the main band of light, the second, the faint third
 fn glass(opts: &Opts) -> [[f32; 3]; 3] {
+    if let Some((first, second)) = own(opts) {
+        return [first, second, between(first, second, 0.5)];
+    }
     match opts.get("tint").map_or("natural", String::as_str) {
         "cool" => [[0.16, 0.36, 1.0], [0.3, 0.92, 1.0], [0.6, 0.42, 1.0]],
         "warm" => [[0.95, 0.16, 0.24], [1.0, 0.72, 0.3], [1.0, 0.42, 0.18]],
@@ -291,6 +303,10 @@ pub fn fluted_cpu(to: Target, opts: &Opts) -> Option<Box<dyn Painter>> {
 
 /// The rings' palettes (palettes.js RINGS): their colour, and what it burns towards when lit above rest
 fn ring_colours(opts: &Opts) -> [[f32; 3]; 3] {
+    if let Some((first, second)) = own(opts) {
+        // (a light colour dimmed to about the white's brightness, or its glow reads fat)
+        return [dim(first, (0.45 / luma(first)).min(1.0)), pale(second, 0.45), [0.0; 3]];
+    }
     match opts.get("tint").map_or("red", String::as_str) {
         // white: a dimmer light than red's, since the strokes and glow go by how bright it is
         // (at full strength white is twice as bright as the red, and its glow reads fat)

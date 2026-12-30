@@ -13,6 +13,7 @@
 mod cpu;
 
 use std::f64::consts::{FRAC_PI_2, PI};
+use crate::owncolours::{between, dim, own, pale};
 
 use super::lumen::Lumen;
 use super::{Device, Look, Opts, Painter, Target, techy};
@@ -54,6 +55,9 @@ struct Palette {
 }
 fn palette(opts: &Opts) -> Palette {
     let c = |r: u8, g: u8, b: u8| [r as f32 / 255.0, g as f32 / 255.0, b as f32 / 255.0];
+    if let Some((first, second)) = own(opts) {
+        return Palette { deep: dim(first, 0.7), edge: between(first, second, 0.35), hot: pale(first, 0.65), arches: second };
+    }
     match opts.get("tint").map(String::as_str) {
         Some("cool") => Palette { deep: c(30, 60, 190), edge: c(80, 160, 255), hot: c(215, 240, 255), arches: c(120, 130, 255) },
         Some("warm") => Palette { deep: c(170, 70, 10), edge: c(255, 180, 60), hot: c(255, 238, 190), arches: c(255, 150, 50) },

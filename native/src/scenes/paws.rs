@@ -9,6 +9,8 @@ use crate::apps::Fresh;
 use crate::cpu::Frame;
 use crate::gpu::{Dims, FontSize, Gpu, Layers};
 use crate::noise::{Seeded, hash3};
+use crate::owncolours::{between, dim, own, pale};
+use super::techy::rgb64;
 use std::f64::consts::PI;
 
 const STEP: f64 = 0.62; // seconds between prints
@@ -29,6 +31,10 @@ fn smooth(a: f64, b: f64, v: f64) -> f64 {
 
 /// palettes.js PAWS: one colour per walk, and what prints cool to as they fade
 fn palette(opts: &Opts) -> (Vec<Rgb>, Rgb) {
+    if let Some((first, second)) = own(opts) {
+        let mid = between(first, second, 0.5);
+        return ([first, second, pale(first, 0.35), pale(second, 0.35), mid].map(rgb64).to_vec(), rgb64(dim(mid, 0.6)));
+    }
     match opts.get("tint").map(String::as_str) {
         Some("cool") => (vec![c(140, 205, 255), c(120, 235, 240), c(150, 235, 210), c(170, 160, 255), c(110, 160, 255), c(190, 225, 255), c(100, 215, 200)], c(110, 120, 200)),
         Some("grey") => (vec![c(240, 242, 248), c(200, 205, 215), c(220, 220, 220), c(175, 180, 190), c(245, 240, 232)], c(110, 112, 120)),
