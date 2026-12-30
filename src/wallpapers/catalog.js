@@ -193,6 +193,13 @@ export const DETAILS = {
     flash: "Every trail brightens.",
     hover: "None.",
   },
+  sunset: {
+    about: "Billowing rosy clouds lit from below, drifting slowly across a twilight sky over a soft wash.",
+    message: "A bloom of the app's colour spreads through the clouds and fades.",
+    waiting: "Each app leaves a small glowing pool of its colour in the clouds. Rest your cursor on it for a moment to mark it seen.",
+    flash: "The sky brightens.",
+    hover: "A soft patch of warmth follows your cursor through the clouds.",
+  },
   eventhorizon: {
     about: "A black hole close up: a clean round shadow with a white crescent hugging it, and the glowing disk sweeping round and arching over its top, bent by its gravity. Near the hole the gas runs in white-hot streaks; further out it billows in clouds of dots, with dark gas drifting in front and the hole's light shining out through it in rays. Busy and grainy on purpose: colours change from character to character, streaks break up, patches of 0s and 1s drift by.",
     message: "A band of the app's colour is drawn in from the rim of the disk, then the crescent flares in it.",
@@ -664,6 +671,14 @@ export const WALLPAPERS = [
     about: "This computer's own numbers as a control panel; waiting apps are alerts.",
     tag: "tech",
     options: [PHOSPHOR, CRT],
+    reacts: ["pulse", "lanterns", "flash"],
+  },
+  {
+    id: "sunset",
+    name: "sunset",
+    about: "Billowing rosy clouds lit from below, drifting across a twilight sky.",
+    tag: "sky",
+    options: [{ key: "tint", label: "palette", choices: [["", "rose"], ["golden", "golden"], ["dusk", "dusk"]] }],
     reacts: ["pulse", "lanterns", "flash"],
   },
   {

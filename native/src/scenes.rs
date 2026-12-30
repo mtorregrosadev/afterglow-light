@@ -169,6 +169,7 @@ pub fn offered() -> impl Iterator<Item = &'static Scene> {
 }
 
 pub const ALL: &[Scene] = &[
+    Scene { name: "sunset", fps: 20, make: sheen::sunset, cpu: Some(Cpu { make: sheen::sunset_cpu, fps: 15, slowed: false, by_look: None }) },
     Scene { name: "jellyfish", fps: 30, make: jellyfish::jellyfish, cpu: Some(Cpu { make: jellyfish::jellyfish_cpu, fps: 15, slowed: false, by_look: None }) },
     Scene { name: "big-jellyfish", fps: 30, make: jellyfish::big_jellyfish, cpu: Some(Cpu { make: jellyfish::big_jellyfish_cpu, fps: 15, slowed: false, by_look: None }) },
     Scene { name: "satin", fps: 20, make: sheen::satin, cpu: Some(Cpu { make: sheen::satin_cpu, fps: 6, slowed: true, by_look: None }) },
