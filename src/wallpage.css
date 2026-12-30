@@ -8,6 +8,19 @@
   gap: 14px;
 }
 
+/* made by someone from the community (catalog.js COMMUNITY): a small quiet tag on
+   the picture, as faint as the <3 */
+.card .made {
+  position: absolute;
+  z-index: 2; /* over the live frames */
+  left: 6px;
+  bottom: 6px;
+  padding: 1px 6px;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  color: var(--dim);
+  font-size: 11px;
+}
+
 /* the page in place of the grid, rotation and stills */
 #page-wallpaper.wp-open > :not(.wall-page) {
   display: none;
