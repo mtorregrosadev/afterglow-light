@@ -548,7 +548,7 @@ export const WALLPAPERS = [
     about: "Dandelions in the wind. Brush them with the cursor.",
     tag: COMMUNITY,
     by: "mtorregrosadev",
-    options: [{ key: "tint", label: "palette", choices: [["", "dark"], ["light", "light"], ["pastel", "pastel"]] }],
+    options: [{ key: "tint", label: "palette", choices: [["", "dark"], ["light", "light"], ["pastel", "pastel"]] }, fx("brush the flowers")],
     reacts: ["pulse", "lanterns", "flash"],
   },
   {
@@ -703,7 +703,7 @@ export const WALLPAPERS = [
     about: "Billowing clouds drifting across the sky.",
     tag: COMMUNITY,
     by: "mtorregrosadev",
-    options: [{ key: "tint", label: "palette", choices: [["", "dark"], ["light", "light"], ["pastel", "pastel"]] }],
+    options: [{ key: "tint", label: "palette", choices: [["", "dark"], ["light", "light"], ["pastel", "pastel"]] }, fx("warm glow")],
     reacts: ["pulse", "lanterns", "flash"],
   },
   {

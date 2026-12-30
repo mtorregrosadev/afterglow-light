@@ -58,6 +58,8 @@ struct Setup {
     veil: bool,
     /// sunset: a light picture with ink on it, not light on black
     paper: bool,
+    /// sunset: the cursor leaves no glow (`fx=0`); it still marks waiting apps seen
+    no_glow: bool,
     /// planet and ink: ?x= where it sits (share of the width), ?size= its scale; 0 = the default
     place: [f32; 2],
 }
@@ -247,14 +249,15 @@ pub fn ink_cpu(to: Target, opts: &Opts) -> Option<Box<dyn Painter>> {
 /// peach-gold. Light and pastel: the sky's top and foot, then a cloud's shade, body and
 /// lit edge, then the ink.
 fn sunset_setup(opts: &Opts) -> Setup {
+    let no_glow = opts.get("fx").is_some_and(|v| v == "0");
     let hex = |v: u32| [16, 8, 0].map(|s| ((v >> s) & 255) as f32 / 255.0);
     if let Some((first, second)) = own(opts) {
-        return Setup { ink: [dim(second, 0.6), between(second, first, 0.5), first, pale(first, 0.25), [0.0; 3], [0.0; 3]], ..Default::default() };
+        return Setup { ink: [dim(second, 0.6), between(second, first, 0.5), first, pale(first, 0.25), [0.0; 3], [0.0; 3]], no_glow, ..Default::default() };
     }
     match opts.get("tint").map(String::as_str) {
-        Some("light") => Setup { ink: [0x7198bd, 0xe6b588, 0x8d7f9f, 0xdfa898, 0xffe3bd, 0x4d4a72].map(hex), paper: true, ..Default::default() },
-        Some("pastel") => Setup { ink: [0xb3a6d8, 0xf3bfc4, 0xa7a0d6, 0xeeb4c8, 0xffeedd, 0x7a68b0].map(hex), paper: true, ..Default::default() },
-        _ => Setup { ink: [[0.46, 0.27, 0.62], [0.78, 0.22, 0.5], [1.0, 0.34, 0.42], [1.0, 0.6, 0.36], [0.0; 3], [0.0; 3]], ..Default::default() },
+        Some("light") => Setup { ink: [0x7198bd, 0xe6b588, 0x8d7f9f, 0xdfa898, 0xffe3bd, 0x4d4a72].map(hex), paper: true, no_glow, ..Default::default() },
+        Some("pastel") => Setup { ink: [0xb3a6d8, 0xf3bfc4, 0xa7a0d6, 0xeeb4c8, 0xffeedd, 0x7a68b0].map(hex), paper: true, no_glow, ..Default::default() },
+        _ => Setup { ink: [[0.46, 0.27, 0.62], [0.78, 0.22, 0.5], [1.0, 0.34, 0.42], [1.0, 0.6, 0.36], [0.0; 3], [0.0; 3]], no_glow, ..Default::default() },
     }
 }
 
@@ -520,7 +523,7 @@ const INK_SPOTS: [[f32; 2]; 8] = [[-0.24, -0.2], [0.26, 0.08], [-0.04, 0.29], [0
 fn sunset_frame(d: &Dims, look: &Look, set: &Setup) -> Out {
     let (apps, now) = (look.apps, look.now);
     let aspect = d.w / d.h;
-    let cur = look.cursor.map_or([-10.0, -10.0, 0.0, 0.0], |(x, y)| [x / d.h, y / d.h, 0.0, 0.0]);
+    let cur = look.cursor.filter(|_| !set.no_glow).map_or([-10.0, -10.0, 0.0, 0.0], |(x, y)| [x / d.h, y / d.h, 0.0, 0.0]);
     let r4 = |v: [f32; 3]| [v[0], v[1], v[2], 0.0];
     let p = [cur, r4(set.ink[0]), r4(set.ink[1]), r4(set.ink[2]), r4(set.ink[3]), r4(set.ink[4]), r4(set.ink[5]), [0.0; 4]];
     let spots: [[f32; 2]; 8] = [[0.24, 0.24], [0.76, 0.26], [0.36, 0.18], [0.64, 0.2], [0.14, 0.34], [0.86, 0.32], [0.44, 0.15], [0.56, 0.16]];
