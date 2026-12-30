@@ -5,6 +5,7 @@
 //! shaders get it as constants (theme.wgsl), the CPU renderers call `surface`.
 //! A default theme changes nothing: the wallpapers draw exactly as before.
 
+use crate::daylight::{Day, SLATE, look};
 use crate::scenes::Opts;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -20,11 +21,13 @@ pub struct Theme {
     pub speed: f32,
     /// more, smaller characters above 1.0
     pub density: f32,
+    /// light mode for a wallpaper of glow and highlights (daylight.rs); None: the wallpaper's light is added, or is ink
+    pub day: Option<Day>,
 }
 
 impl Default for Theme {
     fn default() -> Self {
-        Theme { bg: [0.0; 3], deep: [0.11, 0.12, 0.18], bright: 1.0, contrast: 1.0, glow: 1.0, speed: 1.0, density: 1.0 }
+        Theme { bg: [0.0; 3], deep: [0.11, 0.12, 0.18], bright: 1.0, contrast: 1.0, glow: 1.0, speed: 1.0, density: 1.0, day: None }
     }
 }
 
@@ -69,25 +72,51 @@ impl Theme {
             glow: dial("glow", 0.0, 2.0),
             speed: dial("speed", 0.25, 2.0),
             density: dial("density", 0.6, 1.6),
+            day: None,
+        }
+    }
+
+    /// The theme of wallpaper `wall`: in light mode its own background, if it has one
+    pub fn of(wall: &str, opts: &Opts) -> Theme {
+        let theme = Theme::from_opts(opts);
+        match look(wall).filter(|_| opts.get("mode").is_some_and(|m| m == "light")) {
+            Some(day) => Theme { bg: day.paper(wall, opts.get("tint").map_or("", String::as_str)), day: Some(day), ..theme },
+            None => theme,
         }
     }
 
     /// Whether the drawing differs from the wallpaper's own (speed and density
     /// act elsewhere)
     pub fn on(&self) -> bool {
-        self.bg != [0.0; 3] || self.bright != 1.0 || self.contrast != 1.0 || self.glow != 1.0
+        self.day.is_some() || self.bg != [0.0; 3] || self.bright != 1.0 || self.contrast != 1.0 || self.glow != 1.0
     }
 
-    /// Whether the background is light enough that light must become ink
+    /// Whether the wallpaper's light becomes ink (daylight.rs keeps it light)
     pub fn light(&self) -> bool {
+        self.day.is_none() && self.pale()
+    }
+
+    /// Whether the background is light: what lies over it (the corners) is written in ink
+    pub fn pale(&self) -> bool {
         luma(self.bg) > 0.45
     }
 
     /// theme.wgsl with this theme's constants in front
     pub fn wgsl(&self) -> String {
         let v = |c: [f32; 3]| format!("vec3f({:?}, {:?}, {:?})", c[0], c[1], c[2]);
+        // (the numbers aren't read without a `day`, but must make sense)
+        let day = self.day.unwrap_or(Day { level: 0.5, hue: 0.0, depth: 1.0, full: 1.0, most: 0.5, lo: 0.0, hi: 1.0, own: 1.0, keep: 1.0 });
         format!(
-            "const TH_ON = {};\nconst TH_LIGHT = {};\nconst TH_BG = {};\nconst TH_DEEP = {};\nconst TH_BRIGHT = {:?};\nconst TH_CONTRAST = {:?};\nconst TH_GLOW = {:?};\n{}",
+            "const TH_DAY = {};\nconst DAY_BODY = vec3f({:?}, {:?}, {:?});\nconst DAY_HOT = vec4f({:?}, {:?}, {:?}, {:?});\nconst DAY_SLATE = {};\nconst TH_ON = {};\nconst TH_LIGHT = {};\nconst TH_BG = {};\nconst TH_DEEP = {};\nconst TH_BRIGHT = {:?};\nconst TH_CONTRAST = {:?};\nconst TH_GLOW = {:?};\n{}",
+            self.day.is_some(),
+            day.depth,
+            day.full,
+            day.most,
+            day.lo,
+            day.hi,
+            day.own,
+            day.keep,
+            v(SLATE),
             self.on(),
             self.light(),
             v(self.bg),
@@ -153,6 +182,9 @@ impl Theme {
     pub fn surface(&self, wash: [f32; 3], q: [f32; 3], cover: f32) -> [f32; 3] {
         if !self.on() {
             return [0, 1, 2].map(|i| wash[i] + q[i] * cover);
+        }
+        if let Some(day) = self.day {
+            return day.lay(self.bg, [0, 1, 2].map(|i| wash[i] + q[i] * cover));
         }
         if !self.light() {
             let (w, g) = (self.ground(wash), self.grade(q));

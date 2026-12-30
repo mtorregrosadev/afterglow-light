@@ -224,7 +224,7 @@ fn cpu_cost(w: u32, h: u32, frames: u32, only: Option<&'static Scene>) {
     let mut apps = Apps::default();
     apps.on(Reaction::Lanterns(demo_apps()), 0.0);
     for (label, scene, opts) in cases {
-        let target = Target { format: wgpu::TextureFormat::Bgra8Unorm, px_w: w, px_h: h, dpr: scale_arg(), theme: afterglow_native::theme::Theme::from_opts(&opts) };
+        let target = Target { format: wgpu::TextureFormat::Bgra8Unorm, px_w: w, px_h: h, dpr: scale_arg(), theme: afterglow_native::theme::Theme::of(scene.name, &opts) };
         let Some(mut painter) = scene.make_cpu(target, &opts) else { continue };
         let fps = scene.cpu_rate(&opts).map_or(15, |r| r.fps);
         let mut frame = Frame::new(w as usize, h as usize);
@@ -307,7 +307,7 @@ fn still(path: &str, w: u32, h: u32, t: f32, scene: &'static Scene, opts: &Opts,
     // (like the web's ?still: a wallpaper that fades in when it starts shows its whole picture at once)
     let mut opts = opts.clone();
     opts.insert("still".into(), "1".into());
-    let mut painter = (scene.make)(&gpu, Target { format, px_w: w, px_h: h, dpr: scale_arg(), theme: afterglow_native::theme::Theme::from_opts(&opts) }, &opts);
+    let mut painter = (scene.make)(&gpu, Target { format, px_w: w, px_h: h, dpr: scale_arg(), theme: afterglow_native::theme::Theme::of(scene.name, &opts) }, &opts);
     let texture = device.create_texture(&wgpu::TextureDescriptor {
         label: Some("still"),
         size: wgpu::Extent3d { width: w, height: h, depth_or_array_layers: 1 },
@@ -400,7 +400,7 @@ fn save_png(path: &str, w: u32, h: u32, t: f32, pixels: &[u8]) {
 fn still_cpu(path: &str, w: u32, h: u32, t: f32, scene: &'static Scene, opts: &Opts, demo: bool) {
     let mut opts = opts.clone();
     opts.insert("still".into(), "1".into());
-    let target = Target { format: wgpu::TextureFormat::Rgba8Unorm, px_w: w, px_h: h, dpr: scale_arg(), theme: afterglow_native::theme::Theme::from_opts(&opts) };
+    let target = Target { format: wgpu::TextureFormat::Rgba8Unorm, px_w: w, px_h: h, dpr: scale_arg(), theme: afterglow_native::theme::Theme::of(scene.name, &opts) };
     let Some(mut painter) = scene.make_cpu(target, &opts) else { fail(&format!("{} has no CPU renderer yet (with these options)", scene.name)) };
     let (mut apps, now) = (Apps::default(), 10.0);
     if demo {

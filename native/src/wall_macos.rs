@@ -956,7 +956,7 @@ fn run(options: Options, mut scene: &'static Scene, rx: Receiver<Msg>, calls: Ca
         config.present_mode = wgpu::PresentMode::Fifo;
         config.desired_maximum_frame_latency = 1;
         part.surface.configure(&device, &config);
-        let target = Target { format, px_w: w, px_h: h, dpr: scale, theme: crate::theme::Theme::from_opts(&opts) };
+        let target = Target { format, px_w: w, px_h: h, dpr: scale, theme: crate::theme::Theme::of(scene.name, &opts) };
         if forced("panic-start") {
             panic!("a wallpaper panicked while being made (AFTERGLOW_FAIL=panic-start)");
         }
@@ -1029,7 +1029,7 @@ fn run(options: Options, mut scene: &'static Scene, rx: Receiver<Msg>, calls: Ca
                         pacer.set_fps(cap(fps, scene));
                         overlay.set_wall(scene.name, &opts);
                         for m in &mut monitors {
-                            m.target.theme = crate::theme::Theme::from_opts(&opts);
+                            m.target.theme = crate::theme::Theme::of(scene.name, &opts);
                             m.painter = (scene.make)(&Gpu { device: &device, queue: &queue }, m.target, &opts);
                             m.picture = None;
                         }

@@ -169,7 +169,13 @@ impl Over {
         let (ac, ar) = (cols * fine, rows * fine);
         let light = theme.light();
         // the air laid on the background once per texel, then blended between texels
-        let under: Vec<[f32; 3]> = air.iter().map(|a| theme.ground(a.map(|v| v as f32 / ONE))).collect();
+        let under: Vec<[f32; 3]> = air
+            .iter()
+            .map(|a| {
+                let a = a.map(|v| v as f32 / ONE);
+                if theme.day.is_some() { a } else { theme.ground(a) } // (daylight.rs takes the finished light)
+            })
+            .collect();
         let split = |p: usize, cell: f32, last: usize| {
             let v = ((p as f32 + 0.5) / d.dpr / cell * fine as f32 - 0.5).clamp(0.0, last as f32);
             (v as usize, (v as usize + 1).min(last), v.fract())
@@ -197,7 +203,9 @@ impl Over {
                             }
                             let a = m as f32 / 255.0;
                             for j in 0..3 {
-                                if light {
+                                if theme.day.is_some() {
+                                    o[j] += q[j] * a * (1.0 - 0.5 * o[j]);
+                                } else if light {
                                     o[j] += (col[j] - o[j]) * a.powf(0.88) * op;
                                 } else {
                                     o[j] += col[j] * a;
@@ -208,7 +216,7 @@ impl Over {
                 }
                 // on a dark colour the air and characters are light laid over it
                 for (o, p) in out.iter_mut().zip(&line) {
-                    let v: [f32; 3] = if light { *p } else { std::array::from_fn(|j| theme.bg[j] + p[j].clamp(0.0, 1.0) * (1.0 - theme.bg[j])) };
+                    let v: [f32; 3] = if theme.day.is_some() { theme.surface(*p, [0.0; 3], 0.0) } else if light { *p } else { std::array::from_fn(|j| theme.bg[j] + p[j].clamp(0.0, 1.0) * (1.0 - theme.bg[j])) };
                     *o = super::pack(super::byte(v[0]), super::byte(v[1]), super::byte(v[2]));
                 }
             }

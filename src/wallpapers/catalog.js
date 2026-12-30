@@ -683,12 +683,12 @@ export const WALLPAPERS = [
 // shown is real, or on currents, whose "flow" says it already.
 const SPEED = { key: "speed", label: "speed", choices: [["60", "slow"], ["", "normal"], ["160", "fast"]] };
 const OWN_PACE = ["clock", "dashboard", "worldmap", "currents"];
-// Dark, or drawn in ink on paper: only the wallpapers that look good that way.
-const MODE = { key: "mode", label: "mode", beta: true, choices: [["", "dark"], ["light", "light"], ["pastel", "pastel"], ["system", "match system"]] };
-const ON_PAPER = ["jellyfish", "big-jellyfish", "manta", "attractor", "currents", "drape", "impossible", "magnet", "marble", "silicon", "silicon-processor", "silk"];
+// Dark, or light: only the wallpapers with a light look of their own (native/src/daylight.rs)
+const MODE = { key: "mode", label: "mode", beta: true, choices: [["", "dark"], ["light", "light"], ["system", "match system"]] };
+const LIGHT = ["undersea", "pond", "galaxy", "caustics", "star", "satin"];
 for (const w of WALLPAPERS) {
   if (!OWN_PACE.includes(w.id)) w.options.push(SPEED);
-  if (ON_PAPER.includes(w.id)) w.options.push(MODE);
+  if (LIGHT.includes(w.id)) w.options.push(MODE);
 }
 
 // The big jellyfish's colour menu names the colours of the chosen palette

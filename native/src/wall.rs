@@ -154,7 +154,7 @@ fn lost_lately() -> bool {
 /// Can this wallpaper, with these options, be drawn on the CPU? (The app asks
 /// before choosing native walls when Rendering is set to CPU.)
 pub fn cpu_can_draw(scene: &str, opts: &Opts) -> bool {
-    scenes::by_name(scene).is_some_and(|s| s.make_cpu(Target { format: CPU_FORMAT, px_w: 64, px_h: 64, dpr: 1.0, theme: crate::theme::Theme::from_opts(opts) }, opts).is_some())
+    scenes::by_name(scene).is_some_and(|s| s.make_cpu(Target { format: CPU_FORMAT, px_w: 64, px_h: 64, dpr: 1.0, theme: crate::theme::Theme::of(s.name, opts) }, opts).is_some())
 }
 
 /// The format a CPU painter is told it draws in (it only matters to the
@@ -716,7 +716,7 @@ fn run(options: Options, mut scene: &'static Scene, rx: Receiver<Msg>, calls: Ca
         // Which renderer: Settings → performance → Rendering comes in the
         // wallpaper's options as render=cpu|gpu (none: automatic)
         let wanted = Renderer::from_opts(&options.opts);
-        let can_cpu = scene.make_cpu(Target { format: CPU_FORMAT, px_w: 64, px_h: 64, dpr: 1.0, theme: crate::theme::Theme::from_opts(&options.opts) }, &options.opts).is_some();
+        let can_cpu = scene.make_cpu(Target { format: CPU_FORMAT, px_w: 64, px_h: 64, dpr: 1.0, theme: crate::theme::Theme::of(scene.name, &options.opts) }, &options.opts).is_some();
         if wanted == Renderer::Cpu {
             if !can_cpu {
                 destroy(&hwnds);
@@ -796,7 +796,7 @@ fn run(options: Options, mut scene: &'static Scene, rx: Receiver<Msg>, calls: Ca
             config.present_mode = wgpu::PresentMode::Fifo;
             config.desired_maximum_frame_latency = 1;
             surface.configure(&device, &config);
-            let target = Target { format, px_w: w, px_h: h, dpr: m.scale.max(0.5), theme: crate::theme::Theme::from_opts(&opts) };
+            let target = Target { format, px_w: w, px_h: h, dpr: m.scale.max(0.5), theme: crate::theme::Theme::of(scene.name, &opts) };
             if forced("panic-start") {
                 panic!("a wallpaper panicked while being made (AFTERGLOW_FAIL=panic-start)");
             }
@@ -868,7 +868,7 @@ fn run(options: Options, mut scene: &'static Scene, rx: Receiver<Msg>, calls: Ca
                             pacer.set_fps(cap(fps, scene));
                             overlay.set_wall(scene.name, &opts);
                             for m in &mut monitors {
-                                m.target.theme = crate::theme::Theme::from_opts(&opts);
+                                m.target.theme = crate::theme::Theme::of(scene.name, &opts);
                                 m.painter = (scene.make)(&Gpu { device: &device, queue: &queue }, m.target, &opts);
                                 m.picture = None;
                             }
@@ -1066,7 +1066,7 @@ fn run_cpu(hwnds: Vec<HWND>, options: &Options, mut scene: &'static Scene, rx: R
     let mut monitors = Vec::new();
     for (&hwnd, m) in hwnds.iter().zip(&options.monitors) {
         let (w, h) = client_size(hwnd).unwrap_or((m.w.max(1), m.h.max(1)));
-        let target = Target { format: CPU_FORMAT, px_w: w, px_h: h, dpr: m.scale.max(0.5), theme: crate::theme::Theme::from_opts(&options.opts) };
+        let target = Target { format: CPU_FORMAT, px_w: w, px_h: h, dpr: m.scale.max(0.5), theme: crate::theme::Theme::of(scene.name, &options.opts) };
         if forced("panic-start") {
             panic!("a wallpaper panicked while being made (AFTERGLOW_FAIL=panic-start)");
         }
@@ -1128,7 +1128,7 @@ fn run_cpu(hwnds: Vec<HWND>, options: &Options, mut scene: &'static Scene, rx: R
                         // a wallpaper without a CPU version ends the walls: the
                         // app shows it some other way (its web version)
                         for m in &mut monitors {
-                            m.target.theme = crate::theme::Theme::from_opts(&new_opts);
+                            m.target.theme = crate::theme::Theme::of(s.name, &new_opts);
                             m.painter = s.make_cpu(m.target, &new_opts).ok_or_else(|| no_cpu(s))?;
                             m.drawn = false;
                         }

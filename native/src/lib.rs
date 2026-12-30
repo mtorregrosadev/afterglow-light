@@ -38,6 +38,7 @@ pub mod ink;
 pub mod scenes;
 pub mod theme;
 pub mod overlay;
+pub mod daylight;
 pub mod wallcolours;
 #[cfg(windows)]
 pub mod wall;

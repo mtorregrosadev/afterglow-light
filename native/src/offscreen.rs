@@ -128,7 +128,7 @@ impl Offscreen {
         if w == 0 || h == 0 {
             return Err(format!("a picture {w}x{h} px has nothing in it"));
         }
-        let to = Target { theme: crate::theme::Theme::from_opts(opts), ..target(w, h, dpr) };
+        let to = Target { theme: crate::theme::Theme::of(scene.name, opts), ..target(w, h, dpr) };
         // a wallpaper that panics while it's made comes back as an error, not a crash
         let made = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| -> Result<Preview, String> {
             Ok(match self.choose(scene, opts, w, h)? {

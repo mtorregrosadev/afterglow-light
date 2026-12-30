@@ -331,22 +331,23 @@ try {
   if (kept !== "true") fail(`general: the system wallpaper choice wasn't there after a reload`);
 
   // a wallpaper's mode: the last row on its own page, and its own (not every wallpaper's)
-  await page.evaluate(() => (location.hash = "wallpaper/jellyfish"));
+  await page.evaluate(() => (location.hash = "wallpaper/galaxy"));
   await settle();
   const last = await page.evaluate(() => {
     const row = [...document.querySelectorAll(".wall-detail:not([hidden]) .opts label")].at(-1);
     const sel = row.querySelector("select");
     sel.value = "light";
     sel.dispatchEvent(new Event("change", { bubbles: true }));
+    document.querySelector(".wall-detail:not([hidden]) .use").click(); // (options are kept once it's used)
     return row.querySelector("span").textContent;
   });
-  if (last !== "mode beta") fail(`jellyfish: its last setting is "${last}", not the mode with its beta tag`);
+  if (last !== "mode beta") fail(`galaxy: its last setting is "${last}", not the mode with its beta tag`);
   await settle(300);
   await page.reload({ waitUntil: "load" });
   await settle(800);
   takeErrors("mode");
   const modes = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll(".card.on-paper")].map((c) => [c.dataset.id, true])));
-  if (JSON.stringify(modes) !== '{"jellyfish":true}') fail(`mode: light was set on the jellyfish only, but these are light after a reload: ${Object.keys(modes)}`);
+  if (JSON.stringify(modes) !== '{"galaxy":true}') fail(`mode: light was set on galaxy only, but these are light after a reload: ${Object.keys(modes)}`);
 
   // the words wallpaper's box: typed words are kept (in a spelling that is safe
   // in a query), come back after a reload, and stay out of "copy details"

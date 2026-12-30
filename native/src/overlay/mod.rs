@@ -71,7 +71,7 @@ pub struct Tools<'a> {
 impl Tools<'_> {
     /// A picture of writing or light as a texture, in ink on a light background
     pub fn lit(&self, mut bitmap: draw::Bitmap) -> Tex {
-        if self.theme.light() {
+        if self.theme.pale() {
             bitmap.on_paper(&self.theme);
         }
         self.quads.tex(self.gpu, &bitmap)
@@ -106,7 +106,7 @@ impl Haze {
     /// For a box w by h px, grown by (gx, gy) on each side
     pub fn fit(&mut self, t: &Tools, w: f32, h: f32, gx: f32, gy: f32, radius: f32, sigma: f32, alpha: f32) {
         let bg = t.theme.bg.map(|v| (v * 255.0).round() as i32);
-        let key = [w as i32, h as i32, sigma as i32, (alpha * 100.0) as i32, t.theme.light() as i32, bg[0], bg[1], bg[2]];
+        let key = [w as i32, h as i32, sigma as i32, (alpha * 100.0) as i32, t.theme.pale() as i32, bg[0], bg[1], bg[2]];
         if self.made.as_ref().is_some_and(|m| m.2 == key) {
             return;
         }
@@ -456,7 +456,7 @@ impl Overlay {
     pub fn set_wall(&mut self, wall: &str, opts: &crate::scenes::Opts) {
         self.shared.wall = wall.to_string();
         self.shared.tint = opts.get("tint").cloned().unwrap_or_default();
-        self.shared.theme = crate::theme::Theme::from_opts(opts);
+        self.shared.theme = crate::theme::Theme::of(wall, opts);
         for sp in &mut self.spots {
             sp.hue = None;
             sp.clock.repaint();
