@@ -31,14 +31,14 @@ const light = (bg, ink) => ({ mode: "light", light_bg: bg, light_ink: ink });
 const pastel = (bg, ink) => ({ mode: "pastel", pastel_bg: bg, pastel_ink: ink });
 
 export const PRESETS = [
-  { name: "Original Dark", bg: "000000", set: { mode: "dark" } },
-  { name: "Paper White", bg: "f8f7f4", set: light("f8f7f4", "1c2030") },
-  { name: "Warm Ivory", bg: "f6efda", set: light("f6efda", "3a2c1c") },
-  { name: "Ice Blue", bg: "e8f3fb", set: light("e8f3fb", "0f2a44") },
-  { name: "Soft Sky", bg: "d5e7f8", set: pastel("d5e7f8", "24406b") },
-  { name: "Sage Green", bg: "dce7d5", set: pastel("dce7d5", "2c4433") },
-  { name: "Lavender", bg: "e6def6", set: pastel("e6def6", "3f2f66") },
-  { name: "Pastel", bg: "f4e8f1", set: pastel("f4e8f1", "4a3560") },
+  { name: "original dark", bg: "000000", set: { mode: "dark" } },
+  { name: "paper white", bg: "f8f7f4", set: light("f8f7f4", "1c2030") },
+  { name: "warm ivory", bg: "f6efda", set: light("f6efda", "3a2c1c") },
+  { name: "ice blue", bg: "e8f3fb", set: light("e8f3fb", "0f2a44") },
+  { name: "soft sky", bg: "d5e7f8", set: pastel("d5e7f8", "24406b") },
+  { name: "sage green", bg: "dce7d5", set: pastel("dce7d5", "2c4433") },
+  { name: "lavender", bg: "e6def6", set: pastel("e6def6", "3f2f66") },
+  { name: "pastel", bg: "f4e8f1", set: pastel("f4e8f1", "4a3560") },
 ];
 
 /** The options wallpaper `id` gets for appearance `a`, as query parts */

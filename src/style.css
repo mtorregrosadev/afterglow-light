@@ -2854,14 +2854,13 @@ button.sv-tick:hover:not(:disabled) { color: #fff; }
 /* wallpaper → appearance (appearancepage.js) */
 #appearance { display: grid; gap: 6px; justify-items: start; margin: 4px 0 12px; }
 .ap-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-#ap-system-light[hidden] { display: none; }
+#ap-more summary { cursor: pointer; color: var(--note); }
 #ap-presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
 .ap-preset { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
-.ap-preset i { width: 12px; height: 12px; border: 1px solid var(--line); }
+.ap-preset i { width: 12px; height: 12px; border: 1px solid var(--ctl-edge); }
 .ap-preset[aria-pressed="true"] { border-color: currentColor; }
 #ap-custom { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
-#ap-custom[hidden] { display: none; }
-#ap-custom input[type="color"] { width: 34px; height: 22px; padding: 0; border: 1px solid var(--line); background: none; vertical-align: middle; }
+#ap-custom input[type="color"] { width: 34px; height: 22px; padding: 0; border: 1px solid var(--ctl-edge); background: none; vertical-align: middle; }
 #ap-dials { display: grid; gap: 4px; margin: 8px 0; }
 #ap-dials label { display: grid; grid-template-columns: 90px 200px 44px; gap: 10px; align-items: center; font-size: 12px; }
 #ap-note:empty { display: none; }

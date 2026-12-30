@@ -99,13 +99,14 @@ impl Placed {
 #[derive(Default)]
 pub struct Haze {
     /// the picture, how far its blur reaches past the box, what it was made for, and how much bigger than the text the box is
-    made: Option<(Tex, f32, [i32; 4], (f32, f32))>,
+    made: Option<(Tex, f32, [i32; 8], (f32, f32))>,
 }
 
 impl Haze {
     /// For a box w by h px, grown by (gx, gy) on each side
     pub fn fit(&mut self, t: &Tools, w: f32, h: f32, gx: f32, gy: f32, radius: f32, sigma: f32, alpha: f32) {
-        let key = [w as i32, h as i32, sigma as i32, (alpha * 100.0) as i32 + if t.theme.light() { 1000 } else { 0 }];
+        let bg = t.theme.bg.map(|v| (v * 255.0).round() as i32);
+        let key = [w as i32, h as i32, sigma as i32, (alpha * 100.0) as i32, t.theme.light() as i32, bg[0], bg[1], bg[2]];
         if self.made.as_ref().is_some_and(|m| m.2 == key) {
             return;
         }
@@ -460,6 +461,7 @@ impl Overlay {
             sp.hue = None;
             sp.clock.repaint();
             sp.corner.repaint();
+            sp.card.stale();
             sp.pet.repaint();
         }
     }

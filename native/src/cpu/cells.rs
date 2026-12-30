@@ -134,16 +134,25 @@ impl Cells {
         let blank = pack(super::byte(ground[0]), super::byte(ground[1]), super::byte(ground[2]));
         // how much of a pixel a glyph's coverage takes on paper (theme.wgsl `surface`)
         let thick: [f32; 256] = std::array::from_fn(|m| (m as f32 / 255.0).powf(0.88));
+        let crt_bg = !light && self.crt.is_some() && theme.bg != [0.0; 3];
         in_bands(&mut frame.px, fw, |y0, band| {
             band.fill(blank);
             for by in 0..band.len() / fw {
                 let y = y0 + by;
                 let (r, ly) = (y / ch, y % ch);
+                let line = &mut band[by * fw..(by + 1) * fw];
+                let crt = self.crt.as_ref().filter(|_| !light).map(|c| (c, c.row(y)));
+                if crt_bg {
+                    if let Some((crt, (scan, dy2))) = &crt {
+                        for (x, p) in line.iter_mut().enumerate() {
+                            let dim = scan * crt.at(x, *dy2);
+                            *p = pack(super::byte(theme.bg[0] * dim), super::byte(theme.bg[1] * dim), super::byte(theme.bg[2] * dim));
+                        }
+                    }
+                }
                 if r >= rows {
                     continue;
                 }
-                let line = &mut band[by * fw..(by + 1) * fw];
-                let crt = self.crt.as_ref().filter(|_| !light).map(|c| (c, c.row(y)));
                 for c in 0..cols {
                     let ci = r * cols + c;
                     let k = ci * 4;
@@ -184,7 +193,7 @@ impl Cells {
                         } else {
                             let dim = crt.as_ref().map_or(1.0, |(crt, (scan, dy2))| scan * crt.at(x, *dy2));
                             let a = m as f32 / 255.0;
-                            std::array::from_fn(|i| theme.bg[i] + (ink[i] * a * dim).clamp(0.0, 1.0) * (1.0 - theme.bg[i]))
+                            std::array::from_fn(|i| (theme.bg[i] + (ink[i] * a).clamp(0.0, 1.0) * (1.0 - theme.bg[i])) * dim)
                         };
                         line[x] = pack(super::byte(v[0]), super::byte(v[1]), super::byte(v[2]));
                     }

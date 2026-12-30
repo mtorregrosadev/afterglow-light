@@ -364,6 +364,8 @@ impl Corner {
     }
     pub fn repaint(&mut self) {
         self.stale = true;
+        self.arc_pic = None;
+        self.light_pic = None;
     }
     pub fn marks_stale(&mut self) {
         self.stale = true;

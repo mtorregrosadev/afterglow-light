@@ -48,8 +48,19 @@ export function startAppearance({ invoke, changed, showing }) {
   for (const input of colours) input.addEventListener("input", () => set({ [input.name]: input.value.slice(1) }, 150));
   $("#ap-own-off").addEventListener("click", () => set({ primary: "", accent: "" }));
   $("#ap-reset").addEventListener("click", () => set({ ...DEFAULTS }));
+  async function refreshSystemDark() {
+    const dark = await invoke("appearance_system_dark").catch(() => state.systemDark);
+    if (dark !== state.systemDark) {
+      state.systemDark = dark;
+      paint();
+      if (state.a.mode === "system") changed();
+    }
+  }
+  window.addEventListener("focus", () => { if (state.a.mode === "system") refreshSystemDark(); });
+
   modes.forEach((b) => b.addEventListener("click", () => {
     if (b.dataset.v === "custom") $("#ap-more").open = true;
+    if (b.dataset.v === "system") refreshSystemDark();
     set({ mode: b.dataset.v });
   }));
   sysLights.forEach((b) => b.addEventListener("click", () => set({ system_light: b.dataset.v })));
@@ -90,7 +101,8 @@ export function startAppearance({ invoke, changed, showing }) {
   }
 
   function said(a, id) {
-    if (!ADAPTED.includes(id) && a.mode !== "dark") return "The wallpaper you have now keeps its own black sky: of these settings only speed changes it.";
+    const nonSpeed = a.mode !== "dark" || a.brightness !== 100 || a.contrast !== 100 || a.glow !== 100 || a.density !== 100;
+    if (!ADAPTED.includes(id) && nonSpeed) return "This wallpaper stays dark: of these settings only speed changes it.";
     if (a.mode === "custom" && !OWN_COLOURS.includes(id) && (a.primary || a.accent)) return "This wallpaper takes your background, and keeps its own colours.";
     if (a.mode === "system") return `Following your system (${state.systemDark ? "dark" : a.system_light} now).`;
     return "";

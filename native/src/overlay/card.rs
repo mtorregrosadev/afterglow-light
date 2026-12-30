@@ -381,6 +381,7 @@ impl Card {
     /// The song or the settings changed: everything is drawn again
     pub fn stale(&mut self) {
         self.stale = true;
+        self.ring_pic = None;
     }
 
     pub fn frame(&mut self, t: &mut Tools, s: &Shared, music: &Music, view: View, cursor: Option<(f32, f32)>, now: f64, dt: f32) -> CardOut {
@@ -438,7 +439,7 @@ impl Card {
         }
         let said = self.said.as_ref().map(|s| s.0.clone()).unwrap_or_default();
         let key = format!("{eq}{}{}{}{}{glow:?}{right}{d}{said}", track.title, track.artist, bar.iter().map(|r| r.s.as_str()).collect::<String>(), track.playing);
-        if key != self.meta_key || self.meta.is_none() {
+        if key != self.meta_key || self.meta.is_none() || self.stale {
             self.meta_key = key;
             let wide = 360.0 * d;
             let title = t.ty.fitted(&track.title, 17.0 * d, true, wide);
@@ -488,7 +489,7 @@ impl Card {
                 }
                 t.ty.text(&mut canvas, chr.encode_utf8(&mut one), pad + (i % music.cols) as f32 * cw, pad + (i / music.cols) as f32 * ch, ch, &st);
             }
-            self.cover = Some((t.quads.tex(t.gpu, &canvas.finish(sigma)), pad));
+            self.cover = Some((t.lit(canvas.finish(sigma)), pad));
             out.changed = true;
         }
         self.stale = false;
