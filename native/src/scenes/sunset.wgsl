@@ -55,7 +55,7 @@ fn sunset_sky(P0: vec2f) -> Cell {
   let dc = P0 - u.p[0].xy;
   let cur = exp(-dot(dc, dc) / 0.03);
   o += u.p[4].rgb * cur * 0.28;
-  o *= 1.0 + 1.1 * u.flash;
+  o *= 1.0 + 0.5 * u.flash; // gentle: it fills the screen
 
   let n = i32(u.n);
   for (var i = 0; i < n; i++) {
@@ -88,7 +88,7 @@ fn by_day(P0: vec2f, q: vec2f, r: vec2f, billow: f32, wisp: f32) -> Cell {
   var ink = dens * (1.0 - sun) * 0.95 + 0.1 * (1.0 - dens);
 
   let dc = P0 - u.p[0].xy;
-  o = mix(o, u.p[5].rgb, min(0.4 * exp(-dot(dc, dc) / 0.03) + 0.5 * u.flash, 0.8));
+  o = mix(o, u.p[5].rgb, min(0.4 * exp(-dot(dc, dc) / 0.03) + 0.25 * u.flash, 0.8));
   let n = i32(u.n);
   for (var i = 0; i < n; i++) {
     let e = P0 + 0.05 * r - u.at[i].xy;

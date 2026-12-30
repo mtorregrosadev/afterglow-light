@@ -897,7 +897,7 @@ fn sunset_light(u: &U, _: &Field, p: [f32; 2], _pix: [f32; 2], _c: usize, _r: us
     let dc = [p[0] - u.p[0][0], p[1] - u.p[0][1]];
     let cur = (-(dc[0] * dc[0] + dc[1] * dc[1]) / 0.03).exp();
     for j in 0..3 {
-        o[j] = (o[j] + c4[j] * cur * 0.28) * (1.0 + 1.1 * u.flash);
+        o[j] = (o[j] + c4[j] * cur * 0.28) * (1.0 + 0.5 * u.flash);
     }
 
     for (at, cc) in u.at.iter().zip(u.c) {
@@ -933,7 +933,7 @@ fn sunset_paper(u: &U, p: [f32; 2], q: [f32; 2], r: [f32; 2], billow: f32, wisp:
 
     let dc = [p[0] - u.p[0][0], p[1] - u.p[0][1]];
     let cur = (-(dc[0] * dc[0] + dc[1] * dc[1]) / 0.03).exp();
-    o = mix3(o, edge, (0.4 * cur + 0.5 * u.flash).min(0.8));
+    o = mix3(o, edge, (0.4 * cur + 0.25 * u.flash).min(0.8));
     for (at, cc) in u.at.iter().zip(u.c) {
         let (ex, ey) = (p[0] + 0.05 * r[0] - at[0], p[1] + 0.05 * r[1] - at[1]);
         let d2 = ex * ex + ey * ey;
