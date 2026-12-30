@@ -3,9 +3,9 @@
 // appearance adds to a wallpaper's preview. The app works out the same options
 // for the walls (src-tauri/src/appearance.rs, which a test holds to these lists).
 
-export const ADAPTED = ["jellyfish", "big-jellyfish", "manta", "sakura", "caustics", "galaxy", "attractor", "circuit", "cloudsea", "currents", "drape", "fluted", "impossible", "ink", "magnet", "marble", "paws", "planet", "pond", "rings", "satin", "silicon", "silicon-processor", "silicon-dark", "silk", "star", "taillight", "undersea", "meadow"];
+export const ADAPTED = ["jellyfish", "big-jellyfish", "manta", "sakura", "caustics", "galaxy", "attractor", "circuit", "cloudsea", "currents", "drape", "fluted", "impossible", "ink", "magnet", "marble", "paws", "planet", "pond", "rings", "satin", "silicon", "silicon-processor", "silicon-dark", "silk", "star", "taillight", "undersea"];
 
-export const OWN_COLOURS = ["jellyfish", "big-jellyfish", "manta", "sakura", "caustics", "galaxy", "meadow"];
+export const OWN_COLOURS = ["jellyfish", "big-jellyfish", "manta", "sakura", "caustics", "galaxy"];
 
 export const MODES = ["dark", "light", "pastel", "system", "custom"];
 

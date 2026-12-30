@@ -61,6 +61,8 @@ pub struct Grid {
     pub rows: usize,
     /// per cell: r, g, b and the glyph's slot (0 blank, else its place in the glyphs + 1)
     cell: Vec<u8>,
+    /// optional soft wash behind each cell (used by jellyfish's CPU halo on paper)
+    wash: Vec<[f32; 3]>,
     glyphs: Vec<char>,
     draws: GridDraws,
 }
@@ -106,7 +108,7 @@ impl Grid {
                 GridDraws::Cpu(cpu::cells::Cells::new(&atlas, glyphs.chars().count().max(1), &dims, flags.crt, true, flags.soft).themed(to.theme))
             }
         };
-        Grid { dims, cols, rows, cell: vec![0; cols * rows * 4], glyphs: glyphs.chars().collect(), draws }
+        Grid { dims, cols, rows, cell: vec![0; cols * rows * 4], wash: Vec::new(), glyphs: glyphs.chars().collect(), draws }
     }
 
     /// A lit scene (`lit`) on the CPU: the scene works out each cell's light
@@ -131,6 +133,20 @@ impl Grid {
 
     pub fn clear(&mut self) {
         self.cell.fill(0);
+        self.wash.fill([0.0; 3]);
+    }
+
+    /// Whether this grid's CPU renderer draws on a light background
+    pub fn light(&self) -> bool {
+        matches!(&self.draws, GridDraws::Cpu(cells) if cells.light())
+    }
+
+    /// Set the soft wash behind cell `i` (only used on light CPU grids)
+    pub fn put_wash(&mut self, i: usize, col: [f32; 3]) {
+        if self.wash.is_empty() {
+            self.wash = vec![[0.0; 3]; self.cols * self.rows];
+        }
+        self.wash[i] = col;
     }
 
     /// A glyph's slot, for `put_slot` (0: not one of the scene's glyphs)
@@ -183,7 +199,7 @@ impl Grid {
                 );
                 layers.draw(gpu, target, t, 0.0, 0.0, &[]);
             }
-            (GridDraws::Cpu(cells), Out::Cpu(frame)) => cells.draw(frame, &self.cell),
+            (GridDraws::Cpu(cells), Out::Cpu(frame)) => cells.draw_with_wash(frame, &self.cell, (!self.wash.is_empty()).then_some(&self.wash)),
             _ => {}
         }
     }

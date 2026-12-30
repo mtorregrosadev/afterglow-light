@@ -375,6 +375,15 @@ fn user_dword(key: PCWSTR, name: PCWSTR) -> Option<u32> {
     unsafe { RegGetValueW(HKEY_CURRENT_USER, key, name, RRF_RT_REG_DWORD, None, Some(&mut value as *mut u32 as *mut c_void), Some(&mut size)).is_ok().then_some(value) }
 }
 
+/// Whether Windows is set to its dark app theme (appearance.rs "system").
+/// Missing on older Windows: stays dark.
+pub fn dark_appearance() -> bool {
+    user_dword(
+        w!(r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"),
+        w!("AppsUseLightTheme"),
+    ) != Some(1)
+}
+
 /// The desktop picture for all monitors, as Settings last set it
 fn desktop_picture() -> Option<String> {
     let mut path = [0u16; 260];

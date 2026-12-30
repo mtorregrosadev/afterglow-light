@@ -820,6 +820,7 @@ fn run(options: Options, mut scene: &'static Scene, rx: Receiver<Msg>, calls: Ca
         *status.lock().unwrap_or_else(|p| p.into_inner()) = Status::Running(card);
 
         let start = Instant::now();
+        let (mut clock, mut clock_at) = (0.0f64, 0.0f64);
         let mut fps = options.fps;
         // each monitor in whole refreshes of its own screen (Fifo presents on a
         // refresh), the main screen's when Windows won't say
@@ -908,7 +909,9 @@ fn run(options: Options, mut scene: &'static Scene, rx: Receiver<Msg>, calls: Ca
                 // the windows go when the thread ends
                 return Err(format!("the graphics device was lost{}", if forced("lost") { " (AFTERGLOW_FAIL)" } else { "" }));
             }
-            let t = crate::motion::scene_time(now);
+            clock += (now - clock_at).clamp(0.0, 1.0) * monitors.first().map_or(1.0, |m| m.target.theme.speed) as f64;
+            clock_at = now;
+            let t = crate::motion::scene_time(clock);
             apps.quiet = crate::motion::reduced();
             apps.tidy(now);
             let mut over = None;
@@ -1084,6 +1087,7 @@ fn run_cpu(hwnds: Vec<HWND>, options: &Options, mut scene: &'static Scene, rx: R
     *status.lock().unwrap_or_else(|p| p.into_inner()) = Status::Running(format!("CPU: {why}"));
 
     let start = Instant::now();
+    let (mut clock, mut clock_at) = (0.0f64, 0.0f64);
     let mut fps = options.fps;
     let hz = refresh_hz();
     let rate = |fps: u32, scene: &Scene, opts: &Opts| crate::motion::whole_refreshes(fps.clamp(1, cpu_fps(scene, opts)), hz);
@@ -1174,7 +1178,9 @@ fn run_cpu(hwnds: Vec<HWND>, options: &Options, mut scene: &'static Scene, rx: R
         if options.behind_icons && (monitors.iter().any(|m| !unsafe { IsWindow(Some(m.hwnd)) }.as_bool()) || (now > 3.0 && forced("explorer"))) {
             return Err(DESKTOP_RESTARTED.into());
         }
-        let t = crate::motion::scene_time(now);
+        clock += (now - clock_at).clamp(0.0, 1.0) * monitors.first().map_or(1.0, |m| m.target.theme.speed) as f64;
+        clock_at = now;
+        let t = crate::motion::scene_time(clock);
         apps.quiet = crate::motion::reduced();
         apps.tidy(now);
         let mut over = None;

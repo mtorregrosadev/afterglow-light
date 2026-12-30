@@ -63,10 +63,21 @@ impl Cells {
         self
     }
 
+    /// Whether this grid draws on a light background (light becomes ink)
+    pub fn light(&self) -> bool {
+        self.theme.light()
+    }
+
     /// Draw the grid (`cell`: 4 bytes a cell, row by row) over the whole frame
     pub fn draw(&self, frame: &mut Frame, cell: &[u8]) {
+        self.draw_with_wash(frame, cell, None);
+    }
+
+    /// Like `draw`, with an optional soft wash behind each cell (used by
+    /// jellyfish's halo on paper, matching jellyglyph.wgsl)
+    pub fn draw_with_wash(&self, frame: &mut Frame, cell: &[u8], wash: Option<&[[f32; 3]]>) {
         if self.theme.on() {
-            return self.draw_themed(frame, cell);
+            return self.draw_themed(frame, cell, wash);
         }
         let (fw, cw, ch) = (frame.w, self.masks.w, self.masks.h);
         let (cols, rows) = (self.cols, self.rows);
@@ -113,7 +124,7 @@ impl Cells {
     }
 
     /// The same with the theme (night.wgsl `fs_glyph` with theme.wgsl `surface`)
-    fn draw_themed(&self, frame: &mut Frame, cell: &[u8]) {
+    fn draw_themed(&self, frame: &mut Frame, cell: &[u8], wash: Option<&[[f32; 3]]>) {
         let (fw, cw, ch) = (frame.w, self.masks.w, self.masks.h);
         let (cols, rows) = (self.cols, self.rows);
         let theme = self.theme;
@@ -121,8 +132,8 @@ impl Cells {
         let bg = theme.ground([0.0; 3]);
         let ground = if light { bg } else { theme.surface([0.0; 3], [0.0; 3], 0.0) };
         let blank = pack(super::byte(ground[0]), super::byte(ground[1]), super::byte(ground[2]));
-        // how much of a pixel a glyph's coverage takes on paper
-        let thick: [f32; 256] = std::array::from_fn(|m| (m as f32 / 255.0).powf(0.7));
+        // how much of a pixel a glyph's coverage takes on paper (theme.wgsl `surface`)
+        let thick: [f32; 256] = std::array::from_fn(|m| (m as f32 / 255.0).powf(0.88));
         in_bands(&mut frame.px, fw, |y0, band| {
             band.fill(blank);
             for by in 0..band.len() / fw {
@@ -134,9 +145,21 @@ impl Cells {
                 let line = &mut band[by * fw..(by + 1) * fw];
                 let crt = self.crt.as_ref().filter(|_| !light).map(|c| (c, c.row(y)));
                 for c in 0..cols {
-                    let k = (r * cols + c) * 4;
+                    let ci = r * cols + c;
+                    let k = ci * 4;
                     let slot = cell[k + 3];
+                    let w = wash.filter(|_| light).map_or([0.0; 3], |w| w[ci]);
+                    let has_wash = w != [0.0; 3];
+                    if slot == 0 && !has_wash {
+                        continue;
+                    }
+                    let under = if has_wash { theme.ground(w) } else { bg };
+                    let under_px = if has_wash { pack(super::byte(under[0]), super::byte(under[1]), super::byte(under[2])) } else { blank };
+                    let x0 = c * cw;
                     if slot == 0 {
+                        if x0 < fw {
+                            line[x0..(x0 + cw).min(fw)].fill(under_px);
+                        }
                         continue;
                     }
                     let (q0, q1, q2) = (cell[k], cell[k + 1], cell[k + 2]);
@@ -144,18 +167,20 @@ impl Cells {
                     // the cell's ink (paper), or its graded light (a dark colour)
                     let (ink, op) = if light { theme.ink(q) } else { (theme.grade(q), 1.0) };
                     let mask = &self.masks.get(slot as usize - 1, level_u8(q0, q1, q2))[ly * cw..(ly + 1) * cw];
-                    let x0 = c * cw;
                     for (lx, &m) in mask.iter().enumerate() {
                         let x = x0 + lx;
                         if x >= fw {
                             break;
                         }
                         if m == 0 {
+                            if has_wash {
+                                line[x] = under_px;
+                            }
                             continue;
                         }
                         let v: [f32; 3] = if light {
                             let a = thick[m as usize] * op;
-                            std::array::from_fn(|i| bg[i] + (ink[i] - bg[i]) * a)
+                            std::array::from_fn(|i| under[i] + (ink[i] - under[i]) * a)
                         } else {
                             let dim = crt.as_ref().map_or(1.0, |(crt, (scan, dy2))| scan * crt.at(x, *dy2));
                             let a = m as f32 / 255.0;

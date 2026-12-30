@@ -198,7 +198,7 @@ impl Over {
                             let a = m as f32 / 255.0;
                             for j in 0..3 {
                                 if light {
-                                    o[j] += (col[j] - o[j]) * a.powf(0.7) * op;
+                                    o[j] += (col[j] - o[j]) * a.powf(0.88) * op;
                                 } else {
                                     o[j] += col[j] * a;
                                 }

@@ -10,10 +10,10 @@ use crate::host::{self, Host};
 
 /// The wallpapers that draw on a background of any colour (the same list as
 /// src/wallpapers/appearance.js, which a test checks)
-pub const ADAPTED: &[&str] = &["jellyfish", "big-jellyfish", "manta", "sakura", "caustics", "galaxy", "attractor", "circuit", "cloudsea", "currents", "drape", "fluted", "impossible", "ink", "magnet", "marble", "paws", "planet", "pond", "rings", "satin", "silicon", "silicon-processor", "silicon-dark", "silk", "star", "taillight", "undersea", "meadow"];
+pub const ADAPTED: &[&str] = &["jellyfish", "big-jellyfish", "manta", "sakura", "caustics", "galaxy", "attractor", "circuit", "cloudsea", "currents", "drape", "fluted", "impossible", "ink", "magnet", "marble", "paws", "planet", "pond", "rings", "satin", "silicon", "silicon-processor", "silicon-dark", "silk", "star", "taillight", "undersea"];
 
 /// The wallpapers that also wear your own foreground and accent colours
-pub const OWN_COLOURS: &[&str] = &["jellyfish", "big-jellyfish", "manta", "sakura", "caustics", "galaxy", "meadow"];
+pub const OWN_COLOURS: &[&str] = &["jellyfish", "big-jellyfish", "manta", "sakura", "caustics", "galaxy"];
 
 pub const MODES: &[&str] = &["dark", "light", "pastel", "system", "custom"];
 
@@ -22,7 +22,7 @@ pub const MODES: &[&str] = &["dark", "light", "pastel", "system", "custom"];
 pub struct Appearance {
     /// one of `MODES`
     pub mode: String,
-    /// which light look "system" uses when macOS is light: "light" or "pastel"
+    /// which light look "system" uses when the system is light: "light" or "pastel"
     pub system_light: String,
     /// the paper and its deepest ink for light (and the system's light), "rrggbb"
     pub light_bg: String,
@@ -138,12 +138,10 @@ impl Appearance {
     }
 }
 
-/// Whether macOS shows its dark appearance now. Elsewhere "system" stays dark.
+/// Whether the system shows its dark appearance now (macOS and Windows;
+/// elsewhere "system" stays dark).
 pub fn system_dark() -> bool {
-    #[cfg(target_os = "macos")]
-    return crate::platform::dark_appearance();
-    #[cfg(not(target_os = "macos"))]
-    true
+    crate::platform::dark_appearance()
 }
 
 /// Settings → wallpaper → appearance: keep it and show it at once
