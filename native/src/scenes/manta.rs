@@ -22,6 +22,7 @@ use super::{Device, Look, Opts, Painter, Target, techy};
 use crate::cpu::Frame;
 use crate::cpu::fast::sin;
 use crate::gpu::Gpu;
+use crate::owncolours::{own, pale};
 
 /// Points in all, the first of them specks in the water
 const POINTS: u32 = 110_000;
@@ -43,6 +44,9 @@ type Rgb = [f32; 3];
 /// palettes.js MANTA: its body, its wingtips, and the light that runs along it
 fn palette(opts: &Opts) -> [Rgb; 3] {
     let c = |r: u8, g: u8, b: u8| [r as f32 / 255.0, g as f32 / 255.0, b as f32 / 255.0];
+    if let Some((first, second)) = own(opts) {
+        return [first, second, pale(second, 0.65)];
+    }
     match opts.get("tint").map(String::as_str) {
         Some("cool") => [c(50, 110, 255), c(90, 235, 255), c(210, 245, 255)],
         Some("warm") => [c(255, 90, 110), c(255, 180, 90), c(255, 230, 180)],

@@ -194,14 +194,14 @@ pub fn tick(app: &AppHandle) {
 #[cfg(any(windows, target_os = "macos"))]
 fn show(app: &AppHandle, news: Stepping) {
     use afterglow_native::petpop::{PetPop, Show};
-    let (pet, wall, tint) = {
+    let (pet, wall, opts) = {
         let host = app.state::<Host>();
         let s = host.settings.lock().unwrap();
-        let tint = s.options.get(&s.wallpaper).and_then(|o| o.get("tint")).cloned().unwrap_or_default();
-        (s.deskpet.clone(), s.wallpaper.clone(), tint)
+        let opts = s.options.get(&s.wallpaper).cloned().unwrap_or_default().into_iter().collect();
+        (s.deskpet.clone(), s.wallpaper.clone(), opts)
     };
     let Some((area, _)) = stage(app, &pet.corner) else { return };
-    let colours = afterglow_native::wallcolours::wall_colours(&wall, &tint);
+    let colours = afterglow_native::owncolours::corner_colours(&wall, &opts);
     let pops = app.state::<Pops>();
     let mut window = pops.window.lock().unwrap();
     if window.is_none() {

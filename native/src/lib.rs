@@ -38,6 +38,7 @@ pub mod ink;
 pub mod scenes;
 pub mod speed;
 pub mod overlay;
+pub mod owncolours;
 pub mod wallcolours;
 #[cfg(windows)]
 pub mod wall;

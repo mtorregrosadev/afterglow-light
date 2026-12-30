@@ -180,7 +180,19 @@ const WALLS = {
   "silicon-dark": phosphor,
   impossible: phosphor,
 };
-export const wallColours = (wall, tint, hue = null) => (WALLS[wall] ?? jelly)(tint || "natural", hue);
+export function wallColours(wall, tint, hue = null) {
+  const [, first, second] = /^custom-(\w+)-(\w+)$/.exec(tint) ?? [];
+  if (!first) return (WALLS[wall] ?? jelly)(tint || "natural", hue);
+  // your own two colours, at full strength (corner_colours in native/src/owncolours.rs)
+  const [a, b] = [first, second].map((s) => {
+    const c = parseHex(s) ?? [255, 255, 255], most = Math.max(...c);
+    return most < 5 ? [255, 255, 255] : c.map((v) => (v / most) * 255);
+  });
+  return [pale(b, 0.5), a];
+}
+/** A wallpaper's palette for `wallColours`, from its options: with "my own
+ * colours", the two colours too */
+export const tintOf = (options = {}) => (options.tint === "custom" ? `custom-${options.colour}-${options.colour2}` : (options.tint ?? ""));
 
 /** Small text in this colour reads on black: the hue kept, brightened to a
  * floor of lightness (the hover corners; a palette's dark end, like marble's

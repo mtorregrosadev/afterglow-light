@@ -688,6 +688,14 @@ export const WALLPAPERS = [
 // AfterGlow's own first, then the community's (each in the order above)
 WALLPAPERS.sort((a, b) => (a.tag === COMMUNITY) - (b.tag === COMMUNITY));
 
+// "My own colours" in the palette menu, and the two colours it asks for (native/src/owncolours.rs)
+const OWN_COLOURS = ["jellyfish", "big-jellyfish", "manta", "caustics", "galaxy", "sakura"];
+for (const w of WALLPAPERS.filter((w) => OWN_COLOURS.includes(w.id))) {
+  const [palette, ...rest] = w.options;
+  const colour = (key, label, value) => ({ key, label, type: "color", when: ["tint", "custom"], value });
+  w.options = [{ ...palette, choices: [...palette.choices, ["custom", "my own colours"]] }, colour("colour", "first colour", "#ff5fa2"), colour("colour2", "second colour", "#7a5cff"), ...rest];
+}
+
 // The last row of a wallpaper's list, each wallpaper keeping its own: how fast it
 // moves, a percentage (native/src/speed.rs). It isn't offered where the time shown
 // is real, or on currents, whose "flow" says it already.
@@ -696,12 +704,13 @@ const OWN_PACE = ["clock", "dashboard", "worldmap", "currents"];
 for (const w of WALLPAPERS) if (!OWN_PACE.includes(w.id)) w.options.push(SPEED);
 
 // The big jellyfish's colour menu names the colours of the chosen palette
-// (jellyfish.js TINTS order; grey has only five)
+// (jellyfish.js TINTS order; grey and your own have only five)
 export const HUE_NAMES = {
   "": ["pink", "violet", "cyan", "peach", "gold", "mint"],
   cool: ["cyan", "blue", "aqua", "indigo", "teal", "ice"],
   grey: ["pearl", "silver", "mist", "slate", "ivory"],
   warm: ["coral", "rose", "peach", "gold", "amber", "berry"],
+  custom: ["first", "second", "mostly first", "mostly second", "half and half"],
 };
 
 // Options object -> "k=v&k2=v2" (defaults left out)
