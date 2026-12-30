@@ -685,9 +685,9 @@ export const WALLPAPERS = [
 const SPEED = { key: "speed", label: "speed", choices: [["60", "slow"], ["", "normal"], ["160", "fast"]] };
 const OWN_PACE = ["clock", "dashboard", "worldmap", "currents"];
 // Dawn: a dim sky in the wallpaper's own colour in place of the black. Not on the
-// black hole, whose black is the subject.
+// black hole, whose black is the subject, nor on four so faint they sink into it.
 const MODE = { key: "mode", label: "mode", beta: true, choices: [["", "dark"], ["dawn", "dawn"], ["system", "match system"]] };
-const ALWAYS_DARK = ["eventhorizon"];
+const ALWAYS_DARK = ["eventhorizon", "dashboard", "circuit", "constellation", "radar"];
 for (const w of WALLPAPERS) {
   if (!OWN_PACE.includes(w.id)) w.options.push(SPEED);
   if (!ALWAYS_DARK.includes(w.id)) w.options.push(MODE);

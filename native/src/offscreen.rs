@@ -330,7 +330,7 @@ impl Offscreen {
             Out::Cpu(_) => (Overlay::new(None, headless::FORMAT, 1, ask, act, Box::new(|| {})), CornersOut::Cpu(Frame::new(w as usize, h as usize))),
         };
         let mut corners = Corners { preview, overlay, view, state, out, start: std::time::Instant::now(), ahead: 0.0 };
-        corners.overlay.set_wall(name, opts.get("tint").map_or("", String::as_str));
+        corners.overlay.set_wall(name, opts);
         corners.overlay.set_hue(0, corners.preview.hue());
         Ok(corners)
     }

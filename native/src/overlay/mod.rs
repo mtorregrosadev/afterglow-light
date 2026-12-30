@@ -204,6 +204,8 @@ pub struct Shared {
     /// the wallpaper showing and its palette, for "match the wallpaper" colours
     pub wall: String,
     pub tint: String,
+    /// its background is a dim sky, not black (dawn.rs): what is written on it has to be lighter
+    pub dawn: bool,
     pub oled: bool,
     pub rest: bool,
     /// the screensaver: how much darker everything is (0 = not at all)
@@ -222,7 +224,8 @@ impl Shared {
     /// The showing wallpaper's two colours, top and low (a monitor's big jellyfish may wear a hue of its own)
     pub fn wall_colours(&self, hue: Option<usize>) -> [Rgb; 2] {
         let pair = hue.filter(|_| self.wall == "big-jellyfish").and_then(|h| crate::wallcolours::jelly_hue(&self.tint, h)).unwrap_or_else(|| crate::wallcolours::wall_colours(&self.wall, &self.tint));
-        pair.map(|c| c.map(|v| v as f32))
+        let pair = pair.map(|c| c.map(|v| v as f32));
+        if self.dawn { pair.map(|c| draw::mix(c, draw::WHITE, 0.45)) } else { pair }
     }
 }
 
@@ -305,7 +308,7 @@ impl Overlay {
             music: MusicCfg { on: false, show: "hover".into(), corner: "bottom-right".into(), size: "medium".into(), rest_to_pause: true },
             pet: PetCfg { on: false, pet: "cat".into(), corner: "bottom-right".into(), show: "always".into() },
             wall: String::new(),
-            tint: String::new(),
+            tint: String::new(), dawn: false,
             oled: false,
             rest: false,
             dim: 0.0,
@@ -438,10 +441,11 @@ impl Overlay {
         self.spots.iter_mut().for_each(|sp| sp.corner.marks_stale());
     }
 
-    /// Another wallpaper (or palette) is showing
-    pub fn set_wall(&mut self, wall: &str, tint: &str) {
+    /// Another wallpaper (or palette, or mode) is showing
+    pub fn set_wall(&mut self, wall: &str, opts: &crate::scenes::Opts) {
         self.shared.wall = wall.to_string();
-        self.shared.tint = tint.to_string();
+        self.shared.tint = opts.get("tint").cloned().unwrap_or_default();
+        self.shared.dawn = opts.get("mode").is_some_and(|m| m == "dawn");
         for sp in &mut self.spots {
             sp.hue = None;
             sp.clock.repaint();

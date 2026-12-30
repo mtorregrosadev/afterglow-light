@@ -806,8 +806,7 @@ fn run(options: Options, mut scene: &'static Scene, rx: Receiver<Msg>, calls: Ca
         let Calls { seen: on_seen, state, act, toggle } = calls;
         let format = monitors.first().map_or(wgpu::TextureFormat::Bgra8Unorm, |m| m.target.format);
         let mut overlay = Overlay::new(Some(&Gpu { device: &device, queue: &queue }), format, monitors.len(), state, act, toggle);
-        let tint_of = |opts: &Opts| opts.get("tint").cloned().unwrap_or_default();
-        overlay.set_wall(scene.name, &tint_of(&opts));
+        overlay.set_wall(scene.name, &opts);
         if options.stats {
             println!("{} monitor(s) ready: {:?} MB", monitors.len(), memory_mb());
         }
@@ -866,7 +865,7 @@ fn run(options: Options, mut scene: &'static Scene, rx: Receiver<Msg>, calls: Ca
                             scene = s;
                             opts = new_opts;
                             pacer.set_fps(cap(fps, scene));
-                            overlay.set_wall(scene.name, &tint_of(&opts));
+                            overlay.set_wall(scene.name, &opts);
                             for m in &mut monitors {
                                 m.painter = scene.open(&Gpu { device: &device, queue: &queue }, m.target, &opts);
                                 m.picture = None;
@@ -1072,8 +1071,7 @@ fn run_cpu(hwnds: Vec<HWND>, options: &Options, mut scene: &'static Scene, rx: R
     }
     let Calls { seen: on_seen, state, act, toggle } = calls;
     let mut overlay = Overlay::new(None, CPU_FORMAT, monitors.len(), state, act, toggle);
-    let tint_of = |opts: &Opts| opts.get("tint").cloned().unwrap_or_default();
-    overlay.set_wall(scene.name, &tint_of(&opts));
+    overlay.set_wall(scene.name, &opts);
     if options.stats {
         println!("drawing {} on the CPU ({} threads a monitor, {} fps): {why}; {} monitor(s) ready: {:?} MB", scene.name, crate::cpu::threads(), cpu_fps(scene, &opts), monitors.len(), memory_mb());
     }
@@ -1131,7 +1129,7 @@ fn run_cpu(hwnds: Vec<HWND>, options: &Options, mut scene: &'static Scene, rx: R
                         scene = s;
                         opts = new_opts;
                         step = rate(fps, scene, &opts);
-                        overlay.set_wall(scene.name, &tint_of(&opts));
+                        overlay.set_wall(scene.name, &opts);
                         // Settings shows the new wallpaper's rate (slowed or not)
                         if let Some(d) = drawing.lock().unwrap_or_else(|p| p.into_inner()).as_mut() {
                             d.cpu_rate = scene.cpu_rate(&opts);

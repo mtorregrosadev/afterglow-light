@@ -174,7 +174,7 @@ impl CornerClock {
         // the day and date under it, dimmer, at the corner's side
         if c.date {
             let date_x = if centre { pad + (w - date_w) / 2.0 } else if right { pad + w - date_w } else { pad };
-            t.ty.text(&mut canvas, &date, date_x, pad + grid_h + gap, date_px * 1.2, &Style::new(date_px, colours[1].map(|v| v * 0.65)));
+            t.ty.text(&mut canvas, &date, date_x, pad + grid_h + gap, date_px * 1.2, &Style::new(date_px, colours[1].map(|v| v * if s.dawn { 0.95 } else { 0.65 })));
         }
         self.pic = Some(Placed::new(t, super::draw::Written { bitmap: canvas.finish(sigma), pad, w, h }));
         self.at = layout::place(view, &c.corner, w, h, (EDGE_X, EDGE_TOP, EDGE_BOTTOM));

@@ -334,7 +334,7 @@ fn still(path: &str, w: u32, h: u32, t: f32, scene: &'static Scene, opts: &Opts,
         let stop = args.iter().position(|a| a == "--at").and_then(|i| args.get(i + 1)?.parse::<f64>().ok()).unwrap_or(4.0);
         let scale = args.iter().position(|a| a == "--scale").and_then(|i| args.get(i + 1)?.parse::<f32>().ok()).unwrap_or(1.0);
         let mut overlay = Overlay::new(Some(&gpu), format, 1, Box::new(stand_in_state), Box::new(|action| Ok(action.to_string())), Box::new(|| {}));
-        overlay.set_wall(scene.name, opts.get("tint").map_or("", String::as_str));
+        overlay.set_wall(scene.name, &opts);
         for (name, value) in corner_events() {
             overlay.event(name, &value, 0.0);
         }
@@ -499,7 +499,7 @@ fn corners_cpu(frame: &mut Frame, scene: &'static Scene, opts: &Opts) {
     let stop = args.iter().position(|a| a == "--at").and_then(|i| args.get(i + 1)?.parse::<f64>().ok()).unwrap_or(4.0);
     let scale = scale_arg();
     let mut overlay = Overlay::new(None, wgpu::TextureFormat::Rgba8Unorm, 1, Box::new(stand_in_state), Box::new(|action| Ok(action.to_string())), Box::new(|| {}));
-    overlay.set_wall(scene.name, opts.get("tint").map_or("", String::as_str));
+    overlay.set_wall(scene.name, &opts);
     for (name, value) in corner_events() {
         overlay.event(name, &value, 0.0);
     }
