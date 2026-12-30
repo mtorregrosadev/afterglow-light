@@ -76,7 +76,7 @@ export function startWelcome({ invoke, pics = null, query = () => "", choose, se
       const h = Math.round((w * 10) / 16);
       if (!pics) continue;
       pics
-        .still(tile.dataset.wall, query(tile.dataset.wall), w, h)
+        .still(tile.dataset.wall, query(), w, h)
         .then((blob) => {
           const img = $("img", pic);
           if (img) img.src = URL.createObjectURL(blob);
@@ -85,7 +85,7 @@ export function startWelcome({ invoke, pics = null, query = () => "", choose, se
       const canvas = $("canvas", pic);
       canvas.width = w;
       canvas.height = h;
-      tile.addEventListener("pointerenter", () => pics.live(canvas, tile.dataset.wall, query(tile.dataset.wall), () => tile.classList.add("live")));
+      tile.addEventListener("pointerenter", () => pics.live(canvas, tile.dataset.wall, query(), () => tile.classList.add("live")));
       tile.addEventListener("pointerleave", () => {
         tile.classList.remove("live");
         pics.stop();

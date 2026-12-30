@@ -330,18 +330,23 @@ try {
   const kept = await page.evaluate(() => document.querySelector("#syswall button[data-v=black]")?.getAttribute("aria-pressed"));
   if (kept !== "true") fail(`general: the system wallpaper choice wasn't there after a reload`);
 
-  // the wallpapers' appearance: a preset and a dial, kept
-  await page.evaluate(() => (location.hash = "wallpaper"));
+  // a wallpaper's mode: the last row on its own page, and its own (not every wallpaper's)
+  await page.evaluate(() => (location.hash = "wallpaper/jellyfish"));
   await settle();
-  await page.click("#appearance summary");
-  await page.click("#ap-presets button:nth-child(2)");
-  await page.$eval('#ap-dials input[name="glow"]', (x) => ((x.value = "60"), x.dispatchEvent(new Event("input", { bubbles: true }))));
-  await settle(600);
+  const last = await page.evaluate(() => {
+    const row = [...document.querySelectorAll(".wall-detail:not([hidden]) .opts label")].at(-1);
+    const sel = row.querySelector("select");
+    sel.value = "light";
+    sel.dispatchEvent(new Event("change", { bubbles: true }));
+    return row.querySelector("span").textContent;
+  });
+  if (last !== "mode beta") fail(`jellyfish: its last setting is "${last}", not the mode with its beta tag`);
+  await settle(300);
   await page.reload({ waitUntil: "load" });
   await settle(800);
-  takeErrors("appearance");
-  const look = await page.evaluate(() => ({ mode: document.querySelector('#ap-modes [aria-pressed="true"]')?.dataset.v, glow: document.querySelector('#ap-dials input[name="glow"]').value }));
-  if (look.mode !== "light" || look.glow !== "60") fail(`wallpaper: the appearance wasn't there after a reload (${look.mode}, glow ${look.glow})`);
+  takeErrors("mode");
+  const modes = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll(".card.on-paper")].map((c) => [c.dataset.id, true])));
+  if (JSON.stringify(modes) !== '{"jellyfish":true}') fail(`mode: light was set on the jellyfish only, but these are light after a reload: ${Object.keys(modes)}`);
 
   // the words wallpaper's box: typed words are kept (in a spelling that is safe
   // in a query), come back after a reload, and stay out of "copy details"

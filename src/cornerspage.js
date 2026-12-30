@@ -226,7 +226,7 @@ export function startCorners({ invoke, pics = null, query = queryFor, settings, 
     }
     const w = wall();
     if (pics && w.wall !== "clock") {
-      const key = `${w.wall}?${query(w.options, w.wall)}`;
+      const key = `${w.wall}?${query(w.options)}`;
       if (nativeWall === key) return tell();
       loadTimer = setTimeout(async () => {
         if (!(await drawNative(w, key))) blank();
@@ -251,7 +251,7 @@ export function startCorners({ invoke, pics = null, query = queryFor, settings, 
     canvas.height = Math.round((width * 9) / 16);
     let hue;
     try {
-      hue = await invoke("corners_live", { id: w.wall, query: query(w.options, w.wall), w: canvas.width, h: canvas.height });
+      hue = await invoke("corners_live", { id: w.wall, query: query(w.options), w: canvas.width, h: canvas.height });
     } catch {
       nativeWall = "";
       canvas.hidden = true;

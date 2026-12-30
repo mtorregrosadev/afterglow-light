@@ -1,6 +1,7 @@
 //! The wallpaper's appearance: its background and how its light lands on it,
 //! and the look's other dials (brightness, contrast, glow, speed, character
-//! size). It comes to a wallpaper in its options (`bg=f7f4ec&glow=80`); the
+//! size). It comes to a wallpaper in its options: `mode=light` or `mode=pastel`
+//! from Settings, or each part by itself (`bg=f7f4ec&glow=80`). The
 //! shaders get it as constants (theme.wgsl), the CPU renderers call `surface`.
 //! A default theme changes nothing: the wallpapers draw exactly as before.
 
@@ -37,13 +38,26 @@ pub fn hex(s: &str) -> Option<[f32; 3]> {
     Some([at(0)?, at(2)?, at(4)?])
 }
 
+/// The paper of a mode and its deepest ink; None: dark, the wallpaper's own
+fn paper(mode: &str) -> Option<([f32; 3], [f32; 3])> {
+    let (bg, deep) = match mode {
+        "light" => ("f8f7f4", "1c2030"),
+        "pastel" => ("f4e8f1", "4a3560"),
+        _ => return None,
+    };
+    Some((hex(bg)?, hex(deep)?))
+}
+
 fn luma(c: [f32; 3]) -> f32 {
     0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
 }
 
 impl Theme {
     pub fn from_opts(opts: &Opts) -> Theme {
-        let d = Theme::default();
+        let mut d = Theme::default();
+        if let Some((bg, deep)) = opts.get("mode").and_then(|m| paper(m)) {
+            (d.bg, d.deep) = (bg, deep);
+        }
         let colour = |key: &str, or: [f32; 3]| opts.get(key).and_then(|v| hex(v)).unwrap_or(or);
         // a percentage, held to a sensible range
         let dial = |key: &str, lo: f32, hi: f32| opts.get(key).and_then(|v| v.parse::<f32>().ok()).filter(|v| v.is_finite()).map_or(1.0, |v| (v / 100.0).clamp(lo, hi));
@@ -204,6 +218,14 @@ mod tests {
         let t = Theme::from_opts(&opts(&[("bg", "#ffffff"), ("glow", "50"), ("speed", "900"), ("bright", "x")]));
         assert_eq!((t.bg, t.glow, t.speed, t.bright), ([1.0; 3], 0.5, 2.0, 1.0));
         assert!(t.light() && t.on());
+    }
+
+    #[test]
+    fn a_mode_is_its_paper() {
+        for mode in ["light", "pastel"] {
+            assert!(Theme::from_opts(&opts(&[("mode", mode)])).light(), "{mode}");
+        }
+        assert!(!Theme::from_opts(&opts(&[("mode", "dark")])).on());
     }
 
     #[test]

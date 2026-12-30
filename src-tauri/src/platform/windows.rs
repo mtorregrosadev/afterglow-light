@@ -375,7 +375,7 @@ fn user_dword(key: PCWSTR, name: PCWSTR) -> Option<u32> {
     unsafe { RegGetValueW(HKEY_CURRENT_USER, key, name, RRF_RT_REG_DWORD, None, Some(&mut value as *mut u32 as *mut c_void), Some(&mut size)).is_ok().then_some(value) }
 }
 
-/// Whether Windows is set to its dark app theme (appearance.rs "system").
+/// Whether Windows is set to its dark app theme (appearance.rs).
 /// Missing on older Windows: stays dark.
 pub fn dark_appearance() -> bool {
     user_dword(

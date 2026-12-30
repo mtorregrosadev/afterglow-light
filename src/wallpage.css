@@ -67,6 +67,11 @@ button.wp-link {
   display: block;
   pointer-events: none; /* the cursor is passed in (wallpage.js passCursor) */
 }
+/* a light picture: over the scanlines and vignette, which are for black */
+.wall-page:has(.wall-detail.on-paper:not([hidden])) .wp-big,
+.card.on-paper .preview {
+  z-index: 51;
+}
 /* why it isn't drawn (Rendering = CPU and no CPU version, say) */
 .wp-why {
   position: absolute;

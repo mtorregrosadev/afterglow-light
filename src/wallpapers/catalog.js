@@ -678,6 +678,19 @@ export const WALLPAPERS = [
   },
 ];
 
+// The two rows at the end of a wallpaper's list, each wallpaper keeping its own.
+// Speed is a percentage (native/src/theme.rs); it isn't offered where the time
+// shown is real, or on currents, whose "flow" says it already.
+const SPEED = { key: "speed", label: "speed", choices: [["60", "slow"], ["", "normal"], ["160", "fast"]] };
+const OWN_PACE = ["clock", "dashboard", "worldmap", "currents"];
+// Dark, or drawn in ink on paper: only the wallpapers that look good that way.
+const MODE = { key: "mode", label: "mode", beta: true, choices: [["", "dark"], ["light", "light"], ["pastel", "pastel"], ["system", "match system"]] };
+const ON_PAPER = ["jellyfish", "big-jellyfish", "manta", "sakura", "caustics", "galaxy", "attractor", "circuit", "cloudsea", "currents", "drape", "fluted", "impossible", "ink", "magnet", "marble", "paws", "planet", "pond", "rings", "satin", "silicon", "silicon-processor", "silicon-dark", "silk", "star", "taillight", "undersea"];
+for (const w of WALLPAPERS) {
+  if (!OWN_PACE.includes(w.id)) w.options.push(SPEED);
+  if (ON_PAPER.includes(w.id)) w.options.push(MODE);
+}
+
 // The big jellyfish's colour menu names the colours of the chosen palette
 // (jellyfish.js TINTS order; grey has only five)
 export const HUE_NAMES = {

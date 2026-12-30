@@ -4,7 +4,7 @@
 use objc2::msg_send;
 use objc2::runtime::AnyObject;
 
-// ---- light or dark (appearance.rs "system") ----
+// ---- light or dark (appearance.rs) ----
 
 /// Whether the system shows its dark appearance: the global setting every app
 /// reads ("Dark" when it does, absent in light), which follows the automatic

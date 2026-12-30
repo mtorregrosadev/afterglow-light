@@ -114,8 +114,6 @@ pub struct Settings {
     pub window: crate::winstate::Place,
     /// AfterGlow as the screensaver (screensaver.rs)
     pub screensaver: crate::screensaver::Prefs,
-    /// Dark, light, pastel, the system's or your own colours (appearance.rs)
-    pub appearance: crate::appearance::Appearance,
 }
 
 /// The frame rates on offer (Settings → performance)
@@ -180,7 +178,6 @@ impl Default for Settings {
             shortcuts: Default::default(),
             window: Default::default(),
             screensaver: Default::default(),
-            appearance: Default::default(),
         }
     }
 }
@@ -192,7 +189,7 @@ impl Settings {
         let mut parts: Vec<String> = self
             .options
             .get(&self.wallpaper)
-            .map(|opts| opts.iter().filter(|(k, v)| safe_option(k, v)).map(|(k, v)| format!("{k}={v}")).collect())
+            .map(|opts| opts.iter().filter(|(k, v)| safe_option(k, v)).filter_map(|(k, v)| crate::appearance::part(k, v, crate::appearance::system_dark)).collect())
             .unwrap_or_default();
         if self.fps != 30 && FPS_CHOICES.contains(&self.fps) {
             parts.push(format!("fps={}", self.fps));
@@ -200,7 +197,6 @@ impl Settings {
         if self.renderer != "auto" && RENDERERS.contains(&self.renderer.as_str()) {
             parts.push(format!("render={}", self.renderer));
         }
-        parts.extend(self.appearance.parts(&self.wallpaper, crate::appearance::system_dark()));
         parts.join("&")
     }
 }
@@ -302,7 +298,6 @@ fn tidy(mut s: Settings) -> Settings {
     s.deskpet = s.deskpet.clone().tidy();
     s.shortcuts = s.shortcuts.clone().tidy();
     s.screensaver.tidy();
-    s.appearance = s.appearance.clone().tidy();
     // the screensaver's OLED care starts as the desktop's is
     s.screensaver.oled.get_or_insert(s.oled);
     crate::deskpet::keep_clear(&mut s);
