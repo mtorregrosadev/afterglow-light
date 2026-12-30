@@ -160,6 +160,8 @@ struct Meadow {
     loose: Vec<Loose>,
     /// drifting seeds in the air at any time
     drifting: usize,
+    /// whether the cursor brushes the stems (`fx=0`: it only marks waiting apps seen)
+    brushed: bool,
     /// the cursor last frame, and when
     was: Option<((f64, f64), f64)>,
     now: f64,
@@ -207,7 +209,7 @@ fn make(gpu: Device, to: Target, opts: &Opts) -> Meadow {
     plants.sort_by(|a, b| b.far.total_cmp(&a.far));
     let puffs = plants.iter().enumerate().filter(|(_, p)| p.kind == Kind::Dandelion).map(|(i, _)| i).collect();
     let drifting = (w * h / 38_000.0).clamp(12.0, 60.0) as usize;
-    Meadow { grid, paper, w, h, cw: d.cw as f64, ch: d.ch as f64, tint, plants, puffs, loose: Vec::new(), drifting, was: None, now: 0.0 }
+    Meadow { grid, paper, w, h, cw: d.cw as f64, ch: d.ch as f64, tint, plants, puffs, loose: Vec::new(), drifting, brushed: opts.get("fx").is_none_or(|v| v != "0"), was: None, now: 0.0 }
 }
 
 impl Painter for Meadow {
@@ -422,7 +424,7 @@ impl Meadow {
     fn frame(&mut self, out: &mut Out, look: &Look) -> Option<String> {
         let (t, now, apps) = (look.t, look.now, look.apps);
         let cursor = look.cursor.map(|(x, y)| (x as f64, y as f64));
-        self.brush(t, cursor, now);
+        self.brush(t, cursor.filter(|_| self.brushed), now);
         self.grid.clear();
         let lift = 1.0 + 0.6 * apps.flash(now) as f64;
         let day = !self.paper.is_empty();
