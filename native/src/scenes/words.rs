@@ -24,6 +24,7 @@ mod letters;
 mod writing;
 
 use super::worldmap::{cell_texture, cpu, glow};
+use crate::owncolours::{dim, own, pale};
 use super::{Device, Look, Opts, Out, Painter, Target, night};
 use crate::cpu::Frame;
 use crate::gpu::{Dims, FULL, FontSize, Gpu, Layers, PassSpec};
@@ -55,6 +56,9 @@ struct Palette {
 }
 
 fn palette(opts: &Opts) -> Palette {
+    if let Some((first, second)) = own(opts) {
+        return Palette { deep: dim(second, 0.5), ink: first, hot: pale(first, 0.75) };
+    }
     match opts.get("tint").map_or("", String::as_str) {
         "moon" => Palette { deep: [0.149, 0.22, 0.431], ink: [0.588, 0.706, 0.961], hot: [0.933, 0.957, 1.0] },
         "pink" => Palette { deep: [0.361, 0.157, 0.745], ink: [0.941, 0.431, 0.804], hot: [1.0, 0.871, 0.949] },

@@ -23,6 +23,7 @@ use crate::cpu::Frame;
 use crate::apps::Fresh;
 use crate::gpu::Gpu;
 use crate::noise::{Seeded, hash, sstep};
+use crate::owncolours::{dim, own, pale};
 use std::collections::HashSet;
 use std::f64::consts::{PI, TAU};
 
@@ -40,6 +41,10 @@ const fn c(r: u8, g: u8, b: u8) -> Rgb {
 }
 /// palettes.js CONSTELLATION
 fn palette(opts: &Opts) -> Palette {
+    if let Some((first, second)) = own(opts) {
+        let wide = |c: [f32; 3]| c.map(f64::from);
+        return Palette { sky: wide(dim(second, 0.02)), dust: wide(dim(second, 0.4)), star: wide(pale(first, 0.25)), bright: wide(pale(first, 0.75)), label: wide(dim(pale(second, 0.15), 0.8)) };
+    }
     match opts.get("tint").map(String::as_str) {
         Some("cool") => Palette { sky: c(0, 3, 8), dust: c(40, 80, 140), star: c(200, 230, 255), bright: c(225, 245, 255), label: c(90, 140, 190) },
         Some("warm") => Palette { sky: c(6, 2, 2), dust: c(130, 70, 60), star: c(255, 235, 210), bright: c(255, 225, 175), label: c(190, 135, 100) },

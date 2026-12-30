@@ -7,6 +7,7 @@
 use super::{Out, SIZE, STROKES, Setup, cpu, make_cpu, rgb};
 use crate::gpu::{CELLS, Dims, FULL, FontSize, Gpu, HALF, Layers, PassSpec, shader};
 use crate::noise::{hash3, smooth};
+use crate::owncolours::{own, pale};
 use crate::scenes::{Look, Opts, Painter, Target};
 use std::f64::consts::{PI, TAU};
 
@@ -160,6 +161,10 @@ fn setup(opts: &Opts) -> Setup {
         "grey" => [c(66, 70, 80), c(176, 182, 194), c(248, 249, 252)],
         "green" => [c(8, 96, 70), c(51, 255, 153), c(218, 255, 236)],
         _ => [c(10, 92, 128), c(92, 214, 222), c(255, 244, 214)],
+    };
+    let colours = match own(opts) {
+        Some((first, second)) => [second.map(|v| v * 0.55), first, pale(first, 0.7)],
+        None => colours,
     };
     Setup { colours, ..Default::default() }
 }

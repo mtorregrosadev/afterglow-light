@@ -16,6 +16,7 @@
 // desktop: rest the cursor in a corner. Trying an action only says what it
 // would do. The wallpaper only runs while this page is open and in front.
 
+import { tintOf } from "./wallpapers/clockcolours.js";
 import { hoverClock } from "./wallpapers/hoverclock.js";
 import { nowPlaying } from "./wallpapers/nowplaying.js";
 import { hoverCorners, labelFor, listHTML, calendarHTML, cornerColours, dress, fadeLines } from "./wallpapers/hovercorners.js";
@@ -112,7 +113,7 @@ export function startCorners({ invoke, pics = null, query = queryFor, settings, 
   // ---- the picture ----
   const wall = () => {
     const { wallpaper, options } = settings();
-    return { wall: wallpaper, tint: options?.[wallpaper]?.tint ?? "", options: options?.[wallpaper] ?? {} };
+    return { wall: wallpaper, tint: tintOf(options?.[wallpaper]), options: options?.[wallpaper] ?? {} };
   };
   const clock = hoverClock([SCREEN], { on: false }, wall(), face);
   const music = nowPlaying([SCREEN], { on: false }, { toggle: () => {}, root: face });

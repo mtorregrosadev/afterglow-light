@@ -138,7 +138,7 @@ impl Offscreen {
                 }
                 Use::Gpu => {
                     let g = self.headless()?;
-                    let painter = (scene.make)(&g.gpu(), to, opts);
+                    let painter = scene.open(&g.gpu(), to, opts);
                     let picture = g.picture(w, h);
                     let row = (w * 4).div_ceil(256) * 256;
                     let buffer = g.device.create_buffer(&wgpu::BufferDescriptor { label: Some("offscreen read"), size: (row * h) as u64, usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ, mapped_at_creation: false });
@@ -330,7 +330,7 @@ impl Offscreen {
             Out::Cpu(_) => (Overlay::new(None, headless::FORMAT, 1, ask, act, Box::new(|| {})), CornersOut::Cpu(Frame::new(w as usize, h as usize))),
         };
         let mut corners = Corners { preview, overlay, view, state, out, start: std::time::Instant::now(), ahead: 0.0 };
-        corners.overlay.set_wall(name, opts.get("tint").map_or("", String::as_str));
+        corners.overlay.set_wall(name, opts);
         corners.overlay.set_hue(0, corners.preview.hue());
         Ok(corners)
     }

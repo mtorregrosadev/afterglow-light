@@ -540,7 +540,7 @@ impl Impossible {
             shown.retain(|k, _| heads.iter().any(|h| h.key == *k));
         }
 
-        let (flash, ink) = (apps.flash(now) as f64, self.ph.ink);
+        let (flash, ink, signal) = (apps.flash(now) as f64, self.ph.ink, self.ph.signal);
         let grid = &mut self.grid;
         grid.clear();
         for c in &self.shape.cells {
@@ -575,7 +575,7 @@ impl Impossible {
                     continue;
                 }
                 glow += v;
-                match h.colour {
+                match h.colour.or(signal) {
                     Some(col) => {
                         let m = (v * 1.3).min(1.0);
                         r += (col[0] - r) * m;

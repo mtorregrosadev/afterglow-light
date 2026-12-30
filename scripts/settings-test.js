@@ -330,6 +330,30 @@ try {
   const kept = await page.evaluate(() => document.querySelector("#syswall button[data-v=black]")?.getAttribute("aria-pressed"));
   if (kept !== "true") fail(`general: the system wallpaper choice wasn't there after a reload`);
 
+  // a wallpaper's speed: the last row on its own page, and its own (not every wallpaper's)
+  await page.evaluate(() => (location.hash = "wallpaper/galaxy"));
+  await settle();
+  const last = await page.evaluate(() => {
+    const row = [...document.querySelectorAll(".wall-detail:not([hidden]) .opts label")].at(-1);
+    const sel = row.querySelector("select");
+    sel.value = "60";
+    sel.dispatchEvent(new Event("change", { bubbles: true }));
+    document.querySelector(".wall-detail:not([hidden]) .use").click(); // (options are kept once it's used)
+    return row.querySelector("span").textContent;
+  });
+  if (last !== "speed") fail(`galaxy: its last setting is "${last}", not the speed`);
+  await settle(300);
+  await page.reload({ waitUntil: "load" });
+  await settle(800);
+  takeErrors("speed");
+  const speeds = [];
+  for (const id of ["galaxy", "pond"]) {
+    await page.evaluate((id) => (location.hash = `wallpaper/${id}`), id);
+    await settle();
+    speeds.push(await page.evaluate(() => [...document.querySelectorAll(".wall-detail:not([hidden]) .opts select")].at(-1).value));
+  }
+  if (speeds.join() !== "60,") fail(`speed: slow was set on galaxy only, but after a reload galaxy and pond have "${speeds.join('" and "')}"`);
+
   // the words wallpaper's box: typed words are kept (in a spelling that is safe
   // in a query), come back after a reload, and stay out of "copy details"
   console.log("your own words");

@@ -960,14 +960,13 @@ fn run(options: Options, mut scene: &'static Scene, rx: Receiver<Msg>, calls: Ca
         if forced("panic-start") {
             panic!("a wallpaper panicked while being made (AFTERGLOW_FAIL=panic-start)");
         }
-        let painter = (scene.make)(&Gpu { device: &device, queue: &queue }, target, &opts);
+        let painter = scene.open(&Gpu { device: &device, queue: &queue }, target, &opts);
         let hz = if part.hz > 0.0 { part.hz } else { main_hz };
         monitors.push(Monitor { surface: part.surface, config, target, painter, picture: None, frame: part.frame, display: part.display, hz });
     }
     let format = monitors.first().map_or(wgpu::TextureFormat::Bgra8Unorm, |m| m.target.format);
     let mut overlay = Overlay::new(Some(&Gpu { device: &device, queue: &queue }), format, monitors.len(), state, act, toggle);
-    let tint_of = |opts: &Opts| opts.get("tint").cloned().unwrap_or_default();
-    overlay.set_wall(scene.name, &tint_of(&opts));
+    overlay.set_wall(scene.name, &opts);
     if options.stats {
         println!("{} monitor(s) ready: {:?} MB", monitors.len(), memory_mb());
     }
@@ -1028,9 +1027,9 @@ fn run(options: Options, mut scene: &'static Scene, rx: Receiver<Msg>, calls: Ca
                         scene = s;
                         opts = new_opts;
                         pacer.set_fps(cap(fps, scene));
-                        overlay.set_wall(scene.name, &tint_of(&opts));
+                        overlay.set_wall(scene.name, &opts);
                         for m in &mut monitors {
-                            m.painter = (scene.make)(&Gpu { device: &device, queue: &queue }, m.target, &opts);
+                            m.painter = scene.open(&Gpu { device: &device, queue: &queue }, m.target, &opts);
                             m.picture = None;
                         }
                     }

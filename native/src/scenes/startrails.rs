@@ -17,6 +17,7 @@ use crate::cpu::Frame;
 use crate::apps::{Apps, Fresh};
 use crate::gpu::{Dims, FONT_REGULAR, FontSize, Gpu};
 use crate::noise::{Seeded, hash};
+use crate::owncolours::{dim, own, pale};
 use std::f64::consts::{PI, TAU};
 
 const RATE: f64 = 0.02; // radians per second the sky turns (a turn in about five minutes)
@@ -114,6 +115,11 @@ fn startrails_on(gpu: Device, to: Target, opts: &Opts) -> StarTrails {
         Some("green") => (Some([0.55, 1.0, 0.78]), [0.28, 0.45, 0.38], [0.3, 0.6, 0.45], [0.006, 0.016, 0.012]),
         Some("colour") => (None, [0.42, 0.43, 0.46], [0.5, 0.52, 0.58], [0.012, 0.014, 0.02]),
         _ => (Some([0.88, 0.91, 1.0]), [0.55, 0.56, 0.6], [0.5, 0.52, 0.58], [0.012, 0.014, 0.02]),
+    };
+    // your own: the first for the stars, the second for the ground and the sky
+    let (star, rock, haze, bg) = match own(opts) {
+        Some((first, second)) => (Some(rgb64(pale(first, 0.2))), rgb64(dim(second, 0.35)), rgb64(dim(second, 0.2)), rgb64(dim(second, 0.008))),
+        None => (star, rock, haze, bg),
     };
     // the web's characters here: the regular weight, a line 1.05 of the font's size (not rounded to whole px)
     let mut dims = Dims::new(to.px_w, to.px_h, to.dpr, FontSize { rows: 115.0, min: 6.0, max: 11.0, line: 1.05 });

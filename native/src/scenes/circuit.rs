@@ -335,7 +335,7 @@ impl Circuit {
         }
         self.step(dt);
 
-        let (flash, ink, white) = (apps.flash(now) as f64, self.ph.ink, self.ph.flash);
+        let (flash, ink, white, signal) = (apps.flash(now) as f64, self.ph.ink, self.ph.flash, self.ph.signal);
         let (clock, busy) = (self.clock, self.busy);
         self.grid.clear();
         let boost = 1.0 + 1.6 * flash;
@@ -350,7 +350,7 @@ impl Circuit {
                 continue;
             }
             let k = (0.36 + if layer == 1 { 0.36 } else { 0.55 } * g).min(1.0);
-            let c = self.hue[layer].get(&i).copied().unwrap_or(ink);
+            let c = self.hue[layer].get(&i).copied().unwrap_or(signal.map_or(ink, |own| mixc(ink, own, (g * 1.5).min(1.0))));
             self.grid.put_slot(i, s, c[0] * k, c[1] * k, c[2] * k);
         }
         // the packets themselves: bits, the first one brightest
@@ -367,7 +367,7 @@ impl Circuit {
                 if t.layer == 1 && self.top[i] {
                     continue; // underneath
                 }
-                self.grid.put(i, p.bits[k], mixc(scale(p.colour.unwrap_or(ink), 0.5 + 0.5 * f), white, if p.colour.is_some() { 0.35 } else { 0.6 } * f));
+                self.grid.put(i, p.bits[k], mixc(scale(p.colour.or(signal).unwrap_or(ink), 0.5 + 0.5 * f), white, if p.colour.is_some() { 0.35 } else { 0.6 } * f));
             }
         }
         for ci in 0..self.board.chips.len() {

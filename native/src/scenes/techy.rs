@@ -2,6 +2,7 @@
 //! silicon, impossible. Phosphor palettes, the CRT look, small colour maths.
 
 use super::Opts;
+use crate::owncolours::{dim, own, pale};
 
 pub type Rgb = [f64; 3];
 
@@ -10,15 +11,20 @@ pub struct Phosphor {
     pub ink: Rgb,
     pub dim: Rgb,
     pub flash: Rgb,
+    /// the signals' own colour, when they have one ("my own colours"'s second)
+    pub signal: Option<Rgb>,
 }
 
 /// palettes.js PHOSPHORS, by ?tint=: green is the brand's
 pub fn phosphor(opts: &Opts) -> Phosphor {
+    if let Some((first, second)) = own(opts) {
+        return Phosphor { ink: rgb64(first), dim: rgb64(dim(pale(second, 0.25), 0.5)), flash: rgb64(pale(second, 0.6)), signal: Some(rgb64(second)) };
+    }
     match opts.get("tint").map(String::as_str) {
-        Some("amber") => Phosphor { ink: [1.0, 0.68, 0.2], dim: [0.45, 0.28, 0.06], flash: [1.0, 0.95, 0.8] },
-        Some("ice") => Phosphor { ink: [0.55, 0.85, 1.0], dim: [0.18, 0.32, 0.48], flash: [0.95, 0.98, 1.0] },
-        Some("white") => Phosphor { ink: [0.88, 0.9, 0.95], dim: [0.32, 0.34, 0.38], flash: [1.0, 1.0, 1.0] },
-        _ => Phosphor { ink: [0.2, 1.0, 0.6], dim: [0.08, 0.42, 0.26], flash: [0.85, 1.0, 0.95] },
+        Some("amber") => Phosphor { ink: [1.0, 0.68, 0.2], dim: [0.45, 0.28, 0.06], flash: [1.0, 0.95, 0.8], signal: None },
+        Some("ice") => Phosphor { ink: [0.55, 0.85, 1.0], dim: [0.18, 0.32, 0.48], flash: [0.95, 0.98, 1.0], signal: None },
+        Some("white") => Phosphor { ink: [0.88, 0.9, 0.95], dim: [0.32, 0.34, 0.38], flash: [1.0, 1.0, 1.0], signal: None },
+        _ => Phosphor { ink: [0.2, 1.0, 0.6], dim: [0.08, 0.42, 0.26], flash: [0.85, 1.0, 0.95], signal: None },
     }
 }
 
