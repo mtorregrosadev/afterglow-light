@@ -48,11 +48,16 @@ impl Bitmap {
             let c = [p[0] / a, p[1] / a, p[2] / a];
             let m = c[0].max(c[1]).max(c[2]).min(1.0);
             // (a shade of black is a shade of the paper, on the way to ink the lighter it is)
-            let day = theme.day.is_some();
-            let lit = if m <= 0.0 { theme.bg } else if day { crate::daylight::writing(c) } else { theme.pigment(c, m) };
-            let k = (m * if day { 3.0 } else { 2.0 }).min(1.0);
+            // (light writing has a darker shade of the background behind it)
+            let patch = if theme.day.is_some_and(|d| d.white) { theme.bg.map(|v| v * 0.5) } else { theme.bg };
+            let lit = match theme.day {
+                _ if m <= 0.0 => patch,
+                Some(day) => crate::daylight::writing(c, day.white),
+                None => theme.pigment(c, m),
+            };
+            let k = (m * if theme.day.is_some() { 3.0 } else { 2.0 }).min(1.0);
             for i in 0..3 {
-                p[i] = (theme.bg[i] + (lit[i] - theme.bg[i]) * k) * a;
+                p[i] = (patch[i] + (lit[i] - patch[i]) * k) * a;
             }
         }
     }

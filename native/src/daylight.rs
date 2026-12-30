@@ -22,15 +22,19 @@ pub struct Day {
     pub hi: f32,
     pub own: f32,
     pub keep: f32,
+    /// whether what lies over it (the corners) is written in light, not ink: its corners are dark
+    pub white: bool,
 }
 
 /// The light look of each wallpaper that has one (src/wallpapers/catalog.js
-/// `LIGHT` offers it on the same ones)
-pub fn look(wall: &str) -> Option<Day> {
-    let water = Day { level: 0.668, hue: 0.18, depth: 0.7, full: 0.55, most: 0.2, lo: 0.3, hi: 0.85, own: 0.6, keep: 0.35 };
+/// `LIGHT` offers it on the same ones), in one of its palettes
+pub fn look(wall: &str, tint: &str) -> Option<Day> {
+    let water = Day { level: 0.668, hue: 0.18, depth: 0.7, full: 0.55, most: 0.2, lo: 0.3, hi: 0.85, own: 0.6, keep: 0.35, white: false };
     Some(match wall {
+        // (a low sun's beams are orange, and brown if they darken the water much)
+        "undersea" if matches!(tint, "dusk" | "morning") => Day { depth: 0.6, most: 0.4, ..water },
         "undersea" => water,
-        "pond" => Day { level: 0.634, depth: 0.92, most: 0.18, own: 0.35, lo: 0.4, hi: 0.9, ..water },
+        "pond" => Day { level: 0.634, depth: 0.92, most: 0.18, own: 0.35, lo: 0.4, hi: 0.9, white: true, ..water },
         "galaxy" => Day { level: 0.696, hue: 0.09, depth: 0.85, lo: 0.3, hi: 0.75, own: 0.5, keep: 0.5, ..water },
         "caustics" => Day { level: 0.571, hue: 0.266, depth: 0.45, most: 0.16, lo: 0.15, hi: 0.6, own: 1.0, keep: 0.3, ..water },
         "star" => Day { level: 0.686, hue: 0.25, depth: 0.8, most: 0.3, lo: 0.2, hi: 0.7, own: 1.0, keep: 0.65, ..water },
@@ -124,9 +128,13 @@ impl Fast {
     }
 }
 
-/// What is written over a mid-tone background (the corners): colour `c`, dark enough to read
-pub fn writing(c: [f32; 3]) -> [f32; 3] {
+/// What is written over a mid-tone background (the corners) in colour `c`:
+/// dark enough to read, or light enough on a wallpaper that is dark there
+pub fn writing(c: [f32; 3], white: bool) -> [f32; 3] {
     let m = c[0].max(c[1]).max(c[2]).max(1e-3);
+    if white {
+        return mix(c.map(|v| v / m), [1.0; 3], 0.6);
+    }
     let deep = mix(c.map(|v| v / m), hue_of(c, m).0, 0.7);
     let k = (0.11 / luma(deep).max(1e-4)).min(1.0);
     deep.map(|v| v * k)
@@ -141,7 +149,7 @@ mod tests {
     #[test]
     fn bright_light_stays_brighter_than_its_background() {
         for wall in WALLS {
-            let day = look(wall).unwrap();
+            let day = look(wall, "").unwrap();
             let paper = day.paper(wall, "");
             assert_eq!(day.lay(paper, [0.0; 3]), paper, "{wall}");
             assert!(luma(day.lay(paper, [1.0; 3])) > luma(paper) + 0.2, "{wall}: a highlight isn't bright");
@@ -151,7 +159,7 @@ mod tests {
 
     #[test]
     fn the_fast_way_draws_the_same() {
-        let day = look("star").unwrap();
+        let day = look("star", "").unwrap();
         let paper = day.paper("star", "");
         let fast = Fast::new(day, paper);
         for i in 0..200 {

@@ -79,8 +79,9 @@ impl Theme {
     /// The theme of wallpaper `wall`: in light mode its own background, if it has one
     pub fn of(wall: &str, opts: &Opts) -> Theme {
         let theme = Theme::from_opts(opts);
-        match look(wall).filter(|_| opts.get("mode").is_some_and(|m| m == "light")) {
-            Some(day) => Theme { bg: day.paper(wall, opts.get("tint").map_or("", String::as_str)), day: Some(day), ..theme },
+        let tint = opts.get("tint").map_or("", String::as_str);
+        match look(wall, tint).filter(|_| opts.get("mode").is_some_and(|m| m == "light")) {
+            Some(day) => Theme { bg: day.paper(wall, tint), day: Some(day), ..theme },
             None => theme,
         }
     }
@@ -105,7 +106,7 @@ impl Theme {
     pub fn wgsl(&self) -> String {
         let v = |c: [f32; 3]| format!("vec3f({:?}, {:?}, {:?})", c[0], c[1], c[2]);
         // (the numbers aren't read without a `day`, but must make sense)
-        let day = self.day.unwrap_or(Day { level: 0.5, hue: 0.0, depth: 1.0, full: 1.0, most: 0.5, lo: 0.0, hi: 1.0, own: 1.0, keep: 1.0 });
+        let day = self.day.unwrap_or(Day { level: 0.5, hue: 0.0, depth: 1.0, full: 1.0, most: 0.5, lo: 0.0, hi: 1.0, own: 1.0, keep: 1.0, white: false });
         format!(
             "const TH_DAY = {};\nconst DAY_BODY = vec3f({:?}, {:?}, {:?});\nconst DAY_HOT = vec4f({:?}, {:?}, {:?}, {:?});\nconst DAY_SLATE = {};\nconst TH_ON = {};\nconst TH_LIGHT = {};\nconst TH_BG = {};\nconst TH_DEEP = {};\nconst TH_BRIGHT = {:?};\nconst TH_CONTRAST = {:?};\nconst TH_GLOW = {:?};\n{}",
             self.day.is_some(),

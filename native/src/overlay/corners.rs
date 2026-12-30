@@ -64,7 +64,12 @@ struct Inks {
 }
 
 fn inks(s: &Shared, wall: [Rgb; 2]) -> Inks {
-    let unlit = if s.hover.unlit == "bright" { 0.5 } else { 0.28 };
+    let bright = s.hover.unlit == "bright";
+    // (light mode's backgrounds are nearer to the writing: faint has to be less faint)
+    let unlit = match s.theme.day {
+        Some(_) => if bright { 0.8 } else { 0.6 },
+        None => if bright { 0.5 } else { 0.28 },
+    };
     match s.hover.colour.as_str() {
         "green" => Inks { fg: BRAND, glow: BRAND, glow_a: 0.45, unlit, pair: None },
         "white" => Inks { fg: WHITE, glow: [220.0, 228.0, 224.0], glow_a: 0.3, unlit, pair: None },
