@@ -155,13 +155,13 @@ impl Scene {
     /// A CPU painter for these options, if there is one
     pub fn make_cpu(&self, to: Target, opts: &Opts) -> Option<Box<dyn Painter>> {
         let painter = (self.cpu?.make)(to, opts)?;
-        Some(crate::dawn::around(painter, None, to, self.name, opts))
+        Some(crate::speed::paced(painter, opts))
     }
 
-    /// Its painter on the graphics card, with these options (the mode and the
-    /// speed too, which `make` alone doesn't know)
+    /// Its painter on the graphics card, with these options (the speed too,
+    /// which `make` alone doesn't know)
     pub fn open(&self, gpu: &Gpu, to: Target, opts: &Opts) -> Box<dyn Painter> {
-        crate::dawn::around((self.make)(gpu, to, opts), Some(gpu), to, self.name, opts)
+        crate::speed::paced((self.make)(gpu, to, opts), opts)
     }
 }
 

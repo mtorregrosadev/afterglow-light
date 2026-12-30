@@ -764,7 +764,6 @@ fn pause_loop(app: AppHandle) {
         // native walls that stopped by themselves are drawn again (nativewall.rs)
         crate::nativewall::watch(|| rebuild(&app));
         crate::hover::tick(&app);
-        crate::appearance::follow_system(&app);
         crate::signals::replay_missed(&app);
         crate::tray::close_idle_settings(&app);
         // a sleeping window wakes as soon as its desktop shows: look again

@@ -150,8 +150,6 @@ function standIn(cmd, a) {
     case "set_reports":
       s.reports = a.ask;
       return save();
-    case "system_dark":
-      return matchMedia("(prefers-color-scheme: dark)").matches;
     case "set_rotation":
       s.rotate = { on: a.on, minutes: a.minutes, walls: a.walls };
       return save();
@@ -463,18 +461,8 @@ const pics = livePics({ invoke, inApp: IN_APP });
 // the options as the walls take them (settings.rs query, and the renderer)
 function nativeQuery(options) {
   const render = settings.renderer && settings.renderer !== "auto" ? `render=${settings.renderer}` : "";
-  // "match system" is dawn while the system is light, else dark (appearance.rs)
-  const o = options.mode === "system" ? { ...options, mode: systemDark ? "" : "dawn" } : options;
-  return [queryFor(o), render].filter(Boolean).join("&");
+  return [queryFor(options), render].filter(Boolean).join("&");
 }
-let systemDark = true;
-// back in this window: the system may have gone light or dark meanwhile
-window.addEventListener("focus", async () => {
-  const dark = await invoke("system_dark").catch(() => systemDark);
-  if (dark === systemDark) return;
-  systemDark = dark;
-  for (const card of cards.values()) if (card.options().mode === "system") (setPreview(card, card.options()), wallPage.refresh(card.id));
-});
 const nativeStill = async (id, options, size) => ({ blob: await pics.still(id, nativeQuery(options), size.w, size.h, size.at), w: size.w, h: size.h });
 const cardStills = startStills({ render: nativeStill, visible: () => !!$("#cards").offsetWidth });
 $("main").addEventListener("scroll", () => cardStills.resume(), { passive: true });
@@ -643,7 +631,7 @@ for (const w of WALLPAPERS) {
   const selects = new Map();
   for (const o of w.options) {
     const label = document.createElement("label");
-    label.innerHTML = `<span class="dim">${o.label}${o.beta ? ' <span class="beta">beta</span>' : ""}</span>`;
+    label.innerHTML = `<span class="dim">${o.label}</span>`;
     const sel = document.createElement({ color: "input", text: "textarea" }[o.type] ?? "select");
     if (o.type === "color") Object.assign(sel, { type: "color", value: o.value, when: o.when });
     else if (o.type === "text") Object.assign(sel, { rows: 3, maxLength: o.most, placeholder: o.placeholder, spellcheck: false });
@@ -1010,7 +998,6 @@ async function load() {
   showRotation(saved.rotate);
   showTheme(saved.theme ?? "dark");
   showSyswall(saved.system_wallpaper ?? "still");
-  systemDark = await invoke("system_dark").catch(() => true);
   clockPage.show(saved.clock);
   oledBox.checked = saved.oled ?? false;
   echoBox.checked = saved.echo ?? false;

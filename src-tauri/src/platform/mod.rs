@@ -20,7 +20,6 @@
 //   desktop_at(x, y)             is the desktop itself under the cursor (not a
 //                                window, taskbar, menu bar or Dock)?
 //   desktop_icon_at(x, y)        is that spot of the desktop one of its icons?
-//   dark_appearance()            whether the OS is in dark mode (appearance.rs)
 // and, for "click the pet to jump to its terminal" (jump_windows.rs,
 // jump_macos.rs; on a Mac "window" means the app):
 //   main_button_down()           is the main mouse button down?
@@ -175,9 +174,6 @@ mod other {
     }
     pub fn policy_sets_saver() -> bool {
         false
-    }
-    pub fn dark_appearance() -> bool {
-        true
     }
 }
 #[cfg(not(any(windows, target_os = "macos")))]

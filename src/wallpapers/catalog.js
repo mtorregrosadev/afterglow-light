@@ -688,20 +688,12 @@ export const WALLPAPERS = [
 // AfterGlow's own first, then the community's (each in the order above)
 WALLPAPERS.sort((a, b) => (a.tag === COMMUNITY) - (b.tag === COMMUNITY));
 
-// The two rows at the end of a wallpaper's list, each wallpaper keeping its own.
-// Both are drawn in one place for every wallpaper (native/src/dawn.rs). Speed is
-// a percentage; it isn't offered where the time shown is real, or on currents,
-// whose "flow" says it already.
+// The last row of a wallpaper's list, each wallpaper keeping its own: how fast it
+// moves, a percentage (native/src/speed.rs). It isn't offered where the time shown
+// is real, or on currents, whose "flow" says it already.
 const SPEED = { key: "speed", label: "speed", choices: [["60", "slow"], ["", "normal"], ["160", "fast"]] };
 const OWN_PACE = ["clock", "dashboard", "worldmap", "currents"];
-// Dawn: a dim sky in the wallpaper's own colour in place of the black. Not on the
-// black hole, whose black is the subject, nor on four so faint they sink into it.
-const MODE = { key: "mode", label: "mode", beta: true, choices: [["", "dark"], ["dawn", "dawn"], ["system", "match system"]] };
-const ALWAYS_DARK = ["eventhorizon", "dashboard", "circuit", "constellation", "radar"];
-for (const w of WALLPAPERS) {
-  if (!OWN_PACE.includes(w.id)) w.options.push(SPEED);
-  if (!ALWAYS_DARK.includes(w.id)) w.options.push(MODE);
-}
+for (const w of WALLPAPERS) if (!OWN_PACE.includes(w.id)) w.options.push(SPEED);
 
 // The big jellyfish's colour menu names the colours of the chosen palette
 // (jellyfish.js TINTS order; grey has only five)

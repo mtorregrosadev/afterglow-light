@@ -322,7 +322,7 @@ pub fn query_for(s: &settings::Settings, id: &str) -> String {
     let p = &s.screensaver;
     let own = if p.show == "same" { None } else { p.options.get(id) };
     let opts = own.or_else(|| s.options.get(id)).into_iter().flatten();
-    let mut parts: Vec<String> = opts.filter(|(k, v)| settings::safe_option(k, v)).filter_map(|(k, v)| crate::appearance::part(k, v, crate::appearance::system_dark)).collect();
+    let mut parts: Vec<String> = opts.filter(|(k, v)| settings::safe_option(k, v)).map(|(k, v)| format!("{k}={v}")).collect();
     if s.renderer != "auto" && settings::safe(&s.renderer) {
         parts.push(format!("render={}", s.renderer));
     }

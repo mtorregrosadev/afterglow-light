@@ -79,7 +79,7 @@ function flagOf(el) {
   let key = el.dataset.pause ?? el.name ?? el.id ?? "";
   if (!key) {
     const label = el.closest("label");
-    key = label?.querySelector(".dim")?.firstChild?.textContent ?? label?.textContent ?? el.getAttribute("aria-label") ?? "";
+    key = label?.querySelector(".dim")?.textContent ?? label?.textContent ?? el.getAttribute("aria-label") ?? "";
     key = key.split(/\s+/).slice(0, 3).join(" ");
   }
   key = slug(key.replace(/_/g, "-"));

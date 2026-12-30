@@ -26,7 +26,6 @@
 
 #[macro_use]
 pub mod logfile;
-mod appearance;
 mod apps;
 mod awake;
 mod calendar;
@@ -182,7 +181,6 @@ pub fn run() {
             deskpet::set_deskpet,
             nowplaying::now_playing_toggle,
             settings::set_theme,
-            appearance::system_dark,
             shortcuts::shortcuts_state,
             shortcuts::set_shortcut,
             shortcuts::shortcuts_listen,

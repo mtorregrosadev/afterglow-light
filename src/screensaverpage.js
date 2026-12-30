@@ -273,7 +273,7 @@ export function startScreensaver({ invoke, pics, settings, query }) {
   };
 
   // ---- the pickers ----
-  const pills = (label, attr, choices, value, beta) => `<div class="sv-opt"><span class="sv-lab">${label}${beta ? ' <span class="beta">beta</span>' : ""}</span><div class="sv-pills" role="group" aria-label="${label}">${choices.map(([v, t]) => `<button type="button" ${attr}="${v}" aria-pressed="${String(value) === String(v)}">${t}</button>`).join("")}</div></div>`;
+  const pills = (label, attr, choices, value) => `<div class="sv-opt"><span class="sv-lab">${label}</span><div class="sv-pills" role="group" aria-label="${label}">${choices.map(([v, t]) => `<button type="button" ${attr}="${v}" aria-pressed="${String(value) === String(v)}">${t}</button>`).join("")}</div></div>`;
   const colourBox = (label, attr, value) => `<div class="sv-opt"><span class="sv-lab">${label}</span><input type="color" ${attr} value="${value}" aria-label="${label}" /></div>`;
   // beside the picture: what's picked, and all its options
   function own() {
@@ -303,7 +303,7 @@ export function startScreensaver({ invoke, pics, settings, query }) {
           if (x.type === "text") return `<div class="sv-opt"><span class="sv-lab">${x.label}</span><textarea rows="3" maxlength="${x.most}" spellcheck="false" data-opt-text="${x.key}" placeholder="${esc(x.placeholder)}" aria-label="${x.label}">${esc(decode(o[x.key] ?? ""))}</textarea></div>`;
           const hues = x.hues ? HUE_NAMES[o.tint ?? ""] : null;
           const choices = hues ? [["", "random"], ...hues.map((n, i) => [String(i + 1), n])] : x.choices;
-          return pills(x.label, `data-opt="${x.key}" data-v`, choices, o[x.key] ?? "", x.beta);
+          return pills(x.label, `data-opt="${x.key}" data-v`, choices, o[x.key] ?? "");
         })
         .join("")
     );

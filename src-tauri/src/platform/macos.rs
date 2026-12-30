@@ -4,23 +4,6 @@
 use objc2::msg_send;
 use objc2::runtime::AnyObject;
 
-// ---- light or dark (appearance.rs) ----
-
-/// Whether the system shows its dark appearance: the global setting every app
-/// reads ("Dark" when it does, absent in light), which follows the automatic
-/// appearance too
-pub fn dark_appearance() -> bool {
-    use objc2::class;
-    let key = CfStr::new("AppleInterfaceStyle");
-    // (NSString and CFString are the same object underneath; a pool frees the
-    // autoreleased value on background threads such as pause_loop)
-    objc2::rc::autoreleasepool(|_| unsafe {
-        let defaults: *mut AnyObject = msg_send![class!(NSUserDefaults), standardUserDefaults];
-        let value: *mut AnyObject = msg_send![defaults, stringForKey: key.0 as *const AnyObject];
-        !value.is_null()
-    })
-}
-
 // ---- the app's own menu opening and closing ----
 //
 // AppKit posts these notifications around every menu this app shows. The

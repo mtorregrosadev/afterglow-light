@@ -966,7 +966,8 @@ fn run(options: Options, mut scene: &'static Scene, rx: Receiver<Msg>, calls: Ca
     }
     let format = monitors.first().map_or(wgpu::TextureFormat::Bgra8Unorm, |m| m.target.format);
     let mut overlay = Overlay::new(Some(&Gpu { device: &device, queue: &queue }), format, monitors.len(), state, act, toggle);
-    overlay.set_wall(scene.name, &opts);
+    let tint_of = |opts: &Opts| opts.get("tint").cloned().unwrap_or_default();
+    overlay.set_wall(scene.name, &tint_of(&opts));
     if options.stats {
         println!("{} monitor(s) ready: {:?} MB", monitors.len(), memory_mb());
     }
@@ -1027,7 +1028,7 @@ fn run(options: Options, mut scene: &'static Scene, rx: Receiver<Msg>, calls: Ca
                         scene = s;
                         opts = new_opts;
                         pacer.set_fps(cap(fps, scene));
-                        overlay.set_wall(scene.name, &opts);
+                        overlay.set_wall(scene.name, &tint_of(&opts));
                         for m in &mut monitors {
                             m.painter = scene.open(&Gpu { device: &device, queue: &queue }, m.target, &opts);
                             m.picture = None;

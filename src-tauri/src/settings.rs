@@ -189,7 +189,7 @@ impl Settings {
         let mut parts: Vec<String> = self
             .options
             .get(&self.wallpaper)
-            .map(|opts| opts.iter().filter(|(k, v)| safe_option(k, v)).filter_map(|(k, v)| crate::appearance::part(k, v, crate::appearance::system_dark)).collect())
+            .map(|opts| opts.iter().filter(|(k, v)| safe_option(k, v)).map(|(k, v)| format!("{k}={v}")).collect())
             .unwrap_or_default();
         if self.fps != 30 && FPS_CHOICES.contains(&self.fps) {
             parts.push(format!("fps={}", self.fps));

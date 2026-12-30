@@ -2850,6 +2850,3 @@ button.sv-tick:hover:not(:disabled) { color: #fff; }
   #rp-status { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 14px; }
   #rp-status .rp-acts { grid-column: 2; }
 }
-
-/* beside a setting that's still being tried out */
-.beta { margin-left: .5ch; padding: 0 .6ch; border: 1px solid var(--ctl-edge); font-size: 11px; color: var(--note); }
