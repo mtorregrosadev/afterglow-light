@@ -26,7 +26,7 @@
 
 import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/700.css";
-import { WALLPAPERS, HUE_NAMES, TAGS, DETAILS, queryFor } from "./wallpapers/catalog.js";
+import { WALLPAPERS, HUE_NAMES, TAGS, COMMUNITY, DETAILS, queryFor } from "./wallpapers/catalog.js";
 import { check, decode, encode } from "./wallpapers/words.js";
 import { startApps } from "./appspage.js";
 import { startPower, attempt } from "./powerpage.js";
@@ -607,7 +607,7 @@ for (const w of WALLPAPERS) {
   el.className = "card";
   el.tabIndex = 0;
   el.innerHTML = `
-    <div class="preview"><img alt="" /><button type="button" class="fav" aria-pressed="false">${HEART}</button></div>
+    <div class="preview"><img alt="" /><button type="button" class="fav" aria-pressed="false">${HEART}</button>${w.tag === COMMUNITY ? `<span class="made">${COMMUNITY}</span>` : ""}</div>
     <div class="body">
       <h3>${w.name}</h3>
       <p class="dim about">${w.about}</p>
@@ -617,7 +617,7 @@ for (const w of WALLPAPERS) {
   detail.hidden = true;
   const tries = (w.reacts ?? []).filter((r) => TRY[r]).map((r) => `<button type="button" class="wd-try" data-try="${TRY[r][0]}">${TRY[r][1]}</button>`);
   detail.innerHTML = `
-    <div class="wd-title"><h3>${w.name}</h3><span class="dim wd-tag">${w.tag ?? ""}</span></div>
+    <div class="wd-title"><h3>${w.name}</h3><span class="dim wd-tag">${w.tag ?? ""}${w.by ? ` by ${w.by}` : ""}</span></div>
     <p class="long">${d.about ?? w.about}</p>
     <div class="actions"><button type="button" class="use"></button> <button type="button" class="still">save a still</button> <span class="dim wd-note" role="status"></span></div>
     <div class="wd-cols">
