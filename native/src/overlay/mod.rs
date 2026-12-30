@@ -105,6 +105,8 @@ pub struct Haze {
 impl Haze {
     /// For a box w by h px, grown by (gx, gy) on each side
     pub fn fit(&mut self, t: &Tools, w: f32, h: f32, gx: f32, gy: f32, radius: f32, sigma: f32, alpha: f32) {
+        // (light mode's own backgrounds have darker and brighter parts: more of the patch, so writing reads on both)
+        let alpha = if t.theme.day.is_some() { alpha.max(0.85) } else { alpha };
         let bg = t.theme.bg.map(|v| (v * 255.0).round() as i32);
         let key = [w as i32, h as i32, sigma as i32, (alpha * 100.0) as i32, t.theme.pale() as i32, bg[0], bg[1], bg[2]];
         if self.made.as_ref().is_some_and(|m| m.2 == key) {

@@ -38,7 +38,7 @@ fn thGrade(c: vec3f) -> vec3f {
 fn thDay(light: vec3f) -> vec3f {
   let c = clamp(light, vec3f(0.0), vec3f(1.0));
   let m = max(c.r, max(c.g, c.b));
-  if (m <= 0.0) {
+  if (m <= 0.018) {
     return TH_BG;
   }
   let lum = vec3f(0.2126, 0.7152, 0.0722);
@@ -50,7 +50,9 @@ fn thDay(light: vec3f) -> vec3f {
   }
   let sat = min(1.0, (1.0 - white) * 1.6);
   var p = mix(vec3f(1.0), pure, sat);
-  p *= min(1.0, DAY_BODY.z / max(dot(p, lum), 1e-4));
+  // (gold and orange need to be lighter: dark, they are brown)
+  let most = DAY_BODY.z * (1.0 + 1.2 * clamp(min(p.r, p.g) - p.b, 0.0, 1.0));
+  p *= min(1.0, most / max(dot(p, lum), 1e-4));
   p = mix(p, vec3f(1.0), clamp(DAY_BODY.z * 0.6 - dot(p, lum), 0.0, 1.0) * 0.6);
   p = mix(p, DAY_SLATE, clamp(1.0 - sat / 0.35, 0.0, 1.0) * 0.8);
   let body = pow(clamp((m - 0.018) / DAY_BODY.y, 0.0, 1.0), 0.7) * DAY_BODY.x;

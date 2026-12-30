@@ -5,6 +5,7 @@
 use super::glyphs::{CellMasks, level_u8};
 use super::{Frame, in_bands};
 use crate::gpu::{Dims, FONT_BOLD, INK, atlas_pixels};
+use crate::daylight::Fast;
 use crate::noise::hash3;
 use crate::theme::Theme;
 
@@ -75,6 +76,7 @@ pub struct Over {
     /// half a step of noise either way, NOISE pixels square, laid over the screen like tiles
     noise: Vec<i32>,
     theme: Theme,
+    day: Option<Fast>,
 }
 const NOISE: usize = 256;
 
@@ -83,12 +85,13 @@ impl Over {
         let (w, h) = ((d.cw * d.dpr).round().max(1.0) as usize, (d.ch * d.dpr).round().max(1.0) as usize);
         let masks = CellMasks::new(&atlas_pixels(&d, glyphs, FONT_BOLD), glyphs.chars().count(), w, h, *INK, true, false);
         let noise = (0..NOISE * NOISE).map(|i| ((hash3((i % NOISE) as i32, (i / NOISE) as i32, 9) - 0.5) * 256.0) as i32).collect();
-        Over { dims: d, masks, fine, noise, theme: Theme::default() }
+        Over { dims: d, masks, fine, noise, theme: Theme::default(), day: None }
     }
 
     /// Drawn on `theme`'s background
     pub fn themed(mut self, theme: Theme) -> Over {
         self.theme = theme;
+        self.day = theme.day.map(|d| Fast::new(d, theme.bg));
         self
     }
 
@@ -216,7 +219,7 @@ impl Over {
                 }
                 // on a dark colour the air and characters are light laid over it
                 for (o, p) in out.iter_mut().zip(&line) {
-                    let v: [f32; 3] = if theme.day.is_some() { theme.surface(*p, [0.0; 3], 0.0) } else if light { *p } else { std::array::from_fn(|j| theme.bg[j] + p[j].clamp(0.0, 1.0) * (1.0 - theme.bg[j])) };
+                    let v: [f32; 3] = if let Some(day) = &self.day { day.lay(*p) } else if light { *p } else { std::array::from_fn(|j| theme.bg[j] + p[j].clamp(0.0, 1.0) * (1.0 - theme.bg[j])) };
                     *o = super::pack(super::byte(v[0]), super::byte(v[1]), super::byte(v[2]));
                 }
             }

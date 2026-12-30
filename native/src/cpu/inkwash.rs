@@ -13,6 +13,7 @@
 
 use super::glyphs::{Cover, level_u8};
 use super::{Frame, in_bands};
+use crate::daylight::Fast;
 use crate::gpu::AtlasPixels;
 use crate::theme::Theme;
 
@@ -46,17 +47,19 @@ pub struct Glyphs {
     ch: f32,
     dpr: f32,
     pub theme: Theme,
+    day: Option<Fast>,
 }
 
 impl Glyphs {
     pub fn new(atlas: AtlasPixels, ink: [f32; 2], cw: f32, ch: f32, dpr: f32) -> Glyphs {
         let (cwd, chd) = ((cw * dpr).round().max(1.0) as usize, (ch * dpr).round().max(1.0) as usize);
-        Glyphs { atlas, cover: Cover::new(ink), cwd, chd, cw, ch, dpr, theme: Theme::default() }
+        Glyphs { atlas, cover: Cover::new(ink), cwd, chd, cw, ch, dpr, theme: Theme::default(), day: None }
     }
 
     /// Drawn on `theme`'s background
     pub fn themed(mut self, theme: Theme) -> Glyphs {
         self.theme = theme;
+        self.day = theme.day.map(|d| Fast::new(d, theme.bg));
         self
     }
 
@@ -180,7 +183,9 @@ impl Glyphs {
         }
         for ((o, p), &(q, cover)) in out.iter_mut().zip(light.chunks_exact(3)).zip(&chars) {
             let wash = [p[0], p[1], p[2]].map(|v| v as f32 / ONE);
-            let v = if paper || cover > 0.0 || wash != [0.0; 3] { theme.surface(wash, q, cover) } else { theme.bg };
+            let v = if let Some(day) = &self.day {
+                day.lay([0, 1, 2].map(|i| wash[i] + q[i] * cover))
+            } else if paper || cover > 0.0 || wash != [0.0; 3] { theme.surface(wash, q, cover) } else { theme.bg };
             *o = super::pack(super::byte(v[0]), super::byte(v[1]), super::byte(v[2]));
         }
     }
