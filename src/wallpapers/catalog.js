@@ -715,8 +715,10 @@ export const WALLPAPERS = [
   },
 ];
 
-// AfterGlow's own first, then the community's (each in the order above)
-WALLPAPERS.sort((a, b) => (a.tag === COMMUNITY) - (b.tag === COMMUNITY));
+// AfterGlow's own first (in the order above), then the community's, one maker's
+// together (those without a name first)
+const maker = (w) => (w.tag === COMMUNITY ? (w.by ?? "") : "");
+WALLPAPERS.sort((a, b) => (a.tag === COMMUNITY) - (b.tag === COMMUNITY) || maker(a).localeCompare(maker(b)));
 
 // "My own colours" at the end of every palette menu, and under it the two colours it
 // asks for (native/src/owncolours.rs). The clock has its own, above; the tail light
