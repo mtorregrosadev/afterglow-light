@@ -1,4 +1,4 @@
-//! Light mode for the wallpapers made of glow and highlights: the picture is
+//! Light mode for the wallpapers that suit it: the picture is
 //! worked out as on black, then each pixel is laid on a mid-tone background in
 //! the wallpaper's own hue. Dim light darkens the background in its colour, and
 //! the brightest light stays bright, so a sun or a glint still shines.
@@ -30,6 +30,8 @@ pub struct Day {
 /// `LIGHT` offers it on the same ones), in one of its palettes
 pub fn look(wall: &str, tint: &str) -> Option<Day> {
     let water = Day { level: 0.668, hue: 0.18, depth: 0.7, full: 0.55, most: 0.2, lo: 0.3, hi: 0.85, own: 0.6, keep: 0.35, white: false };
+    // one glowing thing on an empty background
+    let shape = Day { level: 0.66, hue: 0.15, depth: 0.8, full: 0.5, most: 0.2, lo: 0.3, hi: 0.8, own: 0.6, keep: 0.45, white: false };
     Some(match wall {
         // (a low sun's beams are orange, and brown if they darken the water much)
         "undersea" if matches!(tint, "dusk" | "morning") => Day { depth: 0.6, most: 0.4, ..water },
@@ -39,6 +41,7 @@ pub fn look(wall: &str, tint: &str) -> Option<Day> {
         "caustics" => Day { level: 0.571, hue: 0.266, depth: 0.45, most: 0.16, lo: 0.15, hi: 0.6, own: 1.0, keep: 0.3, ..water },
         "star" => Day { level: 0.686, hue: 0.25, depth: 0.8, most: 0.3, lo: 0.2, hi: 0.7, own: 1.0, keep: 0.65, ..water },
         "satin" => Day { level: 0.563, hue: 0.2, depth: 0.8, full: 0.35, most: 0.17, lo: 0.2, hi: 0.6, own: 1.0, keep: 0.3, ..water },
+        "jellyfish" | "big-jellyfish" | "manta" | "planet" | "attractor" | "currents" | "drape" | "impossible" | "magnet" | "marble" | "silicon" | "silicon-processor" | "silk" => shape,
         _ => return None,
     })
 }
@@ -144,7 +147,10 @@ pub fn writing(c: [f32; 3], white: bool) -> [f32; 3] {
 mod tests {
     use super::*;
 
-    const WALLS: [&str; 6] = ["undersea", "pond", "galaxy", "caustics", "star", "satin"];
+    const WALLS: [&str; 19] = [
+        "undersea", "pond", "galaxy", "caustics", "star", "satin", "jellyfish", "big-jellyfish", "manta", "planet",
+        "attractor", "currents", "drape", "impossible", "magnet", "marble", "silicon", "silicon-processor", "silk",
+    ];
 
     #[test]
     fn bright_light_stays_brighter_than_its_background() {
@@ -174,7 +180,7 @@ mod tests {
     fn settings_offers_light_on_the_same_wallpapers() {
         let js = include_str!("../../src/wallpapers/catalog.js");
         let list = js.split_once("const LIGHT = [").unwrap().1.split_once(']').unwrap().0;
-        let offered: Vec<&str> = list.split(',').map(|w| w.trim().trim_matches('"')).collect();
+        let offered: Vec<&str> = list.split(',').map(|w| w.trim().trim_matches('"')).filter(|w| !w.is_empty()).collect();
         assert_eq!(offered, WALLS);
     }
 }

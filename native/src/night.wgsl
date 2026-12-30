@@ -89,7 +89,7 @@ fn fs_glyph(@builtin(position) pos: vec4f) -> @location(0) vec4f {
   let k = cellInk(css);
   var o = surface(vec3f(0.0), k.rgb, k.a);
   // (a CRT is a screen of light: its lines and dark corners have no place on paper)
-  if (CRT && !TH_LIGHT) {
+  if (CRT && !TH_LIGHT && !TH_DAY) {
     // every third CSS pixel row darkened, the corners darkened
     if (floor(css.y) % 3.0 == 2.0) {
       o *= 0.74;
