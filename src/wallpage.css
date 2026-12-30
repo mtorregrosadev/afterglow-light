@@ -72,6 +72,11 @@ button.wp-link {
 .card.on-paper .preview {
   z-index: 51;
 }
+/* its <3 is white, for a black picture: a darker patch behind it */
+.card.on-paper button.fav {
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  opacity: 0.8;
+}
 /* why it isn't drawn (Rendering = CPU and no CPU version, say) */
 .wp-why {
   position: absolute;
