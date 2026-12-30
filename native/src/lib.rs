@@ -29,6 +29,7 @@ pub mod petpop;
 #[path = "strips_macos.rs"]
 pub mod strips;
 pub mod cpu;
+pub mod dawn;
 pub mod headless;
 pub mod motion;
 pub mod offscreen;
@@ -36,9 +37,7 @@ pub mod noise;
 pub mod gpu;
 pub mod ink;
 pub mod scenes;
-pub mod theme;
 pub mod overlay;
-pub mod daylight;
 pub mod wallcolours;
 #[cfg(windows)]
 pub mod wall;

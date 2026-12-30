@@ -14,8 +14,8 @@ pub struct Picture {
 }
 
 impl Picture {
-    pub fn new(d: Dims, theme: crate::theme::Theme) -> Picture {
-        Picture { cols: d.cols as usize, over: Over::new(d, GLYPHS, 1).themed(theme) }
+    pub fn new(d: Dims) -> Picture {
+        Picture { cols: d.cols as usize, over: Over::new(d, GLYPHS, 1) }
     }
 
     /// `light` of each cell; the blur's steps and the glow's strength (lumen.wgsl u.x[0])

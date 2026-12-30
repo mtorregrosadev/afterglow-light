@@ -231,7 +231,7 @@ impl OnCard {
             PassSpec { entry: "fs_light", uniform: true, out: &[0], ins: &[(3, 6)], atlas: None, sampler: None },
             PassSpec { entry: "fs_picture", uniform: true, out: &[], ins: &[(1, 0), (8, 5)], atlas: Some(2), sampler: BLEND },
         ];
-        let layers = Layers::new(gpu, to, dims, "murmuration", &parts, GLYPHS, &made, vec![birds.acc.clone()], &passes, night::X_LEN);
+        let layers = Layers::new(gpu, to.format, dims, "murmuration", &parts, GLYPHS, &made, vec![birds.acc.clone()], &passes, night::X_LEN);
         OnCard { birds, layers }
     }
 }

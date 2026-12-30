@@ -154,7 +154,7 @@ fn lost_lately() -> bool {
 /// Can this wallpaper, with these options, be drawn on the CPU? (The app asks
 /// before choosing native walls when Rendering is set to CPU.)
 pub fn cpu_can_draw(scene: &str, opts: &Opts) -> bool {
-    scenes::by_name(scene).is_some_and(|s| s.make_cpu(Target { format: CPU_FORMAT, px_w: 64, px_h: 64, dpr: 1.0, theme: crate::theme::Theme::of(s.name, opts) }, opts).is_some())
+    scenes::by_name(scene).is_some_and(|s| s.make_cpu(Target { format: CPU_FORMAT, px_w: 64, px_h: 64, dpr: 1.0 }, opts).is_some())
 }
 
 /// The format a CPU painter is told it draws in (it only matters to the
@@ -716,7 +716,7 @@ fn run(options: Options, mut scene: &'static Scene, rx: Receiver<Msg>, calls: Ca
         // Which renderer: Settings → performance → Rendering comes in the
         // wallpaper's options as render=cpu|gpu (none: automatic)
         let wanted = Renderer::from_opts(&options.opts);
-        let can_cpu = scene.make_cpu(Target { format: CPU_FORMAT, px_w: 64, px_h: 64, dpr: 1.0, theme: crate::theme::Theme::of(scene.name, &options.opts) }, &options.opts).is_some();
+        let can_cpu = scene.make_cpu(Target { format: CPU_FORMAT, px_w: 64, px_h: 64, dpr: 1.0 }, &options.opts).is_some();
         if wanted == Renderer::Cpu {
             if !can_cpu {
                 destroy(&hwnds);
@@ -796,17 +796,18 @@ fn run(options: Options, mut scene: &'static Scene, rx: Receiver<Msg>, calls: Ca
             config.present_mode = wgpu::PresentMode::Fifo;
             config.desired_maximum_frame_latency = 1;
             surface.configure(&device, &config);
-            let target = Target { format, px_w: w, px_h: h, dpr: m.scale.max(0.5), theme: crate::theme::Theme::of(scene.name, &opts) };
+            let target = Target { format, px_w: w, px_h: h, dpr: m.scale.max(0.5) };
             if forced("panic-start") {
                 panic!("a wallpaper panicked while being made (AFTERGLOW_FAIL=panic-start)");
             }
-            let painter = (scene.make)(&Gpu { device: &device, queue: &queue }, target, &opts);
+            let painter = scene.open(&Gpu { device: &device, queue: &queue }, target, &opts);
             monitors.push(Monitor { hwnd, surface, config, target, painter, picture: None });
         }
         let Calls { seen: on_seen, state, act, toggle } = calls;
         let format = monitors.first().map_or(wgpu::TextureFormat::Bgra8Unorm, |m| m.target.format);
         let mut overlay = Overlay::new(Some(&Gpu { device: &device, queue: &queue }), format, monitors.len(), state, act, toggle);
-        overlay.set_wall(scene.name, &opts);
+        let tint_of = |opts: &Opts| opts.get("tint").cloned().unwrap_or_default();
+        overlay.set_wall(scene.name, &tint_of(&opts));
         if options.stats {
             println!("{} monitor(s) ready: {:?} MB", monitors.len(), memory_mb());
         }
@@ -820,7 +821,6 @@ fn run(options: Options, mut scene: &'static Scene, rx: Receiver<Msg>, calls: Ca
         *status.lock().unwrap_or_else(|p| p.into_inner()) = Status::Running(card);
 
         let start = Instant::now();
-        let (mut clock, mut clock_at) = (0.0f64, 0.0f64);
         let mut fps = options.fps;
         // each monitor in whole refreshes of its own screen (Fifo presents on a
         // refresh), the main screen's when Windows won't say
@@ -866,10 +866,9 @@ fn run(options: Options, mut scene: &'static Scene, rx: Receiver<Msg>, calls: Ca
                             scene = s;
                             opts = new_opts;
                             pacer.set_fps(cap(fps, scene));
-                            overlay.set_wall(scene.name, &opts);
+                            overlay.set_wall(scene.name, &tint_of(&opts));
                             for m in &mut monitors {
-                                m.target.theme = crate::theme::Theme::of(scene.name, &opts);
-                                m.painter = (scene.make)(&Gpu { device: &device, queue: &queue }, m.target, &opts);
+                                m.painter = scene.open(&Gpu { device: &device, queue: &queue }, m.target, &opts);
                                 m.picture = None;
                             }
                         }
@@ -909,9 +908,7 @@ fn run(options: Options, mut scene: &'static Scene, rx: Receiver<Msg>, calls: Ca
                 // the windows go when the thread ends
                 return Err(format!("the graphics device was lost{}", if forced("lost") { " (AFTERGLOW_FAIL)" } else { "" }));
             }
-            clock += (now - clock_at).clamp(0.0, 1.0) * monitors.first().map_or(1.0, |m| m.target.theme.speed) as f64;
-            clock_at = now;
-            let t = crate::motion::scene_time(clock);
+            let t = crate::motion::scene_time(now);
             apps.quiet = crate::motion::reduced();
             apps.tidy(now);
             let mut over = None;
@@ -1066,7 +1063,7 @@ fn run_cpu(hwnds: Vec<HWND>, options: &Options, mut scene: &'static Scene, rx: R
     let mut monitors = Vec::new();
     for (&hwnd, m) in hwnds.iter().zip(&options.monitors) {
         let (w, h) = client_size(hwnd).unwrap_or((m.w.max(1), m.h.max(1)));
-        let target = Target { format: CPU_FORMAT, px_w: w, px_h: h, dpr: m.scale.max(0.5), theme: crate::theme::Theme::of(scene.name, &options.opts) };
+        let target = Target { format: CPU_FORMAT, px_w: w, px_h: h, dpr: m.scale.max(0.5) };
         if forced("panic-start") {
             panic!("a wallpaper panicked while being made (AFTERGLOW_FAIL=panic-start)");
         }
@@ -1075,7 +1072,8 @@ fn run_cpu(hwnds: Vec<HWND>, options: &Options, mut scene: &'static Scene, rx: R
     }
     let Calls { seen: on_seen, state, act, toggle } = calls;
     let mut overlay = Overlay::new(None, CPU_FORMAT, monitors.len(), state, act, toggle);
-    overlay.set_wall(scene.name, &opts);
+    let tint_of = |opts: &Opts| opts.get("tint").cloned().unwrap_or_default();
+    overlay.set_wall(scene.name, &tint_of(&opts));
     if options.stats {
         println!("drawing {} on the CPU ({} threads a monitor, {} fps): {why}; {} monitor(s) ready: {:?} MB", scene.name, crate::cpu::threads(), cpu_fps(scene, &opts), monitors.len(), memory_mb());
     }
@@ -1087,7 +1085,6 @@ fn run_cpu(hwnds: Vec<HWND>, options: &Options, mut scene: &'static Scene, rx: R
     *status.lock().unwrap_or_else(|p| p.into_inner()) = Status::Running(format!("CPU: {why}"));
 
     let start = Instant::now();
-    let (mut clock, mut clock_at) = (0.0f64, 0.0f64);
     let mut fps = options.fps;
     let hz = refresh_hz();
     let rate = |fps: u32, scene: &Scene, opts: &Opts| crate::motion::whole_refreshes(fps.clamp(1, cpu_fps(scene, opts)), hz);
@@ -1128,14 +1125,13 @@ fn run_cpu(hwnds: Vec<HWND>, options: &Options, mut scene: &'static Scene, rx: R
                         // a wallpaper without a CPU version ends the walls: the
                         // app shows it some other way (its web version)
                         for m in &mut monitors {
-                            m.target.theme = crate::theme::Theme::of(s.name, &new_opts);
                             m.painter = s.make_cpu(m.target, &new_opts).ok_or_else(|| no_cpu(s))?;
                             m.drawn = false;
                         }
                         scene = s;
                         opts = new_opts;
                         step = rate(fps, scene, &opts);
-                        overlay.set_wall(scene.name, &opts);
+                        overlay.set_wall(scene.name, &tint_of(&opts));
                         // Settings shows the new wallpaper's rate (slowed or not)
                         if let Some(d) = drawing.lock().unwrap_or_else(|p| p.into_inner()).as_mut() {
                             d.cpu_rate = scene.cpu_rate(&opts);
@@ -1178,9 +1174,7 @@ fn run_cpu(hwnds: Vec<HWND>, options: &Options, mut scene: &'static Scene, rx: R
         if options.behind_icons && (monitors.iter().any(|m| !unsafe { IsWindow(Some(m.hwnd)) }.as_bool()) || (now > 3.0 && forced("explorer"))) {
             return Err(DESKTOP_RESTARTED.into());
         }
-        clock += (now - clock_at).clamp(0.0, 1.0) * monitors.first().map_or(1.0, |m| m.target.theme.speed) as f64;
-        clock_at = now;
-        let t = crate::motion::scene_time(clock);
+        let t = crate::motion::scene_time(now);
         apps.quiet = crate::motion::reduced();
         apps.tidy(now);
         let mut over = None;

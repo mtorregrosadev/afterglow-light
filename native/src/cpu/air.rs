@@ -5,9 +5,7 @@
 use super::glyphs::{CellMasks, level_u8};
 use super::{Frame, in_bands};
 use crate::gpu::{Dims, FONT_BOLD, INK, atlas_pixels};
-use crate::daylight::Fast;
 use crate::noise::hash3;
-use crate::theme::Theme;
 
 /// The shaders' blur as weights for whole cells: its 17 samples, `step` cells
 /// apart, each read between the two cells it falls between
@@ -75,8 +73,6 @@ pub struct Over {
     fine: usize,
     /// half a step of noise either way, NOISE pixels square, laid over the screen like tiles
     noise: Vec<i32>,
-    theme: Theme,
-    day: Option<Fast>,
 }
 const NOISE: usize = 256;
 
@@ -85,23 +81,13 @@ impl Over {
         let (w, h) = ((d.cw * d.dpr).round().max(1.0) as usize, (d.ch * d.dpr).round().max(1.0) as usize);
         let masks = CellMasks::new(&atlas_pixels(&d, glyphs, FONT_BOLD), glyphs.chars().count(), w, h, *INK, true, false);
         let noise = (0..NOISE * NOISE).map(|i| ((hash3((i % NOISE) as i32, (i / NOISE) as i32, 9) - 0.5) * 256.0) as i32).collect();
-        Over { dims: d, masks, fine, noise, theme: Theme::default(), day: None }
-    }
-
-    /// Drawn on `theme`'s background
-    pub fn themed(mut self, theme: Theme) -> Over {
-        self.theme = theme;
-        self.day = theme.day.map(|d| Fast::new(d, theme.bg));
-        self
+        Over { dims: d, masks, fine, noise }
     }
 
     /// `air` in 1/65280ths, `fine` x `fine` texels a cell; `ink`: each cell's
     /// colour and character (0 none, else its slot + 1)
     /// The air blended smoothly over the screen, the characters over it (a scene's `fs_picture`)
     pub fn draw(&self, frame: &mut Frame, air: &[[i32; 3]], ink: &[[u8; 4]]) {
-        if self.theme.on() {
-            return self.draw_themed(frame, air, ink);
-        }
         let d = &self.dims;
         let (w, fine) = (frame.w, self.fine);
         let (cols, rows) = (d.cols as usize, d.rows as usize);
@@ -159,68 +145,6 @@ impl Over {
                 for (o, p) in out.iter_mut().zip(&line).take(x1).skip(x0) {
                     let b = |v: i32| ((v + 128) >> 8).clamp(0, 255) as u32;
                     *o = b(p[0]) << 16 | b(p[1]) << 8 | b(p[2]);
-                }
-            }
-        });
-    }
-
-    /// The same with the theme (lumen.wgsl `fs_picture` with theme.wgsl `surface`)
-    fn draw_themed(&self, frame: &mut Frame, air: &[[i32; 3]], ink: &[[u8; 4]]) {
-        let d = &self.dims;
-        let (w, fine, theme) = (frame.w, self.fine, self.theme);
-        let (cols, rows) = (d.cols as usize, d.rows as usize);
-        let (ac, ar) = (cols * fine, rows * fine);
-        let light = theme.light();
-        // the air laid on the background once per texel, then blended between texels
-        let under: Vec<[f32; 3]> = air
-            .iter()
-            .map(|a| {
-                let a = a.map(|v| v as f32 / ONE);
-                if theme.day.is_some() { a } else { theme.ground(a) } // (daylight.rs takes the finished light)
-            })
-            .collect();
-        let split = |p: usize, cell: f32, last: usize| {
-            let v = ((p as f32 + 0.5) / d.dpr / cell * fine as f32 - 0.5).clamp(0.0, last as f32);
-            (v as usize, (v as usize + 1).min(last), v.fract())
-        };
-        let across: Vec<_> = (0..w).map(|x| split(x, d.cw, ac - 1)).collect();
-        let (cw, ch) = (self.masks.w, self.masks.h);
-        in_bands(&mut frame.px, w, |y0, band| {
-            for (i, out) in band.chunks_mut(w).enumerate() {
-                let y = y0 + i;
-                let (r0, r1, k) = split(y, d.ch, ar - 1);
-                let row: Vec<[f32; 3]> = (0..ac).map(|x| std::array::from_fn(|j| under[r0 * ac + x][j] + (under[r1 * ac + x][j] - under[r0 * ac + x][j]) * k)).collect();
-                let mut line: Vec<[f32; 3]> = across.iter().map(|&(c0, c1, k)| std::array::from_fn(|j| row[c0][j] + (row[c1][j] - row[c0][j]) * k)).collect();
-                let (r, ly) = (y / ch, y % ch);
-                if r < rows {
-                    for (c, &[q0, q1, q2, slot]) in ink[r * cols..(r + 1) * cols].iter().enumerate() {
-                        if slot == 0 {
-                            continue;
-                        }
-                        let q = [q0, q1, q2].map(|v| v as f32 / 255.0);
-                        let (col, op) = if light { theme.ink(q) } else { (theme.grade(q), 1.0) };
-                        let mask = &self.masks.get(slot as usize - 1, level_u8(q0, q1, q2))[ly * cw..(ly + 1) * cw];
-                        for (o, &m) in line.iter_mut().skip(c * cw).zip(mask) {
-                            if m == 0 {
-                                continue;
-                            }
-                            let a = m as f32 / 255.0;
-                            for j in 0..3 {
-                                if theme.day.is_some() {
-                                    o[j] += q[j] * a * (1.0 - 0.5 * o[j]);
-                                } else if light {
-                                    o[j] += (col[j] - o[j]) * a.powf(0.88) * op;
-                                } else {
-                                    o[j] += col[j] * a;
-                                }
-                            }
-                        }
-                    }
-                }
-                // on a dark colour the air and characters are light laid over it
-                for (o, p) in out.iter_mut().zip(&line) {
-                    let v: [f32; 3] = if let Some(day) = &self.day { day.lay(*p) } else if light { *p } else { std::array::from_fn(|j| theme.bg[j] + p[j].clamp(0.0, 1.0) * (1.0 - theme.bg[j])) };
-                    *o = super::pack(super::byte(v[0]), super::byte(v[1]), super::byte(v[2]));
                 }
             }
         });

@@ -128,21 +128,21 @@ impl Offscreen {
         if w == 0 || h == 0 {
             return Err(format!("a picture {w}x{h} px has nothing in it"));
         }
-        let to = Target { theme: crate::theme::Theme::of(scene.name, opts), ..target(w, h, dpr) };
+        let to = target(w, h, dpr);
         // a wallpaper that panics while it's made comes back as an error, not a crash
         let made = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| -> Result<Preview, String> {
             Ok(match self.choose(scene, opts, w, h)? {
                 Use::Cpu => {
                     let painter = scene.make_cpu(to, opts).ok_or("no CPU version")?;
-                    Preview { painter, out: Out::Cpu(Frame::new(w as usize, h as usize)), apps: Apps::default(), cursor: None, over: None, w, h, speed: to.theme.speed, on: Drawn::Cpu }
+                    Preview { painter, out: Out::Cpu(Frame::new(w as usize, h as usize)), apps: Apps::default(), cursor: None, over: None, w, h, on: Drawn::Cpu }
                 }
                 Use::Gpu => {
                     let g = self.headless()?;
-                    let painter = (scene.make)(&g.gpu(), to, opts);
+                    let painter = scene.open(&g.gpu(), to, opts);
                     let picture = g.picture(w, h);
                     let row = (w * 4).div_ceil(256) * 256;
                     let buffer = g.device.create_buffer(&wgpu::BufferDescriptor { label: Some("offscreen read"), size: (row * h) as u64, usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ, mapped_at_creation: false });
-                    Preview { painter, out: Out::Gpu { picture, buffer, row }, apps: Apps::default(), cursor: None, over: None, w, h, speed: to.theme.speed, on: Drawn::Gpu(g.name.clone()) }
+                    Preview { painter, out: Out::Gpu { picture, buffer, row }, apps: Apps::default(), cursor: None, over: None, w, h, on: Drawn::Gpu(g.name.clone()) }
                 }
             })
         }));
@@ -180,7 +180,7 @@ enum Use {
 }
 
 fn target(w: u32, h: u32, dpr: f32) -> Target {
-    Target { format: headless::FORMAT, px_w: w, px_h: h, dpr, theme: Default::default() }
+    Target { format: headless::FORMAT, px_w: w, px_h: h, dpr }
 }
 
 /// A wallpaper kept drawing off screen (`Offscreen::preview`)
@@ -195,7 +195,6 @@ pub struct Preview {
     pub over: Option<String>,
     pub w: u32,
     pub h: u32,
-    speed: f32,
     pub on: Drawn,
 }
 
@@ -228,9 +227,8 @@ impl Preview {
 
     /// Draw the moment `t` into `target` (the graphics card only), not its own picture
     fn paint_into(&mut self, off: &mut Offscreen, t: f64, target: &wgpu::TextureView) {
-        let now = t - 20.0;
-        self.apps.tidy(now);
-        let look = Look { t: 20.0 + now * self.speed as f64, now, apps: &self.apps, cursor: None };
+        self.apps.tidy(t - 20.0);
+        let look = Look { t, now: t - 20.0, apps: &self.apps, cursor: None };
         if let Ok(g) = off.headless() {
             self.painter.paint(&g.gpu(), target, &look);
         }
@@ -245,9 +243,8 @@ impl Preview {
     /// Draw the moment `t` and keep it where it was drawn (the graphics card's
     /// picture, or the CPU's frame), without reading it back
     pub fn draw(&mut self, off: &mut Offscreen, t: f64) {
-        let now = t - 20.0;
-        self.apps.tidy(now);
-        let look = Look { t: 20.0 + now * self.speed as f64, now, apps: &self.apps, cursor: self.cursor };
+        self.apps.tidy(t - 20.0);
+        let look = Look { t, now: t - 20.0, apps: &self.apps, cursor: self.cursor };
         self.over = match &mut self.out {
             Out::Cpu(frame) => self.painter.paint_cpu(frame, &look),
             Out::Gpu { picture, .. } => match off.headless() {
@@ -333,7 +330,7 @@ impl Offscreen {
             Out::Cpu(_) => (Overlay::new(None, headless::FORMAT, 1, ask, act, Box::new(|| {})), CornersOut::Cpu(Frame::new(w as usize, h as usize))),
         };
         let mut corners = Corners { preview, overlay, view, state, out, start: std::time::Instant::now(), ahead: 0.0 };
-        corners.overlay.set_wall(name, opts);
+        corners.overlay.set_wall(name, opts.get("tint").map_or("", String::as_str));
         corners.overlay.set_hue(0, corners.preview.hue());
         Ok(corners)
     }

@@ -3,7 +3,6 @@
 //! passes over cell-sized textures (what the web renderers do with WebGL2
 //! framebuffers), driven by one block of numbers.
 
-use crate::scenes::Target;
 use wgpu::util::DeviceExt;
 
 pub const FONT_BOLD: &[u8] = include_bytes!("../assets/JetBrainsMono-Bold.ttf");
@@ -27,11 +26,6 @@ pub struct FontSize {
 }
 
 impl FontSize {
-    /// The same with `d` times as many characters a screen (theme.rs density)
-    pub fn dense(self, d: f32) -> FontSize {
-        FontSize { rows: self.rows * d, min: self.min / d, max: self.max / d, line: self.line }
-    }
-
     /// The size without its limits in a still, where the web scales the
     /// characters freely with the height (jellyfish, paws and sakura `STILL`)
     pub fn free_in_still(self, opts: &crate::scenes::Opts) -> FontSize {
@@ -380,10 +374,8 @@ impl Layers {
     /// `parts`: the shader's pieces, joined. `made`: textures the passes draw
     /// into, numbered from 0; `extra`: textures made elsewhere (data), numbered after them.
     #[allow(clippy::too_many_arguments)]
-    pub fn new(gpu: &Gpu, to: Target, dims: Dims, label: &str, parts: &[&str], glyphs: &str, made: &[TexSpec], extra: Vec<wgpu::TextureView>, passes: &[PassSpec], x_len: usize) -> Layers {
-        let theme = to.theme.wgsl();
-        let module = shader(gpu, label, &[&[theme.as_str()], parts].concat());
-        let target = to.format;
+    pub fn new(gpu: &Gpu, target: wgpu::TextureFormat, dims: Dims, label: &str, parts: &[&str], glyphs: &str, made: &[TexSpec], extra: Vec<wgpu::TextureView>, passes: &[PassSpec], x_len: usize) -> Layers {
+        let module = shader(gpu, label, parts);
         let mut views: Vec<wgpu::TextureView> = made
             .iter()
             .map(|spec| {

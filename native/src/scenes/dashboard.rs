@@ -1109,7 +1109,7 @@ mod tests {
     use crate::apps::Reaction;
 
     fn demo_frame(w: u32, h: u32, apps: &Apps, t: f64, cursor: Option<(f32, f32)>) -> (Frame, Option<String>, Vec<(String, (i32, i32, i32, i32))>, Dims) {
-        let to = Target { format: wgpu::TextureFormat::Rgba8Unorm, px_w: w, px_h: h, dpr: 1.0, theme: Default::default() };
+        let to = Target { format: wgpu::TextureFormat::Rgba8Unorm, px_w: w, px_h: h, dpr: 1.0 };
         let opts: Opts = [("data".to_string(), "demo".to_string())].into();
         let mut d = dashboard_on(None, to, &opts);
         let mut frame = Frame::new(w as usize, h as usize);

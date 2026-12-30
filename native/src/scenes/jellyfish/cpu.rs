@@ -246,7 +246,6 @@ pub fn characters(grid: &mut Grid, l: &Light, scramble: [f32; 4], bucket: f32) {
         }
     }
     grid.clear();
-    let light = grid.light();
     for r in 0..rows {
         for c in 0..cols {
             let mut halo = [0.0f32; 4];
@@ -258,11 +257,6 @@ pub fn characters(grid: &mut Grid, l: &Light, scramble: [f32; 4], bucket: f32) {
             }
             let halo = halo.map(|v| v / 5.0);
             let i = r * cols + c;
-            // on paper the glow round a jelly is a soft stain of its colour (jellyglyph.wgsl)
-            if light && halo[3] > 0.001 {
-                let k = (1.0 - (-halo[3] * 2.0).exp()) * 0.45 / halo[3];
-                grid.put_wash(i, [halo[0] * k, halo[1] * k, halo[2] * k]);
-            }
             let (own4, tent) = (l.light[i], l.tent[i]);
             let own = own4[3];
             let a = own + halo[3] * 0.7;

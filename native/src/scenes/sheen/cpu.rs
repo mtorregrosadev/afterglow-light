@@ -213,12 +213,11 @@ impl SheenCpu {
         frame: fn(&Dims, &Look, &Setup) -> Out,
         setup: Setup,
         scene: Scene,
-        theme: crate::theme::Theme,
     ) -> SheenCpu {
         let atlas = atlas_pixels(&dims, glyphs, FONT_BOLD);
         let (cols, rows) = (dims.cols as usize, dims.rows as usize);
         SheenCpu {
-            glyphs: Glyphs::new(atlas, *INK, dims.cw, dims.ch, dims.dpr).themed(theme),
+            glyphs: Glyphs::new(atlas, *INK, dims.cw, dims.ch, dims.dpr),
             dims,
             frame,
             setup,
@@ -328,7 +327,6 @@ impl Painter for SheenCpu {
         let soft = blur4(cols, rows, &washes);
 
         // pass 3's per-cell part: which character, in what ink
-        let light_paper = self.glyphs.theme.light();
         let cells = &self.cells;
         in_bands(&mut self.inks, cols, |r0, band| {
             for (j, ink) in band.iter_mut().enumerate() {
@@ -348,7 +346,7 @@ impl Painter for SheenCpu {
                         (NR_PLANET - 1.0).min((v.powf(0.85) * NR_PLANET).floor())
                     };
                     let k = (0.1 + 1.05 * v.powf(1.5)).min(1.0);
-                    let white = if light_paper { 0.0 } else { 0.35 * smooth(0.75, 1.0, v) };
+                    let white = 0.35 * smooth(0.75, 1.0, v);
                     (slot, col.map(|x| x * k + (1.0 - x * k) * white))
                 } else {
                     let ge = match tone.eq {
@@ -365,7 +363,7 @@ impl Painter for SheenCpu {
                     let thinned = tone.specks > 0.0 && (rgb_dice[3] - 1.0 + tone.dice / 2.0) / tone.dice > smooth(0.0, tone.specks, g);
                     let slot = if thinned { -1.0 } else { slot_for(ge, [here[1], here[2]], here[3] * tone.jscale) };
                     let k = 0.1 + 0.9 * (g * 0.9).clamp(0.0, 1.0);
-                    let white = if light_paper { 0.0 } else { ((g - 1.2) * tone.white).clamp(0.0, 0.85) };
+                    let white = ((g - 1.2) * tone.white).clamp(0.0, 0.85);
                     (slot, col.map(|x| x * k + (1.0 - x * k) * white))
                 };
                 *ink = if slot >= 0.0 {

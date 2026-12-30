@@ -336,7 +336,7 @@ try {
   const last = await page.evaluate(() => {
     const row = [...document.querySelectorAll(".wall-detail:not([hidden]) .opts label")].at(-1);
     const sel = row.querySelector("select");
-    sel.value = "light";
+    sel.value = "dawn";
     sel.dispatchEvent(new Event("change", { bubbles: true }));
     document.querySelector(".wall-detail:not([hidden]) .use").click(); // (options are kept once it's used)
     return row.querySelector("span").textContent;
@@ -346,8 +346,13 @@ try {
   await page.reload({ waitUntil: "load" });
   await settle(800);
   takeErrors("mode");
-  const modes = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll(".card.on-paper")].map((c) => [c.dataset.id, true])));
-  if (JSON.stringify(modes) !== '{"galaxy":true}') fail(`mode: light was set on galaxy only, but these are light after a reload: ${Object.keys(modes)}`);
+  const modes = [];
+  for (const id of ["galaxy", "pond"]) {
+    await page.evaluate((id) => (location.hash = `wallpaper/${id}`), id);
+    await settle();
+    modes.push(await page.evaluate(() => [...document.querySelectorAll(".wall-detail:not([hidden]) .opts select")].at(-1).value));
+  }
+  if (modes.join() !== "dawn,") fail(`mode: dawn was set on galaxy only, but after a reload galaxy and pond have "${modes.join('" and "')}"`);
 
   // the words wallpaper's box: typed words are kept (in a spelling that is safe
   // in a query), come back after a reload, and stay out of "copy details"

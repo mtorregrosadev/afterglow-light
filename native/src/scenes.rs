@@ -71,8 +71,6 @@ pub struct Target {
     pub px_h: u32,
     /// the monitor's display scale: characters keep their size in CSS px
     pub dpr: f32,
-    /// the background and how light lands on it (theme.rs)
-    pub theme: crate::theme::Theme,
 }
 
 pub trait Painter {
@@ -156,7 +154,14 @@ impl Scene {
 
     /// A CPU painter for these options, if there is one
     pub fn make_cpu(&self, to: Target, opts: &Opts) -> Option<Box<dyn Painter>> {
-        (self.cpu?.make)(to, opts)
+        let painter = (self.cpu?.make)(to, opts)?;
+        Some(crate::dawn::around(painter, None, to, self.name, opts))
+    }
+
+    /// Its painter on the graphics card, with these options (the mode and the
+    /// speed too, which `make` alone doesn't know)
+    pub fn open(&self, gpu: &Gpu, to: Target, opts: &Opts) -> Box<dyn Painter> {
+        crate::dawn::around((self.make)(gpu, to, opts), Some(gpu), to, self.name, opts)
     }
 }
 
@@ -254,7 +259,7 @@ mod tests {
             for (w, h, dpr) in [(480, 270, 1.0), (270, 480, 1.0), (640, 360, 2.0)] {
                 // (a still: a wallpaper that fades in shows its whole picture at once)
                 let opts = Opts::from([("still".to_string(), "1".to_string())]);
-                let to = Target { format: wgpu::TextureFormat::Rgba8Unorm, px_w: w, px_h: h, dpr, theme: Default::default() };
+                let to = Target { format: wgpu::TextureFormat::Rgba8Unorm, px_w: w, px_h: h, dpr };
                 let mut painter = scene.make_cpu(to, &opts).unwrap_or_else(|| panic!("{} has no CPU painter", scene.name));
                 let mut frame = Frame::new(w as usize, h as usize);
                 for t in [20.0, 30.0] {

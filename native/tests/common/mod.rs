@@ -100,7 +100,7 @@ pub fn run(h: &Headless, scene: &scenes::Scene, script: &[(f64, Reaction)], at: 
 }
 
 fn target() -> Target {
-    Target { format: FORMAT, px_w: W, px_h: H, dpr: 1.0, theme: Default::default() }
+    Target { format: FORMAT, px_w: W, px_h: H, dpr: 1.0 }
 }
 
 /// Where the cursor is on a waiting app at `now`: looks every `step` px,

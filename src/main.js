@@ -463,8 +463,8 @@ const pics = livePics({ invoke, inApp: IN_APP });
 // the options as the walls take them (settings.rs query, and the renderer)
 function nativeQuery(options) {
   const render = settings.renderer && settings.renderer !== "auto" ? `render=${settings.renderer}` : "";
-  // "match system" is light, or a wallpaper's own dark (appearance.rs)
-  const o = options.mode === "system" ? { ...options, mode: systemDark ? "" : "light" } : options;
+  // "match system" is dawn while the system is light, else dark (appearance.rs)
+  const o = options.mode === "system" ? { ...options, mode: systemDark ? "" : "dawn" } : options;
   return [queryFor(o), render].filter(Boolean).join("&");
 }
 let systemDark = true;
@@ -480,9 +480,6 @@ const cardStills = startStills({ render: nativeStill, visible: () => !!$("#cards
 $("main").addEventListener("scroll", () => cardStills.resume(), { passive: true });
 let liveCard = null, liveTimer = 0;
 function setPreview(card, options) {
-  // a light picture goes over the window's scanlines, which would dirty it
-  const paper = /[?&]mode=/.test(`?${nativeQuery(options)}`);
-  for (const el of [card.el, card.detail]) el.classList.toggle("on-paper", paper);
   card.want = `${card.id}?${nativeQuery(options)}`;
   card.stillKey = card.want;
   cardStills.want(card);

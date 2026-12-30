@@ -87,7 +87,7 @@ fn fs_light(@builtin(position) pos: vec4f) -> LightOut {
   // the landing's spark: white for rain, the app's colour for a message's drop
   if (splash > 0.0) {
     s = max(s, 1.5 * splash);
-    gcol = mix(select(vec3f(1.0), u.x[3].rgb, TH_LIGHT), splashC, splashMsg * 0.85);
+    gcol = mix(vec3f(1.0), splashC, splashMsg * 0.85);
   }
   glint *= 1.0 + 1.2 * u.flash;
   s *= 1.0 + 0.8 * u.flash;

@@ -67,16 +67,6 @@ button.wp-link {
   display: block;
   pointer-events: none; /* the cursor is passed in (wallpage.js passCursor) */
 }
-/* a light picture: over the scanlines and vignette, which are for black */
-.wall-page:has(.wall-detail.on-paper:not([hidden])) .wp-big,
-.card.on-paper .preview {
-  z-index: 51;
-}
-/* its <3 is white, for a black picture: a darker patch behind it */
-.card.on-paper button.fav {
-  background: color-mix(in srgb, var(--bg) 85%, transparent);
-  opacity: 0.8;
-}
 /* why it isn't drawn (Rendering = CPU and no CPU version, say) */
 .wp-why {
   position: absolute;

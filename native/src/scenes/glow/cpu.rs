@@ -121,12 +121,12 @@ pub struct GlowCpu {
 const POINT: f32 = 2.4;
 
 impl GlowCpu {
-    pub fn new(dims: Dims, ramp: &str, kind: Kind, waves: Waves, sea: Option<SeaRows>, theme: crate::theme::Theme) -> GlowCpu {
+    pub fn new(dims: Dims, ramp: &str, kind: Kind, waves: Waves, sea: Option<SeaRows>) -> GlowCpu {
         let atlas = atlas_pixels(&dims, ramp, FONT_BOLD);
         let n = dims.cols as usize * dims.rows as usize;
         // the rows' distances, worked out as the shader does: R0 * (RN / R0)^(j / (NROWS - 1))
         let rows = sea.map_or(Vec::new(), |s| (0..s.n).map(|j| s.r0 * (s.rn / s.r0).powf(j as f32 / (s.n - 1) as f32)).collect());
-        GlowCpu { glyphs: Glyphs::new(atlas, *INK, dims.cw, dims.ch, dims.dpr).themed(theme), dims, kind, waves, rows, sea, cells: vec![[[0.0; 4]; 3]; n], inks: vec![Ink::default(); n], shafts: Vec::new() }
+        GlowCpu { glyphs: Glyphs::new(atlas, *INK, dims.cw, dims.ch, dims.dpr), dims, kind, waves, rows, sea, cells: vec![[[0.0; 4]; 3]; n], inks: vec![Ink::default(); n], shafts: Vec::new() }
     }
 
     /// One frame, from the numbers glow.rs worked out for the shaders
@@ -137,16 +137,15 @@ impl GlowCpu {
         let u = U { x, t, flash, n: n as usize, cell: [d.cw, d.ch], res: [d.w, d.h], waves: &self.waves, rows: &self.rows, r0: sea.r0, rn: sea.rn };
         let kind = self.kind;
 
-        let light_paper = self.glyphs.theme.light();
         // every cell's light
         in_bands(&mut self.cells, cols, |r0, band| {
             for (i, cell) in band.iter_mut().enumerate() {
                 let (c, r) = (i % cols, r0 + i / cols);
                 *cell = match kind {
                     Kind::Shimmer => shimmer(&u, c, r),
-                    Kind::Pond => pond(&u, c, r, light_paper),
+                    Kind::Pond => pond(&u, c, r),
                     Kind::CloudSea => cloud_sea(&u, c, r),
-                    Kind::Undersea => undersea(&u, c, r, light_paper),
+                    Kind::Undersea => undersea(&u, c, r),
                 };
             }
         });
@@ -164,8 +163,7 @@ impl GlowCpu {
                 let i = r0 * cols + j;
                 let [l0, _, l2] = cells[i];
                 let g = if kind == Kind::CloudSea { (l0[3] - x[3][3] * soft[i][3] - x[4][0]).max(0.0) * x[4][1] * l2[3] + l0[0] } else { l0[0] };
-                let w = if light_paper { 0.0 } else { white_of(kind, l2[3]) };
-                *ink = character(g, [l2[0], l2[1], l2[2]], w);
+                *ink = character(g, [l2[0], l2[1], l2[2]], white_of(kind, l2[3]));
             }
         });
 
@@ -183,8 +181,7 @@ impl GlowCpu {
             let (s, far) = (l0[1], l0[2]);
             let size = d.ch * (0.34 + 0.26 * s.min(1.6)) * (1.35 - 0.55 * far);
             let k = 0.6 * s;
-            let w_bloom = if light_paper { 0.0 } else { 0.45 * white_of(kind, l2[3]) };
-            let rgb = [0, 1, 2].map(|j| (l2[j] + (1.0 - l2[j]) * w_bloom) * k);
+            let rgb = [0, 1, 2].map(|j| (l2[j] + (1.0 - l2[j]) * 0.45 * white_of(kind, l2[3])) * k);
             let mid = [(c as f32 + 0.5) * d.cw, (r as f32 + 0.5) * d.ch];
             // the pixels of the cells 3 either side: the bloom's parts across them
             let x0 = c.saturating_sub(3) * cwd;
@@ -422,7 +419,7 @@ fn shimmer(u: &U, c: usize, r: usize) -> Cell {
 }
 
 // ---- pond (pond.wgsl) ----
-fn pond(u: &U, c: usize, r: usize, light_paper: bool) -> Cell {
+fn pond(u: &U, c: usize, r: usize) -> Cell {
     const F0: f32 = 0.03;
     const SKY: f32 = 4.0;
     const LIFT: f32 = 1.2;
@@ -497,8 +494,7 @@ fn pond(u: &U, c: usize, r: usize, light_paper: bool) -> Cell {
     // the landing's spark: white for rain, the app's colour for a message's drop
     if splash > 0.0 {
         s = s.max(1.5 * splash);
-        let base = if light_paper { rgb(x[3]) } else { [1.0; 3] };
-        gcol = mix3(base, splash_c, splash_msg * 0.85);
+        gcol = mix3([1.0; 3], splash_c, splash_msg * 0.85);
     }
     glint *= 1.0 + 1.2 * u.flash;
     s *= 1.0 + 0.8 * u.flash;
@@ -680,7 +676,7 @@ fn add3(a: [f32; 3], b: [f32; 3], k: f32) -> [f32; 3] {
 }
 
 /// fs_light: a cell's surface light: [glyph light + point, point, surface light, on the surface], wash, colour
-fn undersea(u: &U, c: usize, r: usize, light_paper: bool) -> Cell {
+fn undersea(u: &U, c: usize, r: usize) -> Cell {
     let (x, wv, t, fl, h) = (u.x, u.waves, u.t, u.flash, u.res[1]);
     let (ci, ri) = (c as i32, r as i32);
     let px = [(c as f32 + 0.5) * u.cell[0], (r as f32 + 0.5) * u.cell[1]];
@@ -789,7 +785,7 @@ fn undersea(u: &U, c: usize, r: usize, light_paper: bool) -> Cell {
         // the wash: the surface's light, melting into the haze with distance
         wash = [0, 1, 2].map(|k| haze[k] * (1.0 - fog) * us::HAZE + deep[k] * fog * 0.7 + sky_c[k] * lum * 0.34 + sun_c[k] * glint * 0.12);
         g = glint;
-        col = mix3(sky_c, sun_c, (glint * 0.6).clamp(0.0, if light_paper { 0.35 } else { 1.0 }));
+        col = mix3(sky_c, sun_c, (glint * 0.6).clamp(0.0, 1.0));
         if rk > 0.05 {
             col = mix3(col, rc, (rk * 2.2).clamp(0.0, 1.0));
             wash = add3(wash, rc, rk * 0.06);

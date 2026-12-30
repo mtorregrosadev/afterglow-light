@@ -63,24 +63,19 @@ fn fs_glyph(@builtin(position) pos: vec4f) -> @location(0) vec4f {
   let cell = vec2i(floor(css / u.cell));
   let size = vec2i(textureDimensions(light));
   if (cell.x >= size.x || cell.y >= size.y) {
-    return vec4f(surface(vec3f(0.0), vec3f(0.0), 0.0), 1.0);
+    return vec4f(0.0, 0.0, 0.0, 1.0);
   }
   let own4 = textureLoad(light, cell, 0);
   let halo = textureLoad(glowT, cell, 0);
   let tent = textureLoad(tentT, cell, 0).r;
   let own = own4.a;
   let a = own + halo.a * 0.7;
-  // on paper the glow round a jelly is a soft stain of its colour
-  var wash = vec3f(0.0);
-  if (TH_LIGHT && halo.a > 0.001) {
-    wash = halo.rgb / halo.a * (1.0 - exp(-halo.a * 2.0)) * 0.45;
-  }
   if (a < 0.03) {
-    return vec4f(surface(wash, vec3f(0.0), 0.0), 1.0);
+    return vec4f(0.0, 0.0, 0.0, 1.0);
   }
   let L = 1.0 - exp(-a * 1.3); // tone-map summed light to 0..1
   if (L < 0.05) {
-    return vec4f(surface(wash, vec3f(0.0), 0.0), 1.0);
+    return vec4f(0.0, 0.0, 0.0, 1.0);
   }
   let c0 = (own4.rgb + halo.rgb * 0.7) / a * 255.0;
   let hot = max(0.0, L - 0.75) * 2.0; // brightest spots run towards white
@@ -108,5 +103,5 @@ fn fs_glyph(@builtin(position) pos: vec4f) -> @location(0) vec4f {
   let loc = (css - vec2f(cell) * u.cell) * u.dpr;
   let q = c / 255.0;
   let raw = textureLoad(atlas, vec2i(i32(g * u.atlas.x + loc.x), i32(loc.y)), 0).r;
-  return vec4f(surface(wash, q, glyphCover(raw, q, u.ink)), 1.0);
+  return vec4f(q * glyphCover(raw, q, u.ink), 1.0);
 }

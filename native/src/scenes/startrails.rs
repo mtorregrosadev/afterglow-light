@@ -416,7 +416,7 @@ mod tests {
     /// over a whole turn of the sky, when its star goes over the top it moves (WS7-4)
     #[test]
     fn a_waiting_apps_star_stays_in_view() {
-        let to = Target { format: wgpu::TextureFormat::Bgra8Unorm, px_w: 320, px_h: 180, dpr: 1.0, theme: Default::default() };
+        let to = Target { format: wgpu::TextureFormat::Bgra8Unorm, px_w: 320, px_h: 180, dpr: 1.0 };
         let mut s = startrails_on(None, to, &Opts::new());
         let mut apps = Apps::default();
         apps.on(Reaction::Lanterns(vec![("gmail".into(), [255, 0, 0]), ("slack".into(), [0, 255, 0])]), 0.0);

@@ -679,19 +679,18 @@ export const WALLPAPERS = [
 ];
 
 // The two rows at the end of a wallpaper's list, each wallpaper keeping its own.
-// Speed is a percentage (native/src/theme.rs); it isn't offered where the time
-// shown is real, or on currents, whose "flow" says it already.
+// Both are drawn in one place for every wallpaper (native/src/dawn.rs). Speed is
+// a percentage; it isn't offered where the time shown is real, or on currents,
+// whose "flow" says it already.
 const SPEED = { key: "speed", label: "speed", choices: [["60", "slow"], ["", "normal"], ["160", "fast"]] };
 const OWN_PACE = ["clock", "dashboard", "worldmap", "currents"];
-// Dark, or light: only the wallpapers with a light look of their own (native/src/daylight.rs)
-const MODE = { key: "mode", label: "mode", beta: true, choices: [["", "dark"], ["light", "light"], ["system", "match system"]] };
-const LIGHT = [
-  "undersea", "pond", "galaxy", "caustics", "star", "satin", "jellyfish", "big-jellyfish", "manta", "planet",
-  "attractor", "currents", "drape", "impossible", "magnet", "marble", "silicon", "silicon-processor", "silk",
-];
+// Dawn: a dim sky in the wallpaper's own colour in place of the black. Not on the
+// black hole, whose black is the subject.
+const MODE = { key: "mode", label: "mode", beta: true, choices: [["", "dark"], ["dawn", "dawn"], ["system", "match system"]] };
+const ALWAYS_DARK = ["eventhorizon"];
 for (const w of WALLPAPERS) {
   if (!OWN_PACE.includes(w.id)) w.options.push(SPEED);
-  if (LIGHT.includes(w.id)) w.options.push(MODE);
+  if (!ALWAYS_DARK.includes(w.id)) w.options.push(MODE);
 }
 
 // The big jellyfish's colour menu names the colours of the chosen palette

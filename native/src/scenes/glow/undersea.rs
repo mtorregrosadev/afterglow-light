@@ -137,9 +137,9 @@ pub fn undersea_cpu(to: Target, opts: &Opts) -> Option<Box<dyn Painter>> {
     Some(make(None, to, opts))
 }
 fn make(gpu: Device, to: Target, opts: &Opts) -> Box<dyn Painter> {
-    let dims = Dims::new(to.px_w, to.px_h, to.dpr, SIZE.dense(to.theme.density));
+    let dims = Dims::new(to.px_w, to.px_h, to.dpr, SIZE);
     let draws = match gpu {
-        None => Draws::Cpu(Box::new(cpu::GlowCpu::new(dims, RAMP, cpu::Kind::Undersea, cpu::Waves::new(CALM), None, to.theme))),
+        None => Draws::Cpu(Box::new(cpu::GlowCpu::new(dims, RAMP, cpu::Kind::Undersea, cpu::Waves::new(CALM), None))),
         Some(gpu) => {
             let tables = wave_tables(CALM);
             let consts = consts();
@@ -147,7 +147,7 @@ fn make(gpu: Device, to: Target, opts: &Opts) -> Box<dyn Painter> {
             let half = TexSpec { size: Some((dims.cols.div_ceil(2), dims.rows.div_ceil(2))), format: HALF };
             let raw0 = TexSpec { size: None, format: FULL };
             let made = [raw0, CELLS, CELLS, half, CELLS, CELLS];
-            Draws::Gpu(Layers::new(gpu, to, dims, "undersea", &parts, RAMP, &made, vec![], PASSES, X_LEN))
+            Draws::Gpu(Layers::new(gpu, to.format, dims, "undersea", &parts, RAMP, &made, vec![], PASSES, X_LEN))
         }
     };
     Box::new(Undersea { draws, dims, pal: palette(opts), rest: Rest::default() })

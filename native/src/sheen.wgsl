@@ -122,17 +122,13 @@ fn fs_screen(@builtin(position) pos: vec4f) -> @location(0) vec4f {
   let g = (max(here.x - LIFT * textureLoad(soft, c, 0).a - T0, 0.0) * GAIN + BASE * here.x) * rgbDice.a;
   var slot = -1.0;
   var ink = vec3f(0.0);
-  var lit = vec3f(0.0); // the character's colour, and how much of the pixel it covers
-  var cover = 0.0;
   if (BY_TONE) {
     let v = 1.0 - exp(-1.7 * g);
     if (!(g < 0.02 || (v < 0.16 && here.w > pow(v / 0.16, 1.3)))) { // faint light breaks up into specks
       slot = min(NR - 1.0, floor(pow(v, 0.85) * NR));
     }
     ink = rgbDice.rgb * min(1.0, 0.1 + 1.05 * pow(v, 1.5));
-    if (!TH_LIGHT) {
-      ink = mix(ink, vec3f(1.0), 0.35 * smoothstep(0.75, 1.0, v));
-    }
+    ink = mix(ink, vec3f(1.0), 0.35 * smoothstep(0.75, 1.0, v));
   } else {
     var ge = g;
     if (EQ == 2) {
@@ -145,16 +141,14 @@ fn fs_screen(@builtin(position) pos: vec4f) -> @location(0) vec4f {
       slot = -1.0;
     }
     ink = rgbDice.rgb * (0.1 + 0.9 * clamp(g * 0.9, 0.0, 1.0));
-    if (!TH_LIGHT) {
-      ink = mix(ink, vec3f(1.0), clamp((g - 1.2) * WHITE, 0.0, 0.85));
-    }
+    ink = mix(ink, vec3f(1.0), clamp((g - 1.2) * WHITE, 0.0, 0.85));
   }
   if (slot >= 0.0) {
     let q = clamp(floor(ink * 255.0 + 0.5), vec3f(0.0), vec3f(255.0)) / 255.0;
     let local = (css - vec2f(c) * u.cell) * u.dpr;
     let raw = textureLoad(atlas, vec2i(i32(slot * u.atlas.x + local.x), i32(local.y)), 0).r;
-    cover = glyphCover(raw, q, u.ink);
-    lit = q;
+    let cover = glyphCover(raw, q, u.ink);
+    col += q * cover;
   }
-  return vec4f(surface(col, lit, cover), 1.0);
+  return vec4f(col, 1.0);
 }

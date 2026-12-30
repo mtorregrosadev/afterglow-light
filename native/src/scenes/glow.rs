@@ -128,13 +128,13 @@ impl Draws {
 /// A water wallpaper's drawing (shimmer, pond): `steep` scales the waves' steepness,
 /// `tall` how much wider a tall screen's view gets at most
 fn water_draws(gpu: Device, to: Target, name: &str, steep: f64, tall: f32, wgsl: &str, kind: cpu::Kind) -> (Draws, Dims) {
-    let dims = Dims::new(to.px_w, to.px_h, to.dpr, SIZE.dense(to.theme.density));
+    let dims = Dims::new(to.px_w, to.px_h, to.dpr, SIZE);
     let Some(gpu) = gpu else {
-        return (Draws::Cpu(Box::new(cpu::GlowCpu::new(dims, RAMP, kind, cpu::Waves::new(steep).wider(tall), None, to.theme))), dims);
+        return (Draws::Cpu(Box::new(cpu::GlowCpu::new(dims, RAMP, kind, cpu::Waves::new(steep).wider(tall), None))), dims);
     };
     let tables = wave_tables(steep) + &format!("const TALL = {tall:.4};\n");
     let parts = [include_str!("../common.wgsl"), &tables, include_str!("../glow.wgsl"), include_str!("../water.wgsl"), wgsl];
-    (Draws::Gpu(Layers::new(gpu, to, dims, name, &parts, RAMP, &[CELLS; 3], vec![], PASSES, X_LEN)), dims)
+    (Draws::Gpu(Layers::new(gpu, to.format, dims, name, &parts, RAMP, &[CELLS; 3], vec![], PASSES, X_LEN)), dims)
 }
 
 /// A waiting app's light or spot this frame
@@ -481,16 +481,16 @@ fn make_cloudsea(gpu: Device, to: Target, opts: &Opts) -> Box<dyn Painter> {
     }
     // (rounded as the shader gets them, so both renderers draw the same rows)
     let (r0, rn) = (format!("{:.5}", rows[0]), format!("{:.5}", rows[rows.len() - 1]));
-    let dims = Dims::new(to.px_w, to.px_h, to.dpr, SIZE.dense(to.theme.density));
+    let dims = Dims::new(to.px_w, to.px_h, to.dpr, SIZE);
     let draws = match gpu {
         Some(gpu) => {
             let consts = format!("const R0 = {r0};\nconst RN = {rn};\nconst NROWS = {};\n", rows.len());
             let parts = [include_str!("../common.wgsl"), &consts, include_str!("../glow.wgsl"), include_str!("cloudsea.wgsl")];
-            Draws::Gpu(Layers::new(gpu, to, dims, "cloudsea", &parts, RAMP, &[CELLS; 4], vec![], SEA_PASSES, X_LEN))
+            Draws::Gpu(Layers::new(gpu, to.format, dims, "cloudsea", &parts, RAMP, &[CELLS; 4], vec![], SEA_PASSES, X_LEN))
         }
         None => {
             let sea = cpu::SeaRows { r0: r0.parse().unwrap_or(0.006), rn: rn.parse().unwrap_or(0.6), n: rows.len() };
-            Draws::Cpu(Box::new(cpu::GlowCpu::new(dims, RAMP, cpu::Kind::CloudSea, cpu::Waves::new(1.0), Some(sea), to.theme)))
+            Draws::Cpu(Box::new(cpu::GlowCpu::new(dims, RAMP, cpu::Kind::CloudSea, cpu::Waves::new(1.0), Some(sea))))
         }
     };
     Box::new(CloudSea { draws, dims, glow, amb, look, fixed, cycle })

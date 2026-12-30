@@ -32,66 +32,56 @@ const fn hue(bell: Rgb, glow: Rgb, tent: Rgb) -> Hue {
     Hue { bell, glow, tent }
 }
 struct Tint {
-    hues: std::borrow::Cow<'static, [Hue]>,
+    hues: &'static [Hue],
     /// the colour of distance under water; the drifting particles
     deep: Rgb,
     snow: Rgb,
 }
-// the person's own two colours, taking turns down the six hues
-fn own_tint(p: [f32; 3], a: [f32; 3]) -> Tint {
-    use crate::theme::{between, pale};
-    let rgb = |c: [f32; 3]| c.map(|v| (v * 255.0) as _);
-    let hues = [0.0, 1.0, 0.25, 0.75, 0.5, 0.1].map(|k| {
-        let (one, other) = (between(p, a, k), between(a, p, k));
-        hue(rgb(one), rgb(between(one, other, 0.5)), rgb(pale(one, 0.35)))
-    });
-    Tint { hues: std::borrow::Cow::Owned(hues.to_vec()), deep: rgb(p.map(|v| v * 0.6)), snow: rgb(pale(a, 0.3)) }
-}
 // palettes.js TINTS
 const NATURAL: Tint = Tint {
-    hues: std::borrow::Cow::Borrowed(&[
+    hues: &[
         hue([255.0, 120.0, 205.0], [255.0, 70.0, 170.0], [255.0, 160.0, 220.0]), // pink
         hue([170.0, 130.0, 255.0], [140.0, 90.0, 255.0], [200.0, 170.0, 255.0]), // violet
         hue([90.0, 225.0, 255.0], [40.0, 190.0, 255.0], [150.0, 240.0, 255.0]),  // cyan
         hue([255.0, 170.0, 120.0], [255.0, 120.0, 70.0], [255.0, 200.0, 160.0]), // peach
         hue([255.0, 215.0, 100.0], [255.0, 180.0, 40.0], [255.0, 230.0, 150.0]), // gold
         hue([120.0, 255.0, 200.0], [60.0, 240.0, 170.0], [170.0, 255.0, 220.0]), // mint
-    ]),
+    ],
     deep: [50.0, 105.0, 175.0],
     snow: [150.0, 180.0, 210.0],
 };
 const COOL: Tint = Tint {
-    hues: std::borrow::Cow::Borrowed(&[
+    hues: &[
         hue([90.0, 225.0, 255.0], [40.0, 190.0, 255.0], [150.0, 240.0, 255.0]),   // cyan
         hue([110.0, 160.0, 255.0], [60.0, 110.0, 255.0], [160.0, 195.0, 255.0]),  // blue
         hue([120.0, 255.0, 220.0], [50.0, 230.0, 190.0], [170.0, 255.0, 230.0]),  // aqua
         hue([150.0, 140.0, 255.0], [110.0, 90.0, 255.0], [190.0, 180.0, 255.0]),  // blue-violet
         hue([80.0, 210.0, 200.0], [30.0, 180.0, 175.0], [140.0, 230.0, 220.0]),   // teal
         hue([170.0, 220.0, 255.0], [120.0, 190.0, 255.0], [205.0, 235.0, 255.0]), // ice
-    ]),
+    ],
     deep: [35.0, 85.0, 170.0],
     snow: [140.0, 185.0, 225.0],
 };
 const GREY: Tint = Tint {
-    hues: std::borrow::Cow::Borrowed(&[
+    hues: &[
         hue([235.0, 240.0, 248.0], [255.0, 255.0, 255.0], [210.0, 215.0, 225.0]), // pearl
         hue([185.0, 192.0, 205.0], [230.0, 235.0, 245.0], [165.0, 172.0, 185.0]), // silver
         hue([215.0, 215.0, 215.0], [245.0, 245.0, 245.0], [180.0, 180.0, 180.0]), // light grey
         hue([160.0, 165.0, 175.0], [210.0, 215.0, 225.0], [140.0, 145.0, 155.0]), // slate
         hue([245.0, 242.0, 235.0], [255.0, 255.0, 250.0], [215.0, 212.0, 205.0]), // warm white
-    ]),
+    ],
     deep: [70.0, 74.0, 82.0],
     snow: [170.0, 175.0, 185.0],
 };
 const WARM: Tint = Tint {
-    hues: std::borrow::Cow::Borrowed(&[
+    hues: &[
         hue([255.0, 130.0, 120.0], [255.0, 80.0, 70.0], [255.0, 170.0, 160.0]),  // coral
         hue([255.0, 120.0, 180.0], [255.0, 70.0, 140.0], [255.0, 165.0, 205.0]), // rose
         hue([255.0, 170.0, 120.0], [255.0, 120.0, 70.0], [255.0, 200.0, 160.0]), // peach
         hue([255.0, 215.0, 100.0], [255.0, 180.0, 40.0], [255.0, 230.0, 150.0]), // gold
         hue([255.0, 150.0, 70.0], [255.0, 110.0, 30.0], [255.0, 190.0, 130.0]),  // amber
         hue([255.0, 105.0, 150.0], [240.0, 60.0, 110.0], [255.0, 150.0, 185.0]), // raspberry
-    ]),
+    ],
     deep: [120.0, 55.0, 70.0],
     snow: [220.0, 175.0, 160.0],
 };
@@ -193,7 +183,7 @@ struct Jellyfish {
     draws: Draws,
     /// the marine snow's samples, 5 numbers each
     snow: Vec<f32>,
-    tint: Tint,
+    tint: &'static Tint,
     size: f64,
     scramble: bool,
     /// the big jellyfish: one jelly, in a hue of its own
@@ -281,15 +271,14 @@ pub fn big_jellyfish_cpu(to: Target, opts: &Opts) -> Option<Box<dyn Painter>> {
 
 fn make(gpu: Device, to: Target, opts: &Opts, hero: bool) -> Box<dyn Painter> {
     let num = |key: &str, default: f64, lo: f64, hi: f64| opts.get(key).and_then(|v| v.parse::<f64>().ok()).map_or(default, |v| v.clamp(lo, hi));
-    let named: Tint = match opts.get("tint").map(String::as_str) {
-        Some("cool") => COOL,
-        Some("grey") => GREY,
-        Some("warm") => WARM,
-        _ => NATURAL,
+    let tint: &'static Tint = match opts.get("tint").map(String::as_str) {
+        Some("cool") => &COOL,
+        Some("grey") => &GREY,
+        Some("warm") => &WARM,
+        _ => &NATURAL,
     };
-    let tint = crate::theme::duo(opts).map_or(named, |(p, a)| own_tint(p, a));
     let size = num("size", 1.0, 0.3, 2.5);
-    let dims = Dims::new(to.px_w, to.px_h, to.dpr, FontSize { rows: 105.0, min: 6.0, max: 12.0, line: 1.02 }.dense(to.theme.density).free_in_still(opts));
+    let dims = Dims::new(to.px_w, to.px_h, to.dpr, FontSize { rows: 105.0, min: 6.0, max: 12.0, line: 1.02 }.free_in_still(opts));
     let aspect = (dims.w / dims.h) as f64;
     // wider screens get more jellyfish (about 7 at 16:9, 9 on ultrawide, 5 on a square window)
     let count = if hero { 1 } else { num("count", (2.5 + 2.5 * aspect + 0.5).floor().clamp(4.0, 10.0), 1.0, 10.0).round() as usize };
@@ -486,7 +475,7 @@ fn gpu_side(gpu: &Gpu, to: Target, dims: Dims, glyphs: &str, jellies: &[Jelly], 
         PassSpec { entry: "fs_glyph", uniform: true, out: &[], ins: &[(1, 2), (2, 3), (3, 1)], atlas: Some(4), sampler: None },
     ];
     let half = TexSpec { size: None, format: HALF };
-    let layers = Layers::new(gpu, to, dims, "jellyfish", &parts, glyphs, &[half, half], vec![light.clone(), tent.clone()], &passes, 2);
+    let layers = Layers::new(gpu, to.format, dims, "jellyfish", &parts, glyphs, &[half, half], vec![light.clone(), tent.clone()], &passes, 2);
     GpuJelly { layers, points: points_pipeline, bind, numbers, light, tent, snow: points(gpu, snow), verts: jellies.iter().map(|j| points(gpu, &j.samples)).collect() }
 }
 
@@ -746,7 +735,7 @@ impl Jellyfish {
         let (w, h) = (d.w as f64, d.h as f64);
         // Far away with a narrow view, so tentacles hang straight; about 20 units of water from top to bottom
         let focal = h / 20.0 * CAM_DIST;
-        let tint = &self.tint;
+        let tint = self.tint;
         let shared: [f32; 24] = [
             1.0, 0.0, PITCH.cos() as f32, PITCH.sin() as f32, // the camera: no yaw, a little pitch
             d.w, d.h, CAM_DIST as f32, focal as f32,

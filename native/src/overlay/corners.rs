@@ -64,12 +64,7 @@ struct Inks {
 }
 
 fn inks(s: &Shared, wall: [Rgb; 2]) -> Inks {
-    let bright = s.hover.unlit == "bright";
-    // (light mode's backgrounds are nearer to the writing: faint has to be less faint)
-    let unlit = match s.theme.day {
-        Some(_) => if bright { 0.8 } else { 0.6 },
-        None => if bright { 0.5 } else { 0.28 },
-    };
+    let unlit = if s.hover.unlit == "bright" { 0.5 } else { 0.28 };
     match s.hover.colour.as_str() {
         "green" => Inks { fg: BRAND, glow: BRAND, glow_a: 0.45, unlit, pair: None },
         "white" => Inks { fg: WHITE, glow: [220.0, 228.0, 224.0], glow_a: 0.3, unlit, pair: None },
@@ -369,8 +364,6 @@ impl Corner {
     }
     pub fn repaint(&mut self) {
         self.stale = true;
-        self.arc_pic = None;
-        self.light_pic = None;
     }
     pub fn marks_stale(&mut self) {
         self.stale = true;
@@ -611,14 +604,14 @@ impl Corner {
             let colour = if bright { WHITE } else { ink.fg };
             let key = format!("{:.0}{colour:?}{:?}{}", self.arc * d, ink.glow, self.place);
             if self.arc_pic.as_ref().is_none_or(|p| p.1 != key) {
-                self.arc_pic = Some((t.lit(arc_bitmap(self.arc * d, 3.0 * d, &self.place, colour, ink.glow)), key));
+                self.arc_pic = Some((t.quads.tex(t.gpu, &arc_bitmap(self.arc * d, 3.0 * d, &self.place, colour, ink.glow)), key));
                 out.changed = true;
             }
         }
         if self.light_a > 0.0 {
             let key = format!("{:?}{}{d}", ink.glow, self.place);
             if self.light_pic.as_ref().is_none_or(|p| p.1 != key) {
-                self.light_pic = Some((t.lit(light_bitmap(GLOW_BOX * d, &self.place, ink.glow)), key));
+                self.light_pic = Some((t.quads.tex(t.gpu, &light_bitmap(GLOW_BOX * d, &self.place, ink.glow)), key));
             }
         }
 

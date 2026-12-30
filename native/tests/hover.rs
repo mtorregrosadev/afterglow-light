@@ -24,7 +24,7 @@ const FIND_AT: f64 = 3.0;
 const NONE: [&str; 2] = ["cloudsea", "paws"];
 
 fn painter(scene: &scenes::Scene) -> Box<dyn Painter> {
-    let to = Target { format: FORMAT, px_w: W, px_h: H, dpr: 1.0, theme: Default::default() };
+    let to = Target { format: FORMAT, px_w: W, px_h: H, dpr: 1.0 };
     scene.make_cpu(to, &Opts::new()).unwrap_or_else(|| panic!("{} has no CPU version", scene.name))
 }
 

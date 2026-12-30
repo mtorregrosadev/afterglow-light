@@ -78,13 +78,5 @@ fn fs_picture(@builtin(position) pos: vec4f) -> @location(0) vec4f {
   let air = textureSampleLevel(air_tex, blend, css / (u.cell * vec2f(textureDimensions(light))), 0.0).rgb;
   // half a step of noise, or so faint a slope shows as bands
   let bg = max(air + (hash3(i32(pos.x), i32(pos.y), 9) - 0.5) / 255.0, vec3f(0.0));
-  let k = cellInk(css);
-  let lit = bg + k.rgb * k.a * (1.0 - 0.5 * bg);
-  if (!TH_ON) {
-    return vec4f(lit, 1.0);
-  }
-  if (TH_DAY) {
-    return vec4f(thDay(lit), 1.0);
-  }
-  return vec4f(surface(bg, k.rgb, k.a), 1.0);
+  return vec4f(bg + cellColour(css) * (1.0 - 0.5 * bg), 1.0);
 }

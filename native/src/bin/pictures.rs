@@ -292,7 +292,7 @@ fn main() {
 fn cpu_still(scene: &scenes::Scene, opts: &Opts, w: u32, h: u32, at: f64, apps: &Apps) -> Option<Vec<u8>> {
     let mut opts = opts.clone();
     opts.insert("still".into(), "1".into());
-    let mut painter = scene.make_cpu(scenes::Target { format: headless::FORMAT, px_w: w, px_h: h, dpr: 1.0, theme: afterglow_native::theme::Theme::of(scene.name, &opts) }, &opts)?;
+    let mut painter = scene.make_cpu(scenes::Target { format: headless::FORMAT, px_w: w, px_h: h, dpr: 1.0 }, &opts)?;
     let mut frame = Frame::new(w as usize, h as usize);
     painter.paint_cpu(&mut frame, &scenes::Look { t: at, now: 10.0, apps, cursor: None });
     Some(frame.px.iter().flat_map(|&p| {

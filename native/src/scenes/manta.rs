@@ -43,9 +43,6 @@ type Rgb = [f32; 3];
 /// palettes.js MANTA: its body, its wingtips, and the light that runs along it
 fn palette(opts: &Opts) -> [Rgb; 3] {
     let c = |r: u8, g: u8, b: u8| [r as f32 / 255.0, g as f32 / 255.0, b as f32 / 255.0];
-    if let Some((p, a)) = crate::theme::duo(opts) {
-        return [p, a, crate::theme::pale(a, 0.65)];
-    }
     match opts.get("tint").map(String::as_str) {
         Some("cool") => [c(50, 110, 255), c(90, 235, 255), c(210, 245, 255)],
         Some("warm") => [c(255, 90, 110), c(255, 180, 90), c(255, 230, 180)],

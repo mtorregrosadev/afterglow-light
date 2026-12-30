@@ -34,12 +34,11 @@ fn softInk(slot: f32, q: vec3f, loc: vec2f) -> f32 {
   return 0.5 * glyphInk(slot, q, loc) + 0.25 * glyphInk(slot, q, vec2f(clamp(loc.x - 1.0, 0.0, u.atlas.x - 1.0), loc.y)) + 0.25 * glyphInk(slot, q, vec2f(clamp(loc.x + 1.0, 0.0, u.atlas.x - 1.0), loc.y));
 }
 
-// a pixel's character: its colour, and how much of the pixel it covers
-fn cellInk(css: vec2f) -> vec4f {
+fn cellColour(css: vec2f) -> vec3f {
   let cell = vec2i(floor(css / u.cell));
   let size = vec2i(textureDimensions(light));
   if (cell.x >= size.x || cell.y >= size.y) {
-    return vec4f(0.0);
+    return vec3f(0.0);
   }
   let tx = textureLoad(light, cell, 0);
   let col = tx.rgb;
@@ -50,7 +49,7 @@ fn cellInk(css: vec2f) -> vec4f {
       a = a * 255.0;
     }
     if (a < 0.5) {
-      return vec4f(0.0);
+      return vec3f(0.0);
     }
     let q = floor(clamp(col, vec3f(0.0), vec3f(1.0)) * 255.0 + 0.5) / 255.0;
     let g = floor(a + 0.5) - 1.0;
@@ -60,13 +59,13 @@ fn cellInk(css: vec2f) -> vec4f {
     if (SOFT) {
       ink = 0.5 * ink + 0.25 * softInk(g, q, vec2f(loc.x, max(loc.y - 1.0, 0.0))) + 0.25 * softInk(g, q, vec2f(loc.x, min(loc.y + 1.0, u.atlas.y - 1.0)));
     }
-    return vec4f(q, ink);
+    return q * ink;
   }
   let L = 0.3 * col.r + 0.59 * col.g + 0.11 * col.b;
   let T = 1.0 - exp(-L * 2.2);
   // the cut-off for blank cells is dithered, so fading light ends in scattered dots
   if (T < 0.045 + 0.06 * hash3(cell.x, cell.y, 5)) {
-    return vec4f(0.0);
+    return vec3f(0.0);
   }
   let top = max(max(col.r, col.g), max(col.b, 1e-4));
   let f = 0.3 + 0.85 * T;
@@ -75,21 +74,14 @@ fn cellInk(css: vec2f) -> vec4f {
   c = c + (vec3f(255.0) - c) * hot * 0.6;
   c = clamp(floor(c / 6.0 + 0.5) * 6.0, vec3f(0.0), vec3f(255.0)) / 255.0; // colours quantised to 6s
   let g = clamp(floor(T * 11.0 + 0.5), 1.0, 11.0) - 1.0;
-  return vec4f(c, glyphInk(g, c, loc));
-}
-
-fn cellColour(css: vec2f) -> vec3f {
-  let k = cellInk(css);
-  return k.rgb * k.a;
+  return c * glyphInk(g, c, loc);
 }
 
 @fragment
 fn fs_glyph(@builtin(position) pos: vec4f) -> @location(0) vec4f {
   let css = pos.xy / u.dpr;
-  let k = cellInk(css);
-  var o = surface(vec3f(0.0), k.rgb, k.a);
-  // (a CRT is a screen of light: its lines and dark corners have no place on paper)
-  if (CRT && !TH_LIGHT && !TH_DAY) {
+  var o = cellColour(css);
+  if (CRT) {
     // every third CSS pixel row darkened, the corners darkened
     if (floor(css.y) % 3.0 == 2.0) {
       o *= 0.74;

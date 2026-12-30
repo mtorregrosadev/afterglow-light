@@ -161,20 +161,16 @@ fn setup(opts: &Opts) -> Setup {
         "green" => [c(8, 96, 70), c(51, 255, 153), c(218, 255, 236)],
         _ => [c(10, 92, 128), c(92, 214, 222), c(255, 244, 214)],
     };
-    let colours = match crate::theme::duo(opts) {
-        Some((p, a)) => [p.map(|v| v * 0.55), a, crate::theme::pale(a, 0.7)],
-        None => colours,
-    };
     Setup { colours, ..Default::default() }
 }
 
 /// ?tint=natural (pool)|cool|warm|grey|green
 pub fn caustics(gpu: &Gpu, to: Target, opts: &Opts) -> Box<dyn Painter> {
-    let dims = Dims::new(to.px_w, to.px_h, to.dpr, size(to).dense(to.theme.density));
+    let dims = Dims::new(to.px_w, to.px_h, to.dpr, size(to));
     let net = Net::new(gpu, &dims);
     let parts = [include_str!("../../common.wgsl"), include_str!("../../sheen.wgsl"), BREEZE, include_str!("../caustics.wgsl")];
     // the sheen renderer's textures, then the light averaged to cells (4) and the light itself (5)
-    let layers = Layers::new(gpu, to, dims, "caustics", &parts, STROKES, &[CELLS; 5], vec![net.fine.clone()], PASSES, 32);
+    let layers = Layers::new(gpu, to.format, dims, "caustics", &parts, STROKES, &[CELLS; 5], vec![net.fine.clone()], PASSES, 32);
     Box::new(Caustics { layers, net, setup: setup(opts) })
 }
 pub fn caustics_cpu(to: Target, opts: &Opts) -> Option<Box<dyn Painter>> {

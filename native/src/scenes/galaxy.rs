@@ -44,10 +44,6 @@ type Rgb = [f32; 3];
 /// palettes.js GALAXY: the core, the warm light round it, the arms, their far ends, the clusters
 fn palette(opts: &Opts) -> [Rgb; 5] {
     let c = |r: u8, g: u8, b: u8| [r as f32 / 255.0, g as f32 / 255.0, b as f32 / 255.0];
-    if let Some((p, a)) = crate::theme::duo(opts) {
-        use crate::theme::{between, pale};
-        return [pale(a, 0.6), a, p, between(p, a, 0.25), pale(a, 0.2)];
-    }
     match opts.get("tint").map(String::as_str) {
         Some("cool") => [c(235, 246, 255), c(130, 190, 255), c(70, 130, 255), c(40, 190, 235), c(150, 245, 255)],
         Some("warm") => [c(255, 236, 184), c(255, 172, 80), c(255, 104, 60), c(205, 50, 80), c(255, 205, 120)],

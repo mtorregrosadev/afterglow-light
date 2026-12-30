@@ -709,7 +709,7 @@ mod tests {
     #[test]
     fn a_kept_layer_draws_like_its_triangles() {
         let (w, h) = (320, 180);
-        let to = Target { format: wgpu::TextureFormat::Rgba8Unorm, px_w: w, px_h: h, dpr: 1.0, theme: Default::default() };
+        let to = Target { format: wgpu::TextureFormat::Rgba8Unorm, px_w: w, px_h: h, dpr: 1.0 };
         let dims = Dims::new(w, h, 1.0, crate::gpu::FontSize { rows: 20.0, min: 8.0, max: 12.0, line: 1.0 });
         let sprites = Sprites::new(None, to, dims, "x", FONT_REGULAR, 100);
         let crt = crt_layer(w as f64, h as f64);

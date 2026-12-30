@@ -494,7 +494,7 @@ impl EventHorizon {
                 ];
                 let consts = consts();
                 let parts = [include_str!("../common.wgsl"), "const DIRECT = true;\nconst BYTES = true;\nconst SOFT = false;\nconst CRT = false;\n", include_str!("../night.wgsl"), include_str!("worldmap.wgsl"), &consts, include_str!("eventhorizon.wgsl")];
-                Draws::Gpu { layers: Layers::new(gpu, to, dims, "eventhorizon", &parts, GLYPHS, &made, extra, &passes, night::X_LEN), dust }
+                Draws::Gpu { layers: Layers::new(gpu, to.format, dims, "eventhorizon", &parts, GLYPHS, &made, extra, &passes, night::X_LEN), dust }
             }
             None => Draws::Cpu(cpu::Draw::new(&dims, GLYPHS)),
         };
