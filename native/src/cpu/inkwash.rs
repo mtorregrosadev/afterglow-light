@@ -44,12 +44,19 @@ pub struct Glyphs {
     cw: f32,
     ch: f32,
     dpr: f32,
+    /// ink on a light picture: a character covers what is behind it instead of adding its light
+    paper: bool,
 }
 
 impl Glyphs {
     pub fn new(atlas: AtlasPixels, ink: [f32; 2], cw: f32, ch: f32, dpr: f32) -> Glyphs {
         let (cwd, chd) = ((cw * dpr).round().max(1.0) as usize, (ch * dpr).round().max(1.0) as usize);
-        Glyphs { atlas, cover: Cover::new(ink), cwd, chd, cw, ch, dpr }
+        Glyphs { atlas, cover: Cover::new(ink), cwd, chd, cw, ch, dpr, paper: false }
+    }
+
+    /// Whether its characters are ink on a light picture
+    pub fn on_paper(self, paper: bool) -> Glyphs {
+        Glyphs { paper, ..self }
     }
 
     /// The whole frame: the wash, plus `inks[cell]`'s glyph in each cell.
@@ -127,6 +134,12 @@ impl Glyphs {
                             if raw != 0 {
                                 let cover = self.cover.get(level, raw) as i32;
                                 let p = &mut line[(x0 + lx) * 3..(x0 + lx) * 3 + 3];
+                                if self.paper {
+                                    for j in 0..3 {
+                                        p[j] += (q[j] * 255 - p[j]) / 256 * cover;
+                                    }
+                                    continue;
+                                }
                                 p[0] += q[0] * cover;
                                 p[1] += q[1] * cover;
                                 p[2] += q[2] * cover;

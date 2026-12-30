@@ -120,6 +120,15 @@ impl Grid {
         grid
     }
 
+    /// Put a picture behind the characters, a colour per cell (none: black)
+    pub fn set_paper(&mut self, rgb: &[[f32; 3]]) {
+        let (w, h) = ((self.dims.w * self.dims.dpr).round() as usize, (self.dims.h * self.dims.dpr).round() as usize);
+        match &mut self.draws {
+            GridDraws::Gpu(..) => {} // TODO: the graphics card's side
+            GridDraws::Cpu(cells) => cells.set_paper(rgb, w, h),
+        }
+    }
+
     /// Put a glyph slot and colour bytes as they are (from `lit_cell`)
     pub fn put_bytes(&mut self, i: usize, slot: u8, rgb: [u8; 3]) {
         self.cell[i * 4..i * 4 + 4].copy_from_slice(&[rgb[0], rgb[1], rgb[2], slot]);

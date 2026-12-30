@@ -55,6 +55,8 @@ struct Setup {
     ink: [[f32; 3]; 6],
     light: bool,
     veil: bool,
+    /// sunset: a light picture with ink on it, not light on black
+    paper: bool,
     /// planet and ink: ?x= where it sits (share of the width), ?size= its scale; 0 = the default
     place: [f32; 2],
 }
@@ -232,37 +234,19 @@ pub fn ink_cpu(to: Target, opts: &Opts) -> Option<Box<dyn Painter>> {
     make_cpu(to, SIZE, PLANET_RAMP, ink_frame, ink_setup(opts), cpu::INK_SCENE)
 }
 
+/// Sunset's palettes (palettes.js SUNSET). Dark: plum-lavender, berry-rose, coral-pink,
+/// peach-gold. Light and pastel: the sky's top and foot, then a cloud's shade, body and
+/// lit edge, then the ink.
 fn sunset_setup(opts: &Opts) -> Setup {
-    let ink = match opts.get("tint").map(String::as_str) {
-        Some("golden") => [
-            [0.62, 0.36, 0.56],
-            [0.95, 0.42, 0.44],
-            [1.0, 0.58, 0.42],
-            [1.0, 0.82, 0.48],
-            [0.0; 3],
-            [0.0; 3],
-        ],
-        Some("dusk") => [
-            [0.44, 0.46, 0.78],
-            [0.72, 0.46, 0.82],
-            [0.92, 0.54, 0.76],
-            [1.0, 0.76, 0.68],
-            [0.0; 3],
-            [0.0; 3],
-        ],
-        _ => [
-            [0.65, 0.42, 0.68],
-            [0.92, 0.36, 0.55],
-            [1.0, 0.52, 0.56],
-            [1.0, 0.78, 0.55],
-            [0.0; 3],
-            [0.0; 3],
-        ],
-    };
-    Setup { ink, ..Default::default() }
+    let hex = |v: u32| [16, 8, 0].map(|s| ((v >> s) & 255) as f32 / 255.0);
+    match opts.get("tint").map(String::as_str) {
+        Some("light") => Setup { ink: [0x7198bd, 0xe6b588, 0x8d7f9f, 0xdfa898, 0xffe3bd, 0x4d4a72].map(hex), paper: true, ..Default::default() },
+        Some("pastel") => Setup { ink: [0xb3a6d8, 0xf3bfc4, 0xa7a0d6, 0xeeb4c8, 0xffeedd, 0x7a68b0].map(hex), paper: true, ..Default::default() },
+        _ => Setup { ink: [[0.46, 0.27, 0.62], [0.78, 0.22, 0.5], [1.0, 0.34, 0.42], [1.0, 0.6, 0.36], [0.0; 3], [0.0; 3]], ..Default::default() },
+    }
 }
 
-/// ?tint=rose|golden|dusk
+/// ?tint=dark|light|pastel
 pub fn sunset(gpu: &Gpu, to: Target, opts: &Opts) -> Box<dyn Painter> {
     make(gpu, to, "sunset", include_str!("sunset.wgsl"), PLANET_RAMP, sunset_frame, sunset_setup(opts))
 }
@@ -519,7 +503,7 @@ fn sunset_frame(d: &Dims, look: &Look, set: &Setup) -> Out {
     let aspect = d.w / d.h;
     let cur = look.cursor.map_or([-10.0, -10.0, 0.0, 0.0], |(x, y)| [x / d.h, y / d.h, 0.0, 0.0]);
     let r4 = |v: [f32; 3]| [v[0], v[1], v[2], 0.0];
-    let p = [cur, r4(set.ink[0]), r4(set.ink[1]), r4(set.ink[2]), r4(set.ink[3]), [0.0; 4], [0.0; 4], [0.0; 4]];
+    let p = [cur, r4(set.ink[0]), r4(set.ink[1]), r4(set.ink[2]), r4(set.ink[3]), r4(set.ink[4]), r4(set.ink[5]), [0.0; 4]];
     let spots: [[f32; 2]; 8] = [[0.24, 0.24], [0.76, 0.26], [0.36, 0.18], [0.64, 0.2], [0.14, 0.34], [0.86, 0.32], [0.44, 0.15], [0.56, 0.16]];
     let mut at = Vec::new();
     let mut c = Vec::new();
