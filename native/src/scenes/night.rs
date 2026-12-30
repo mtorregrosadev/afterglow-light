@@ -24,10 +24,29 @@ pub struct Flags {
     pub crt: bool,
     /// stretch the characters so a capital fills its row (see Dims.fill)
     pub fill: bool,
+    /// ink over a light picture (`Grid::set_paper`) instead of light on black
+    pub paper: bool,
 }
 
+/// What night.wgsl finds behind the characters: the colours of the cells
+/// around, blended smoothly between their middles; or black
+const PAPER: &str = "
+@group(0) @binding(3) var paper: texture_2d<f32>;
+fn behind(css: vec2f) -> vec3f {
+  let last = vec2f(textureDimensions(paper)) - 1.0;
+  let at = clamp(css / u.cell - 0.5, vec2f(0.0), last);
+  let a = vec2i(at);
+  let b = min(a + 1, vec2i(last));
+  let k = fract(at);
+  let top = mix(textureLoad(paper, a, 0).rgb, textureLoad(paper, vec2i(b.x, a.y), 0).rgb, k.x);
+  let low = mix(textureLoad(paper, vec2i(a.x, b.y), 0).rgb, textureLoad(paper, b, 0).rgb, k.x);
+  return mix(top, low, k.y);
+}
+";
+pub const BLACK: &str = "\nfn behind(css: vec2f) -> vec3f { return vec3f(0.0); }\n";
+
 pub(super) fn consts(flags: Flags, bytes: bool) -> String {
-    format!("const DIRECT = {};\nconst BYTES = {};\nconst SOFT = {};\nconst CRT = {};\n", flags.direct, bytes, flags.soft, flags.crt)
+    format!("const DIRECT = {};\nconst BYTES = {};\nconst SOFT = {};\nconst CRT = {};\n{}", flags.direct, bytes, flags.soft, flags.crt, if flags.paper { PAPER } else { BLACK })
 }
 
 pub(super) const LIGHT_PASS: &str = "
@@ -68,7 +87,8 @@ pub struct Grid {
 /// How a grid gets drawn
 enum GridDraws {
     /// the night-scene shader, reading the cells as a texture
-    Gpu(Layers, wgpu::Texture),
+    /// (and the picture behind the characters, for a scene with one)
+    Gpu(Layers, wgpu::Texture, Option<wgpu::Texture>),
     Cpu(cpu::cells::Cells),
 }
 
@@ -97,9 +117,24 @@ impl Grid {
                 });
                 let head = consts(Flags { direct: true, ..flags }, true);
                 let parts = [include_str!("../common.wgsl"), &head, include_str!("../night.wgsl")];
-                let passes = [PassSpec { entry: "fs_glyph", uniform: true, out: &[], ins: &[(1, 0)], atlas: Some(2), sampler: None }];
-                let layers = Layers::new(gpu, to.format, dims, name, &parts, glyphs, &[], vec![texture.create_view(&Default::default())], &passes, X_LEN);
-                GridDraws::Gpu(layers, texture)
+                let ins: &'static [(u32, usize)] = if flags.paper { &[(1, 0), (3, 1)] } else { &[(1, 0)] };
+                let passes = [PassSpec { entry: "fs_glyph", uniform: true, out: &[], ins, atlas: Some(2), sampler: None }];
+                let paper = flags.paper.then(|| {
+                    gpu.device.create_texture(&wgpu::TextureDescriptor {
+                        label: Some("paper"),
+                        size: wgpu::Extent3d { width: dims.cols, height: dims.rows, depth_or_array_layers: 1 },
+                        mip_level_count: 1,
+                        sample_count: 1,
+                        dimension: wgpu::TextureDimension::D2,
+                        format: FULL,
+                        usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+                        view_formats: &[],
+                    })
+                });
+                let mut data = vec![texture.create_view(&Default::default())];
+                data.extend(paper.iter().map(|p| p.create_view(&Default::default())));
+                let layers = Layers::new(gpu, to.format, dims, name, &parts, glyphs, &[], data, &passes, X_LEN);
+                GridDraws::Gpu(layers, texture, paper)
             }
             None => {
                 let atlas = atlas_pixels(&dims, glyphs, FONT_BOLD);
@@ -118,6 +153,25 @@ impl Grid {
         let atlas = atlas_pixels(&grid.dims, glyphs, FONT_BOLD);
         grid.draws = GridDraws::Cpu(cpu::cells::Cells::new(&atlas, glyphs.chars().count().max(1), &grid.dims, flags.crt, false, flags.soft));
         grid
+    }
+
+    /// The picture behind the characters, a colour per cell (`flags.paper`)
+    pub fn set_paper(&mut self, gpu: Device, rgb: &[[f32; 3]]) {
+        let (w, h) = ((self.dims.w * self.dims.dpr).round() as usize, (self.dims.h * self.dims.dpr).round() as usize);
+        match &mut self.draws {
+            GridDraws::Gpu(_, _, paper) => {
+                if let (Some(gpu), Some(paper)) = (gpu, paper) {
+                    let texels: Vec<[f32; 4]> = rgb.iter().map(|c| [c[0], c[1], c[2], 1.0]).collect();
+                    gpu.queue.write_texture(
+                        paper.as_image_copy(),
+                        bytemuck::cast_slice(&texels),
+                        wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(self.cols as u32 * 16), rows_per_image: None },
+                        paper.size(),
+                    );
+                }
+            }
+            GridDraws::Cpu(cells) => cells.set_paper(rgb, w, h),
+        }
     }
 
     /// Put a glyph slot and colour bytes as they are (from `lit_cell`)
@@ -174,7 +228,7 @@ impl Grid {
     /// for one or the other.)
     pub fn draw_to(&mut self, out: &mut Out, t: f32) {
         match (&mut self.draws, out) {
-            (GridDraws::Gpu(layers, texture), Out::Gpu(gpu, target)) => {
+            (GridDraws::Gpu(layers, texture, _), Out::Gpu(gpu, target)) => {
                 gpu.queue.write_texture(
                     texture.as_image_copy(),
                     &self.cell,

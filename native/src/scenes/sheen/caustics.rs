@@ -173,7 +173,7 @@ fn setup(opts: &Opts) -> Setup {
 pub fn caustics(gpu: &Gpu, to: Target, opts: &Opts) -> Box<dyn Painter> {
     let dims = Dims::new(to.px_w, to.px_h, to.dpr, size(to));
     let net = Net::new(gpu, &dims);
-    let parts = [include_str!("../../common.wgsl"), include_str!("../../sheen.wgsl"), BREEZE, include_str!("../caustics.wgsl")];
+    let parts = [include_str!("../../common.wgsl"), include_str!("../../sheen.wgsl"), "const PAPER = false;\n", BREEZE, include_str!("../caustics.wgsl")];
     // the sheen renderer's textures, then the light averaged to cells (4) and the light itself (5)
     let layers = Layers::new(gpu, to.format, dims, "caustics", &parts, STROKES, &[CELLS; 5], vec![net.fine.clone()], PASSES, 32);
     Box::new(Caustics { layers, net, setup: setup(opts) })

@@ -8,6 +8,7 @@
 // and the look: WASH WEXP WPOW LIFT T0 GAIN BASE WHITE DICE JSCALE, EQ (level
 // strokes: 0 always "-", 1 "=" where bright, 2 always "="), BY_TONE (characters
 // by brightness from a ramp instead of strokes) and NR (how many in the ramp).
+// PAPER: a light picture with ink on it (p6: the ink) instead of light on black.
 // SPECKS: characters fainter than this thin out by chance (0: none do). DITHER: a grain
 // under one step of brightness in the wash, so its dark shades don't show as bands.
 
@@ -47,6 +48,11 @@ fn fs_light(@builtin(position) pos: vec4f) -> LightOut {
   let P = (vec2f(c) + 0.5) * pix;
   let cl = cellLight(P, pix, c);
   let o = cl.light;
+  if (PAPER) {
+    // the light is the picture itself, and `dir.x` how much ink the cell takes
+    let shade = clamp(cl.dir.x + 0.16 * (hash3(c.x, c.y, 8) - 0.5), 0.0, 1.0);
+    return LightOut(vec4f(shade, 0.0, 0.0, 0.0), vec4f(o, 0.0), vec4f(mix(o, u.p[6].rgb, 0.62), 1.0));
+  }
   var Y = dot(o, vec3f(0.3, 0.59, 0.11));
   var dice = f32((c.x * 3 + c.y * 5) & 7) / 8.0 - 0.4375; // the angle dice: an even pattern
   if (BY_TONE) {
@@ -122,7 +128,10 @@ fn fs_screen(@builtin(position) pos: vec4f) -> @location(0) vec4f {
   let g = (max(here.x - LIFT * textureLoad(soft, c, 0).a - T0, 0.0) * GAIN + BASE * here.x) * rgbDice.a;
   var slot = -1.0;
   var ink = vec3f(0.0);
-  if (BY_TONE) {
+  if (PAPER) {
+    slot = min(floor(here.x * NR), NR - 1.0) - 1.0;
+    ink = rgbDice.rgb;
+  } else if (BY_TONE) {
     let v = 1.0 - exp(-1.7 * g);
     if (!(g < 0.02 || (v < 0.16 && here.w > pow(v / 0.16, 1.3)))) { // faint light breaks up into specks
       slot = min(NR - 1.0, floor(pow(v, 0.85) * NR));
@@ -148,7 +157,8 @@ fn fs_screen(@builtin(position) pos: vec4f) -> @location(0) vec4f {
     let local = (css - vec2f(c) * u.cell) * u.dpr;
     let raw = textureLoad(atlas, vec2i(i32(slot * u.atlas.x + local.x), i32(local.y)), 0).r;
     let cover = glyphCover(raw, q, u.ink);
-    col += q * cover;
+    // ink covers what is behind it; light adds to it
+    col = select(col + q * cover, mix(col, q, cover), PAPER);
   }
   return vec4f(col, 1.0);
 }

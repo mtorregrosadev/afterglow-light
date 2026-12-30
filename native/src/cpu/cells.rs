@@ -13,6 +13,8 @@ pub struct Cells {
     pub cols: usize,
     pub rows: usize,
     crt: Option<Crt>,
+    /// the picture behind the characters, a pixel each (empty: black)
+    paper: Vec<u32>,
 }
 
 /// The CRT look, worked out for one size of picture
@@ -52,7 +54,29 @@ impl Cells {
         let (w, h) = ((d.cw * d.dpr).round().max(1.0) as usize, (d.ch * d.dpr).round().max(1.0) as usize);
         let masks = CellMasks::new(atlas, glyphs, w, h, *INK, direct, soft);
         let crt = crt.then(|| Crt { dpr: d.dpr, mid: (0.5 * d.w, 0.5 * d.h), scale: (std::f32::consts::FRAC_1_SQRT_2 * d.w, std::f32::consts::FRAC_1_SQRT_2 * d.h) });
-        Cells { masks, cols: d.cols as usize, rows: d.rows as usize, crt }
+        Cells { masks, cols: d.cols as usize, rows: d.rows as usize, crt, paper: Vec::new() }
+    }
+
+    /// Put a picture behind the characters: a colour per cell, blended smoothly between them
+    pub fn set_paper(&mut self, rgb: &[[f32; 3]], w: usize, h: usize) {
+        let (cols, rows) = (self.cols, self.rows);
+        self.paper = Vec::with_capacity(w * h);
+        // which two cells a pixel lies between, and how far
+        let between = |x: usize, cell: usize, n: usize| {
+            let u = ((x as f32 + 0.5) / cell as f32 - 0.5).clamp(0.0, (n - 1) as f32);
+            (u as usize, (u as usize + 1).min(n - 1), u.fract())
+        };
+        for y in 0..h {
+            let (r0, r1, v) = between(y, self.masks.h, rows);
+            for x in 0..w {
+                let (c0, c1, u) = between(x, self.masks.w, cols);
+                let c = [0, 1, 2].map(|j| {
+                    let across = |r: usize| rgb[r * cols + c0][j] * (1.0 - u) + rgb[r * cols + c1][j] * u;
+                    ((across(r0) * (1.0 - v) + across(r1) * v) * 255.0 + 0.5) as u8
+                });
+                self.paper.push(pack(c[0], c[1], c[2]));
+            }
+        }
     }
 
     /// Draw the grid (`cell`: 4 bytes a cell, row by row) over the whole frame
@@ -60,7 +84,11 @@ impl Cells {
         let (fw, cw, ch) = (frame.w, self.masks.w, self.masks.h);
         let (cols, rows) = (self.cols, self.rows);
         in_bands(&mut frame.px, fw, |y0, band| {
-            band.fill(0);
+            let paper = self.paper.get(y0 * fw..y0 * fw + band.len());
+            match paper {
+                Some(p) => band.copy_from_slice(p),
+                None => band.fill(0),
+            }
             let band_rows = band.len() / fw;
             for by in 0..band_rows {
                 let y = y0 + by;
@@ -88,6 +116,12 @@ impl Cells {
                             continue;
                         }
                         let m = m as u32;
+                        if paper.is_some() {
+                            // ink covers what is behind it
+                            let over = |q: u8, s: u32| (q as u32 * m + (line[x] >> s & 255) * (255 - m) + 127) / 255;
+                            line[x] = pack(over(q0, 16) as u8, over(q1, 8) as u8, over(q2, 0) as u8);
+                            continue;
+                        }
                         // colour times coverage, rounded: (q m + 127) / 255
                         let mut v = [(q0 as u32 * m + 127) / 255, (q1 as u32 * m + 127) / 255, (q2 as u32 * m + 127) / 255];
                         if let Some((crt, (scan, dy2))) = &crt {

@@ -433,7 +433,7 @@ impl WorldMap {
                 let cells = cell_texture(gpu, &dims, wgpu::TextureFormat::Rgba8Unorm);
                 let glow = cell_texture(gpu, &dims, FULL);
                 // night.wgsl draws a grid the scene laid out itself with these four set so
-                let parts = [include_str!("../common.wgsl"), "const DIRECT = true;\nconst BYTES = true;\nconst SOFT = false;\nconst CRT = false;\n", include_str!("../night.wgsl"), include_str!("worldmap.wgsl")];
+                let parts = [include_str!("../common.wgsl"), "const DIRECT = true;\nconst BYTES = true;\nconst SOFT = false;\nconst CRT = false;\n", super::night::BLACK, include_str!("../night.wgsl"), include_str!("worldmap.wgsl")];
                 let passes = [PassSpec { entry: "fs_map", uniform: true, out: &[], ins: &[(1, 0), (3, 1)], atlas: Some(2), sampler: None }];
                 let views = vec![cells.create_view(&Default::default()), glow.create_view(&Default::default())];
                 Draws::Gpu { layers: Layers::new(gpu, to.format, dims, "worldmap", &parts, GLYPHS, &[], views, &passes, night::X_LEN), cells, glow }

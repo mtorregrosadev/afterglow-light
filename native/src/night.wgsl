@@ -7,6 +7,7 @@
 //   BYTES   ...and that texture holds bytes (a grid laid out on the CPU), so a is slot / 255
 //   SOFT    direct scenes: blur the characters a touch up and down as well
 //   CRT     scanlines and a vignette
+// and `behind(css)`, the colour behind the characters: black, or a light picture's
 // After it, for scenes with a light pass, the scene's own file with
 //   fn sampleCell(P: vec2f, c: vec2i) -> vec4f     P in screen heights
 
@@ -35,10 +36,11 @@ fn softInk(slot: f32, q: vec3f, loc: vec2f) -> f32 {
 }
 
 fn cellColour(css: vec2f) -> vec3f {
+  let back = behind(css);
   let cell = vec2i(floor(css / u.cell));
   let size = vec2i(textureDimensions(light));
   if (cell.x >= size.x || cell.y >= size.y) {
-    return vec3f(0.0);
+    return back;
   }
   let tx = textureLoad(light, cell, 0);
   let col = tx.rgb;
@@ -49,7 +51,7 @@ fn cellColour(css: vec2f) -> vec3f {
       a = a * 255.0;
     }
     if (a < 0.5) {
-      return vec3f(0.0);
+      return back;
     }
     let q = floor(clamp(col, vec3f(0.0), vec3f(1.0)) * 255.0 + 0.5) / 255.0;
     let g = floor(a + 0.5) - 1.0;
@@ -59,7 +61,7 @@ fn cellColour(css: vec2f) -> vec3f {
     if (SOFT) {
       ink = 0.5 * ink + 0.25 * softInk(g, q, vec2f(loc.x, max(loc.y - 1.0, 0.0))) + 0.25 * softInk(g, q, vec2f(loc.x, min(loc.y + 1.0, u.atlas.y - 1.0)));
     }
-    return q * ink;
+    return back + (q - back) * ink;
   }
   let L = 0.3 * col.r + 0.59 * col.g + 0.11 * col.b;
   let T = 1.0 - exp(-L * 2.2);

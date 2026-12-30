@@ -52,6 +52,21 @@ export const TINTS = {
 
 const C = (r, g, b) => [r / 255, g / 255, b / 255];
 
+// Sunset: by dark its two lightest colours; light and pastel, the ink and the sky's top
+// (native/src/scenes/sheen.rs `sunset_setup` holds the same colours)
+export const SUNSET = {
+  dark: { top: C(255, 153, 92), low: C(255, 87, 107) },
+  light: { top: C(48, 54, 92), low: C(77, 74, 114) },
+  pastel: { top: C(78, 62, 128), low: C(122, 104, 176) },
+};
+// Meadow: by dark the dandelions' fluff and the grass; light and pastel, the ink of the
+// grass from foot to tip (native/src/scenes/meadow.rs holds the same colours)
+export const MEADOW = {
+  dark: { top: C(248, 251, 249), low: C(165, 245, 150) },
+  light: { top: C(18, 58, 42), low: C(30, 92, 52) },
+  pastel: { top: C(66, 82, 116), low: C(62, 112, 108) },
+};
+
 // Paw prints: one colour per walk, and what prints cool to as they fade
 export const PAWS = {
   natural: {

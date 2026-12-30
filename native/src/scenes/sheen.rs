@@ -56,6 +56,8 @@ struct Setup {
     ink: [[f32; 3]; 6],
     light: bool,
     veil: bool,
+    /// sunset: a light picture with ink on it, not light on black
+    paper: bool,
     /// planet and ink: ?x= where it sits (share of the width), ?size= its scale; 0 = the default
     place: [f32; 2],
 }
@@ -102,7 +104,7 @@ const PLAIN: &str = "const SPECKS = 0.0;\nconst DITHER = false;\n";
 /// `glyphs`: one atlas slot each: strokes `.-/|=`, or a ramp from faint to bright
 fn make(gpu: &Gpu, to: Target, name: &str, wgsl: &str, glyphs: &str, frame: fn(&Dims, &Look, &Setup) -> Out, setup: Setup) -> Box<dyn Painter> {
     let dims = Dims::new(to.px_w, to.px_h, to.dpr, SIZE);
-    let parts = [include_str!("../common.wgsl"), include_str!("../sheen.wgsl"), PLAIN, wgsl];
+    let parts = [include_str!("../common.wgsl"), include_str!("../sheen.wgsl"), PLAIN, if setup.paper { "const PAPER = true;\n" } else { "const PAPER = false;\n" }, wgsl];
     Box::new(Sheen { layers: Layers::new(gpu, to.format, dims, name, &parts, glyphs, &[CELLS; 4], vec![], PASSES, 32), frame, setup })
 }
 
@@ -239,6 +241,29 @@ pub fn ink(gpu: &Gpu, to: Target, opts: &Opts) -> Box<dyn Painter> {
 }
 pub fn ink_cpu(to: Target, opts: &Opts) -> Option<Box<dyn Painter>> {
     make_cpu(to, SIZE, PLANET_RAMP, ink_frame, ink_setup(opts), cpu::INK_SCENE)
+}
+
+/// Sunset's palettes (palettes.js SUNSET). Dark: plum-lavender, berry-rose, coral-pink,
+/// peach-gold. Light and pastel: the sky's top and foot, then a cloud's shade, body and
+/// lit edge, then the ink.
+fn sunset_setup(opts: &Opts) -> Setup {
+    let hex = |v: u32| [16, 8, 0].map(|s| ((v >> s) & 255) as f32 / 255.0);
+    if let Some((first, second)) = own(opts) {
+        return Setup { ink: [dim(second, 0.6), between(second, first, 0.5), first, pale(first, 0.25), [0.0; 3], [0.0; 3]], ..Default::default() };
+    }
+    match opts.get("tint").map(String::as_str) {
+        Some("light") => Setup { ink: [0x7198bd, 0xe6b588, 0x8d7f9f, 0xdfa898, 0xffe3bd, 0x4d4a72].map(hex), paper: true, ..Default::default() },
+        Some("pastel") => Setup { ink: [0xb3a6d8, 0xf3bfc4, 0xa7a0d6, 0xeeb4c8, 0xffeedd, 0x7a68b0].map(hex), paper: true, ..Default::default() },
+        _ => Setup { ink: [[0.46, 0.27, 0.62], [0.78, 0.22, 0.5], [1.0, 0.34, 0.42], [1.0, 0.6, 0.36], [0.0; 3], [0.0; 3]], ..Default::default() },
+    }
+}
+
+/// ?tint=dark|light|pastel
+pub fn sunset(gpu: &Gpu, to: Target, opts: &Opts) -> Box<dyn Painter> {
+    make(gpu, to, "sunset", include_str!("sunset.wgsl"), PLANET_RAMP, sunset_frame, sunset_setup(opts))
+}
+pub fn sunset_cpu(to: Target, opts: &Opts) -> Option<Box<dyn Painter>> {
+    make_cpu(to, SIZE, PLANET_RAMP, sunset_frame, sunset_setup(opts), cpu::SUNSET_SCENE)
 }
 
 /// Fluted glass's palettes (palettes.js FLUTED): the main band of light, the second, the faint third
@@ -491,6 +516,43 @@ fn planet_frame(d: &Dims, look: &Look, set: &Setup) -> Out {
 // ---- ink ----
 /// Where waiting apps' stains sit: from the plume's centre, in screen heights
 const INK_SPOTS: [[f32; 2]; 8] = [[-0.24, -0.2], [0.26, 0.08], [-0.04, 0.29], [0.18, -0.26], [-0.3, 0.12], [0.05, -0.05], [0.32, 0.25], [-0.12, -0.34]];
+
+fn sunset_frame(d: &Dims, look: &Look, set: &Setup) -> Out {
+    let (apps, now) = (look.apps, look.now);
+    let aspect = d.w / d.h;
+    let cur = look.cursor.map_or([-10.0, -10.0, 0.0, 0.0], |(x, y)| [x / d.h, y / d.h, 0.0, 0.0]);
+    let r4 = |v: [f32; 3]| [v[0], v[1], v[2], 0.0];
+    let p = [cur, r4(set.ink[0]), r4(set.ink[1]), r4(set.ink[2]), r4(set.ink[3]), r4(set.ink[4]), r4(set.ink[5]), [0.0; 4]];
+    let spots: [[f32; 2]; 8] = [[0.24, 0.24], [0.76, 0.26], [0.36, 0.18], [0.64, 0.2], [0.14, 0.34], [0.86, 0.32], [0.44, 0.15], [0.56, 0.16]];
+    let mut at = Vec::new();
+    let mut c = Vec::new();
+    let mut over = None;
+    for w in &apps.waiting {
+        let s = spots.get(w.i).copied().unwrap_or_else(|| [0.15 + 0.7 * hash3(w.i as i32, 1, 41), 0.15 + 0.45 * hash3(w.i as i32, 2, 41)]);
+        let pos = [s[0] * aspect, s[1]];
+        if look.cursor.is_some_and(|(cx, cy)| (cx / d.h - pos[0]).hypot(cy / d.h - pos[1]) < 0.06) {
+            over = Some(w.source.clone());
+        }
+        at.push([pos[0], pos[1], 0.0, 0.0]);
+        c.push([w.colour[0], w.colour[1], w.colour[2], apps.lit(w, now)]);
+    }
+    for l in &apps.leaving {
+        let s = spots.get(l.i).copied().unwrap_or_else(|| [0.15 + 0.7 * hash3(l.i as i32, 1, 41), 0.15 + 0.45 * hash3(l.i as i32, 2, 41)]);
+        let left = apps.left(l, now);
+        at.push([s[0] * aspect, s[1], 0.0, 0.0]);
+        c.push([l.colour[0], l.colour[1], l.colour[2], left * left]);
+    }
+    for m in &apps.messages {
+        let glow = apps.glow(m, now);
+        if glow < 0.05 {
+            continue;
+        }
+        let s = spots.get(m.i).copied().unwrap_or_else(|| [0.15 + 0.7 * hash3(m.i as i32, 1, 41), 0.15 + 0.45 * hash3(m.i as i32, 2, 41)]);
+        at.push([s[0] * aspect, s[1], 1.0, (now - m.t0) as f32]);
+        c.push([m.colour[0], m.colour[1], m.colour[2], glow]);
+    }
+    Out { p, at, c, water: Vec::new(), flash: apps.flash(now), over }
+}
 
 fn ink_frame(d: &Dims, look: &Look, set: &Setup) -> Out {
     const MAX: usize = 8;

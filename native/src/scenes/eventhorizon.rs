@@ -497,7 +497,7 @@ impl EventHorizon {
                     PassSpec { entry: "fs_map", uniform: true, out: &[], ins: &[(1, 3), (3, 8)], atlas: Some(2), sampler: None },
                 ];
                 let consts = consts();
-                let parts = [include_str!("../common.wgsl"), "const DIRECT = true;\nconst BYTES = true;\nconst SOFT = false;\nconst CRT = false;\n", include_str!("../night.wgsl"), include_str!("worldmap.wgsl"), &consts, include_str!("eventhorizon.wgsl")];
+                let parts = [include_str!("../common.wgsl"), "const DIRECT = true;\nconst BYTES = true;\nconst SOFT = false;\nconst CRT = false;\n", super::night::BLACK, include_str!("../night.wgsl"), include_str!("worldmap.wgsl"), &consts, include_str!("eventhorizon.wgsl")];
                 Draws::Gpu { layers: Layers::new(gpu, to.format, dims, "eventhorizon", &parts, GLYPHS, &made, extra, &passes, night::X_LEN), dust }
             }
             None => Draws::Cpu(cpu::Draw::new(&dims, GLYPHS)),
