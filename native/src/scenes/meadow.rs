@@ -9,6 +9,7 @@ use super::{Device, Look, Opts, Out, Painter, Target};
 use crate::cpu::Frame;
 use crate::gpu::{FontSize, Gpu};
 use crate::noise::hash3;
+use crate::owncolours::{between, dim as darker, own, pale};
 use std::f64::consts::{PI, TAU};
 
 const GLYPHS: &str = "|/\\()'`,.:;·*+-~oO@";
@@ -50,6 +51,12 @@ type Land = [u32; 5];
 
 /// palettes.js MEADOW
 fn tint(opts: &Opts) -> (Tint, Option<Land>) {
+    if let Some((first, second)) = own(opts) {
+        // grass in the first, flowers in the second, on black
+        let c = |v: [f32; 3]| [v[0] as f64, v[1] as f64, v[2] as f64, 1.0];
+        let petals = [pale(second, 0.5), second, between(first, second, 0.5)].map(c);
+        return (Tint { low: c(darker(first, 0.6)), high: c(pale(first, 0.2)), fluff: c(pale(second, 0.75)), petals, heart: c(pale(first, 0.5)) }, None);
+    }
     match opts.get("tint").map(String::as_str) {
         Some("light") => (
             Tint { low: rgb(18, 58, 42), high: rgb(30, 92, 52), fluff: rgb(255, 255, 250), petals: [rgb(255, 252, 240), rgb(196, 62, 92), rgb(74, 84, 178)], heart: rgb(226, 150, 30) },
@@ -167,13 +174,13 @@ pub fn meadow_cpu(to: Target, opts: &Opts) -> Option<Box<dyn Painter>> {
 
 fn make(gpu: Device, to: Target, opts: &Opts) -> Meadow {
     let font = FontSize { rows: 72.0, min: 8.0, max: 16.0, line: 1.05 }.free_in_still(opts);
-    let mut grid = Grid::new(gpu, to, "meadow", font, GLYPHS, Flags::default());
+    let (tint, behind) = tint(opts);
+    let mut grid = Grid::new(gpu, to, "meadow", font, GLYPHS, Flags { paper: behind.is_some(), ..Default::default() });
     let d = grid.dims();
     let (w, h) = (d.w as f64, d.h as f64);
-    let (tint, behind) = tint(opts);
     let paper = behind.map(|l| land(l, grid.cols, grid.rows, w / h)).unwrap_or_default();
     if !paper.is_empty() {
-        grid.set_paper(&paper);
+        grid.set_paper(gpu, &paper);
     }
     let mut plants = Vec::new();
     let rnd = |i: usize, k: i32| hash3(i as i32, k, 41) as f64;

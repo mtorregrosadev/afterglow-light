@@ -206,7 +206,7 @@ export const DETAILS = {
     hover: "None.",
   },
   sunset: {
-    about: "Billowing rosy clouds lit from below, drifting slowly across a twilight sky over a soft wash.",
+    about: "Billowing clouds drifting slowly across the whole sky: embers at nightfall, or sunlit by day in the light and pastel palettes.",
     message: "A bloom of the app's colour spreads through the clouds and fades.",
     waiting: "Each app leaves a small glowing pool of its colour in the clouds. Rest your cursor on it for a moment to mark it seen.",
     flash: "The sky brightens.",
@@ -545,8 +545,8 @@ export const WALLPAPERS = [
     id: "meadow",
     name: "meadow",
     about: "Dandelions in the wind. Brush them with the cursor.",
-    tag: "nature",
-    options: [{ key: "tint", label: "palette", choices: [["", "natural"], ["dusk", "dusk"], ["autumn", "autumn"]] }],
+    tag: COMMUNITY,
+    options: [{ key: "tint", label: "palette", choices: [["", "dark"], ["light", "light"], ["pastel", "pastel"]] }],
     reacts: ["pulse", "lanterns", "flash"],
   },
   {
@@ -698,9 +698,9 @@ export const WALLPAPERS = [
   {
     id: "sunset",
     name: "sunset",
-    about: "Billowing rosy clouds lit from below, drifting across a twilight sky.",
-    tag: "sky",
-    options: [{ key: "tint", label: "palette", choices: [["", "rose"], ["golden", "golden"], ["dusk", "dusk"]] }],
+    about: "Billowing clouds drifting across the sky.",
+    tag: COMMUNITY,
+    options: [{ key: "tint", label: "palette", choices: [["", "dark"], ["light", "light"], ["pastel", "pastel"]] }],
     reacts: ["pulse", "lanterns", "flash"],
   },
   {

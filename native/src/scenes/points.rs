@@ -111,7 +111,7 @@ impl Points {
     #[allow(clippy::too_many_arguments)]
     pub fn new(gpu: Device, to: Target, name: &str, soft: bool, vs: &str, vs_cpu: Vertex, ink: Ink, most: usize) -> Points {
         let dims = Dims::new(to.px_w, to.px_h, to.dpr, FINE);
-        let flags = Flags { direct: true, soft, crt: false, fill: false };
+        let flags = Flags { direct: true, soft, crt: false, fill: false, paper: false };
         let draws = match gpu {
             Some(gpu) => Draws::Gpu(Box::new(GpuPoints::new(gpu, to, name, flags, vs, dims, most))),
             None => {

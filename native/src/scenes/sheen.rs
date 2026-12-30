@@ -104,7 +104,7 @@ const PLAIN: &str = "const SPECKS = 0.0;\nconst DITHER = false;\n";
 /// `glyphs`: one atlas slot each: strokes `.-/|=`, or a ramp from faint to bright
 fn make(gpu: &Gpu, to: Target, name: &str, wgsl: &str, glyphs: &str, frame: fn(&Dims, &Look, &Setup) -> Out, setup: Setup) -> Box<dyn Painter> {
     let dims = Dims::new(to.px_w, to.px_h, to.dpr, SIZE);
-    let parts = [include_str!("../common.wgsl"), include_str!("../sheen.wgsl"), PLAIN, wgsl];
+    let parts = [include_str!("../common.wgsl"), include_str!("../sheen.wgsl"), PLAIN, if setup.paper { "const PAPER = true;\n" } else { "const PAPER = false;\n" }, wgsl];
     Box::new(Sheen { layers: Layers::new(gpu, to.format, dims, name, &parts, glyphs, &[CELLS; 4], vec![], PASSES, 32), frame, setup })
 }
 
@@ -248,6 +248,9 @@ pub fn ink_cpu(to: Target, opts: &Opts) -> Option<Box<dyn Painter>> {
 /// lit edge, then the ink.
 fn sunset_setup(opts: &Opts) -> Setup {
     let hex = |v: u32| [16, 8, 0].map(|s| ((v >> s) & 255) as f32 / 255.0);
+    if let Some((first, second)) = own(opts) {
+        return Setup { ink: [dim(second, 0.6), between(second, first, 0.5), first, pale(first, 0.25), [0.0; 3], [0.0; 3]], ..Default::default() };
+    }
     match opts.get("tint").map(String::as_str) {
         Some("light") => Setup { ink: [0x7198bd, 0xe6b588, 0x8d7f9f, 0xdfa898, 0xffe3bd, 0x4d4a72].map(hex), paper: true, ..Default::default() },
         Some("pastel") => Setup { ink: [0xb3a6d8, 0xf3bfc4, 0xa7a0d6, 0xeeb4c8, 0xffeedd, 0x7a68b0].map(hex), paper: true, ..Default::default() },

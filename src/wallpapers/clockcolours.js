@@ -46,12 +46,12 @@ const WALLS = {
     return [bytes(p.hot), readable(bytes(p.ink))];
   },
   sunset: (tint) => {
-    const c = SUNSET[tint] ?? SUNSET.rose;
-    return [bytes(c.sun), bytes(c.horizon)];
+    const p = SUNSET[tint] ?? SUNSET.dark;
+    return [bytes(p.top), bytes(p.low)];
   },
   meadow: (tint) => {
-    const c = MEADOW[tint] ?? MEADOW.natural;
-    return [pale(bytes(c.fluff)), bytes(c.high)];
+    const p = MEADOW[tint] ?? MEADOW.dark;
+    return [bytes(p.top), bytes(p.low)];
   },
   paws: (tint) => {
     const { tints } = PAWS[tint] ?? PAWS.natural;

@@ -52,19 +52,19 @@ export const TINTS = {
 
 const C = (r, g, b) => [r / 255, g / 255, b / 255];
 
-// Sunset: warm glow, horizon rose, clouds
+// Sunset: by dark its two lightest colours; light and pastel, the ink and the sky's top
 // (native/src/scenes/sheen.rs `sunset_setup` holds the same colours)
 export const SUNSET = {
-  rose: { sun: C(255, 200, 170), horizon: C(255, 120, 145), cloud: C(255, 135, 175) },
-  golden: { sun: C(255, 210, 120), horizon: C(255, 130, 85), cloud: C(255, 155, 115) },
-  dusk: { sun: C(255, 195, 165), horizon: C(235, 125, 175), cloud: C(215, 145, 215) },
+  dark: { top: C(255, 153, 92), low: C(255, 87, 107) },
+  light: { top: C(48, 54, 92), low: C(77, 74, 114) },
+  pastel: { top: C(78, 62, 128), low: C(122, 104, 176) },
 };
-// Meadow: grass from foot to tip, dandelion fluff, daisy petals and hearts
-// (native/src/scenes/meadow.rs holds the same colours)
+// Meadow: by dark the dandelions' fluff and the grass; light and pastel, the ink of the
+// grass from foot to tip (native/src/scenes/meadow.rs holds the same colours)
 export const MEADOW = {
-  natural: { low: C(65, 165, 115), high: C(165, 245, 150), fluff: C(230, 240, 235), petal: C(255, 170, 195) },
-  dusk: { low: C(100, 115, 190), high: C(180, 180, 255), fluff: C(225, 215, 255), petal: C(255, 150, 200) },
-  autumn: { low: C(170, 125, 60), high: C(255, 200, 100), fluff: C(245, 230, 205), petal: C(255, 140, 80) },
+  dark: { top: C(248, 251, 249), low: C(165, 245, 150) },
+  light: { top: C(18, 58, 42), low: C(30, 92, 52) },
+  pastel: { top: C(66, 82, 116), low: C(62, 112, 108) },
 };
 
 // Paw prints: one colour per walk, and what prints cool to as they fade

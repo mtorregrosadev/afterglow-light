@@ -124,6 +124,8 @@ impl CornerClock {
         let colours: [Rgb; 2] = match parse_hex(Some(&c.colour)) {
             Some(own) => [own.map(|v| v as f32); 2],
             None if c.colour == "brand" => BRAND.map(|c| c.map(|v| v as f32)),
+            // a light palette's dark ink would be lost in the dark haze: made readable there
+            None if c.haze && wall.iter().flatten().all(|&v| v < 190.0) => wall.map(|c| crate::wallcolours::legible(c.map(|v| v.round() as u8)).map(|v| v as f32)),
             None => wall,
         };
         // in the middle (the screensaver) it is a big clock, three times a corner's
