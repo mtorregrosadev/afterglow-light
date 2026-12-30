@@ -8,9 +8,10 @@ use crate::wallcolours::{Pair, wall_colours};
 
 pub type Rgb = [f32; 3];
 
-/// The two colours, 0..1, when the palette is "my own colours". Only the hue and
-/// how strong it is count: a wallpaper is light on black, so a dark pick is
-/// lifted to full brightness (black itself becomes white).
+/// The two colours, 0..1, when the palette is "my own colours": the first is the
+/// wallpaper's main one. Only the hue and how strong it is count: a wallpaper is
+/// light on black, so a dark pick is lifted to full brightness (black itself
+/// becomes white), and a deep blue a little further, or it hardly shows.
 pub fn own(opts: &Opts) -> Option<(Rgb, Rgb)> {
     if opts.get("tint").is_none_or(|t| t != "custom") {
         return None;
@@ -18,10 +19,28 @@ pub fn own(opts: &Opts) -> Option<(Rgb, Rgb)> {
     let full = |key: &str| {
         let c = parse_hex(opts.get(key))?;
         let most = c[0].max(c[1]).max(c[2]);
-        Some(if most < 5.0 { [1.0; 3] } else { c.map(|v| (v / most) as f32) })
+        if most < 5.0 {
+            return Some([1.0; 3]);
+        }
+        let c = c.map(|v| (v / most) as f32);
+        let dark = luma(c);
+        Some(pale(c, ((LEAST - dark) / (1.0 - dark)).max(0.0)))
     };
     let (first, second) = (full("colour"), full("colour2"));
     Some((first.or(second)?, second.or(first)?))
+}
+
+/// The least a colour of the person's shines (pure red is 0.21)
+const LEAST: f32 = 0.2;
+
+/// How bright a colour looks, 0..1
+pub fn luma(c: Rgb) -> f32 {
+    0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+}
+
+/// `c` at a share of its brightness
+pub fn dim(c: Rgb, k: f32) -> Rgb {
+    c.map(|v| v * k)
 }
 
 /// `c` part of the way to white
@@ -49,8 +68,8 @@ mod tests {
 
     #[test]
     fn own_colours_come_at_full_strength_and_only_when_asked_for() {
-        let opts = |tint: &str| Opts::from([("tint", tint), ("colour", "000080"), ("colour2", "000000")].map(|(k, v)| (k.to_string(), v.to_string())));
+        let opts = |tint: &str| Opts::from([("tint", tint), ("colour", "800000"), ("colour2", "000000")].map(|(k, v)| (k.to_string(), v.to_string())));
         assert_eq!(own(&opts("cool")), None);
-        assert_eq!(own(&opts("custom")), Some(([0.0, 0.0, 1.0], [1.0; 3])));
+        assert_eq!(own(&opts("custom")), Some(([1.0, 0.0, 0.0], [1.0; 3])));
     }
 }

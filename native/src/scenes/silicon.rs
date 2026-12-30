@@ -599,7 +599,7 @@ impl Silicon {
                 (tint, tinted) = (rgb64(m.colour), k);
             }
         }
-        let (flash, ink) = (apps.flash(now) as f64, self.ph.ink);
+        let (flash, ink, signal) = (apps.flash(now) as f64, self.ph.ink, self.ph.signal);
         let (lines, is_dark, left) = (self.lines, self.is_dark, self.left);
         let grid = &mut self.grid;
         grid.clear();
@@ -643,7 +643,10 @@ impl Silicon {
                     let g = (0.4 * (-e / 0.12).exp() + 0.75 * (-e / tau).exp()) * s.power;
                     if g > glow {
                         glow = g;
-                        (col, mix) = (s.colour, 1.0);
+                        (col, mix) = match (s.colour, signal) {
+                            (None, Some(own)) => (Some(own), (g * 1.5).min(1.0)),
+                            (colour, _) => (colour, 1.0),
+                        };
                     }
                     if d < 10.0 {
                         hot = hot.max((-d / 1.6).exp());

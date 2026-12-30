@@ -16,6 +16,7 @@ use crate::cpu::Frame;
 use crate::gpu::Gpu;
 use crate::apps::Apps;
 use crate::noise::sstep;
+use crate::owncolours::own;
 use std::f64::consts::TAU;
 
 const fn c(r: u8, g: u8, b: u8) -> Rgb {
@@ -73,6 +74,7 @@ fn make(gpu: Device, to: Target, opts: &Opts) -> Box<dyn Painter> {
         Some("green") => (c(125, 255, 192), c(51, 255, 153)),
         _ => (c(255, 110, 190), c(95, 145, 255)),
     };
+    let (plus, minus) = own(opts).map_or((plus, minus), |(first, second)| (rgb64(first), rgb64(second)));
     let strands = Strands::new(gpu, to, "magnet", MAX_POLES * LINES * DASHES as usize, 3000);
     Box::new(Magnet { strands, plus, minus, lit: vec![0.0; MAX_POLES * LINES], going: Vec::new(), gone: Vec::new(), last_t: None })
 }

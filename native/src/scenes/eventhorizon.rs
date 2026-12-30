@@ -32,6 +32,7 @@ use super::{Device, Look, Opts, Out, Painter, Target, night};
 use crate::cpu::Frame;
 use crate::gpu::{Dims, FULL, FontSize, Gpu, HALF, Layers, PassSpec, TexSpec, whole_px};
 use crate::noise::{hash, smooth};
+use crate::owncolours::{dim, own, pale};
 use std::f32::consts::{PI, TAU};
 
 type Rgb = [f32; 3];
@@ -79,6 +80,9 @@ const SHS: f32 = 150.0;
 
 /// palettes.js EVENTHORIZON: colour stops by heat, from the cold outer gas to white-hot
 fn stops(opts: &Opts) -> [(f32, Rgb); 5] {
+    if let Some((first, second)) = own(opts) {
+        return [(0.0, dim(second, 0.3)), (0.35, second), (0.55, first), (0.78, pale(first, 0.35)), (1.0, pale(first, 0.93))];
+    }
     match opts.get("tint").map_or("", String::as_str) {
         "fire" => [(0.0, [0.25, 0.04, 0.02]), (0.3, [0.7, 0.15, 0.04]), (0.55, [1.0, 0.42, 0.1]), (0.78, [1.0, 0.72, 0.36]), (1.0, [1.0, 0.97, 0.9])],
         "cool" => [(0.0, [0.03, 0.08, 0.25]), (0.3, [0.1, 0.3, 0.8]), (0.55, [0.25, 0.6, 1.0]), (0.78, [0.6, 0.85, 1.0]), (1.0, [0.95, 0.99, 1.0])],

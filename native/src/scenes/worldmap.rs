@@ -18,6 +18,7 @@ pub(super) mod glow;
 mod lands;
 
 use super::{Device, Look, Opts, Out, Painter, Target, clocktime, night};
+use crate::owncolours::{own, pale};
 use crate::apps::{Apps, ECHO_LIGHT, Fresh};
 use crate::cpu::Frame;
 use crate::gpu::{Dims, FULL, FontSize, Gpu, Layers, PassSpec};
@@ -75,6 +76,9 @@ fn palette(opts: &Opts) -> Palette {
     let flat = |dim: Rgb, land: Rgb, city: Rgb| Palette { dim: [dim, dim], land: [land, land], city };
     // a colour that changes from the top of the map to the bottom, dimmed for the faint light
     let fade = |top: Rgb, bottom: Rgb, city: Rgb| Palette { dim: [top.map(|v| v * 0.55), bottom.map(|v| v * 0.55)], land: [top, bottom], city };
+    if let Some((first, second)) = own(opts) {
+        return fade(first, second, pale(first, 0.85));
+    }
     // the default is the brand's green (`tint=green` asks for it by name)
     match opts.get("tint").map_or("green", String::as_str) {
         "cool" => flat([0.14, 0.14, 0.7], [0.25, 0.85, 1.0], [0.92, 1.0, 1.0]),

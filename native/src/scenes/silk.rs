@@ -16,6 +16,7 @@ use crate::cpu::Frame;
 use crate::cpu::fast::{cos, sin};
 use crate::gpu::Gpu;
 use crate::noise::{hash3, smooth};
+use crate::owncolours::own;
 
 const POINTS: u32 = 420_000;
 const MAX: usize = 12; // patches of colour at once
@@ -47,6 +48,7 @@ fn make(gpu: Device, to: Target, opts: &Opts, drape: bool) -> Box<dyn Painter> {
         "green" => (c(51, 255, 153), c(125, 255, 192)),
         _ => (c(125, 85, 255), c(255, 85, 155)),
     };
+    let (a, b) = own(opts).unwrap_or((a, b));
     // soft: else its short characters stripe the cloth
     let points = Points::new(gpu, to, if drape { "drape" } else { "silk" }, true, include_str!("silk.wgsl"), vertex, FIRST, 1);
     Box::new(Silk { points, drape, a, b })

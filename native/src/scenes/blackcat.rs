@@ -22,6 +22,7 @@
 mod poses;
 
 use super::worldmap::{cell_texture, cpu, glow};
+use crate::owncolours::{own, pale};
 use super::{Device, Look, Opts, Out, Painter, Target, night};
 use crate::apps::Apps;
 use crate::cpu::Frame;
@@ -69,6 +70,9 @@ struct Palette {
 }
 
 fn palette(opts: &Opts) -> Palette {
+    if let Some((first, second)) = own(opts) {
+        return Palette { a: pale(first, 0.3), b: second, eye: first, halo: None };
+    }
     match opts.get("tint").map_or("", String::as_str) {
         "green" => Palette { a: [0.85, 1.0, 0.93], b: [0.2, 1.0, 0.6], eye: [0.78, 1.0, 0.35], halo: None },
         "nooshie" => Palette { a: [0.95, 0.96, 1.0], b: [0.56, 0.6, 0.68], eye: [1.0, 0.56, 0.2], halo: None },

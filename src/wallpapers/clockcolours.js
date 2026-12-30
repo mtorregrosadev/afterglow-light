@@ -186,7 +186,9 @@ export function wallColours(wall, tint, hue = null) {
   // your own two colours, at full strength (corner_colours in native/src/owncolours.rs)
   const [a, b] = [first, second].map((s) => {
     const c = parseHex(s) ?? [255, 255, 255], most = Math.max(...c);
-    return most < 5 ? [255, 255, 255] : c.map((v) => (v / most) * 255);
+    if (most < 5) return [255, 255, 255];
+    const full = c.map((v) => (v / most) * 255), dark = (0.2126 * full[0] + 0.7152 * full[1] + 0.0722 * full[2]) / 255;
+    return pale(full, Math.max(0, (0.2 - dark) / (1 - dark)));
   });
   return [pale(b, 0.5), a];
 }
