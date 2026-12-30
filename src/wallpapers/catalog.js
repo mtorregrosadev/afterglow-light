@@ -5,7 +5,8 @@
 //
 // A wallpaper made by someone from the community has the tag COMMUNITY, which
 // also puts a small tag on its card and lists it after AfterGlow's own, and
-// `by`, the name its page credits (left out unless they want the credit).
+// `by`, the name its page credits (their GitHub name unless they'd rather
+// have another; left out if they don't want to be named).
 //
 // Each option is a query parameter the native scene takes; a choice is
 // [value, label], and the empty value means the wallpaper's own default (left
@@ -546,6 +547,7 @@ export const WALLPAPERS = [
     name: "meadow",
     about: "Dandelions in the wind. Brush them with the cursor.",
     tag: COMMUNITY,
+    by: "mtorregrosadev",
     options: [{ key: "tint", label: "palette", choices: [["", "dark"], ["light", "light"], ["pastel", "pastel"]] }],
     reacts: ["pulse", "lanterns", "flash"],
   },
@@ -700,6 +702,7 @@ export const WALLPAPERS = [
     name: "sunset",
     about: "Billowing clouds drifting across the sky.",
     tag: COMMUNITY,
+    by: "mtorregrosadev",
     options: [{ key: "tint", label: "palette", choices: [["", "dark"], ["light", "light"], ["pastel", "pastel"]] }],
     reacts: ["pulse", "lanterns", "flash"],
   },
@@ -715,8 +718,10 @@ export const WALLPAPERS = [
   },
 ];
 
-// AfterGlow's own first, then the community's (each in the order above)
-WALLPAPERS.sort((a, b) => (a.tag === COMMUNITY) - (b.tag === COMMUNITY));
+// AfterGlow's own first (in the order above), then the community's, one maker's
+// together (by name)
+const maker = (w) => (w.tag === COMMUNITY ? (w.by ?? "") : "");
+WALLPAPERS.sort((a, b) => (a.tag === COMMUNITY) - (b.tag === COMMUNITY) || maker(a).localeCompare(maker(b)));
 
 // "My own colours" at the end of every palette menu, and under it the two colours it
 // asks for (native/src/owncolours.rs). The clock has its own, above; the tail light
