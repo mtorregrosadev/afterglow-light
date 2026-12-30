@@ -46,6 +46,13 @@ export const DETAILS = {
     flash: "The moonlight on its fur brightens.",
     hover: "None: the cursor only marks waiting apps as seen.",
   },
+  meadow: {
+    about: "Grass, daisies and dandelions swaying in gusts, their seeds drifting off.",
+    message: "A ring of seeds in the app's colour spreads out and fades.",
+    waiting: "A tall seed head of its own in the app's colour. Rest your cursor on it to dismiss it.",
+    flash: "The meadow brightens.",
+    hover: "Stems bend away and swing back. Sweep quickly through a dandelion and its seeds scatter, then grow again.",
+  },
   paws: {
     about: "An invisible cat walks across the screen, leaving glowing paw prints that slowly fade.",
     message: "Another cat walks by, its prints in the app's colour.",
@@ -520,6 +527,14 @@ export const WALLPAPERS = [
     about: "Filings of light round drifting magnetic poles.",
     tag: "abstract",
     options: [{ key: "tint", label: "palette", choices: [["", "natural"], ["cool", "cool"], ["warm", "warm"], ["grey", "grey"], ["green", "AfterGlow green"]] }],
+    reacts: ["pulse", "lanterns", "flash"],
+  },
+  {
+    id: "meadow",
+    name: "meadow",
+    about: "Dandelions in the wind. Brush them with the cursor.",
+    tag: "nature",
+    options: [{ key: "tint", label: "palette", choices: [["", "natural"], ["dusk", "dusk"], ["autumn", "autumn"]] }],
     reacts: ["pulse", "lanterns", "flash"],
   },
   {

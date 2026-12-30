@@ -52,6 +52,14 @@ export const TINTS = {
 
 const C = (r, g, b) => [r / 255, g / 255, b / 255];
 
+// Meadow: grass from foot to tip, dandelion fluff, daisy petals and hearts
+// (native/src/scenes/meadow.rs holds the same colours)
+export const MEADOW = {
+  natural: { low: C(65, 165, 115), high: C(165, 245, 150), fluff: C(230, 240, 235), petal: C(255, 170, 195) },
+  dusk: { low: C(100, 115, 190), high: C(180, 180, 255), fluff: C(225, 215, 255), petal: C(255, 150, 200) },
+  autumn: { low: C(170, 125, 60), high: C(255, 200, 100), fluff: C(245, 230, 205), petal: C(255, 140, 80) },
+};
+
 // Paw prints: one colour per walk, and what prints cool to as they fade
 export const PAWS = {
   natural: {
