@@ -1,9 +1,9 @@
 ### New in 0.3.9
 
+- **A new wallpaper, words:** type your own text and see it written in the dark, with a candle drifting over it. Ten fonts, from big ASCII letters to blackletter, and six palettes. Waiting apps light the first letters of your lines. What you type stays on your computer.
 - **Two new wallpapers made by [mtorregrosadev](https://github.com/mtorregrosadev)**, each in dark, light and pastel:
   - **Meadow:** grass, daisies and dandelions swaying in the wind. Sweep the cursor through a dandelion and its seeds scatter.
   - **Sunset:** billowing clouds drifting across the whole sky, with a soft warmth that follows your cursor.
-- **A new wallpaper, words:** type your own text and see it written in the dark, with a candle drifting over it. Ten fonts, from big ASCII letters to blackletter, and six palettes. Waiting apps light the first letters of your lines. What you type stays on your computer.
 - **Your own colours, on every wallpaper.** Choose "my own colours" at the end of a wallpaper's palette menu and pick two. Corners set to match the wallpaper follow them. Each wallpaper keeps its own.
 - **Slow, normal or fast.** Speed is the last choice on a wallpaper's page. Clock, dashboard and world map don't have it, as they show real time, and currents has its own "flow".
 - **Community built:** wallpapers made by people from the community have their own section in Settings, with their maker's name on the page. Rings and tail light, by Ed Stark, are there too. [Make one yourself](https://github.com/wajenaqv/afterglow/blob/main/CONTRIBUTING.md#community-built).
