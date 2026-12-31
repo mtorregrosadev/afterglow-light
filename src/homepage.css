@@ -21,6 +21,7 @@ body[data-page="home"] main {
 body[data-page="home"] .prompt,
 #page-home > section {
   position: relative; /* over the picture */
+  z-index: 1;
 }
 
 /* the picture ends a little above the page's foot, behind the strip */
@@ -50,7 +51,6 @@ body[data-page="home"] .prompt,
 /* black behind the words, as far as they reach and soft at its edges, so
    nothing bright drifts through what you're reading */
 .hm-now {
-  z-index: 0;
   align-self: flex-start;
   max-width: 100%;
 }
@@ -105,7 +105,7 @@ body[data-page="home"] .prompt,
 }
 #hm-waiting li {
   display: grid;
-  grid-template-columns: 1.6ch minmax(0, 19ch) 12ch 8ch max-content;
+  grid-template-columns: 1.6ch minmax(0, 19ch) 12ch 9ch max-content;
   gap: 8px;
   align-items: center;
   min-height: 28px;
