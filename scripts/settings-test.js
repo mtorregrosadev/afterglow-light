@@ -12,7 +12,7 @@ import { existsSync } from "node:fs";
 import { createServer } from "vite";
 import puppeteer from "puppeteer-core";
 
-const PAGES = ["wallpaper", "screensaver", "corners", "edge", "apps", "agents", "awake", "jobs", "activity", "performance", "general", "welcome"];
+const PAGES = ["home", "wallpaper", "screensaver", "corners", "edge", "apps", "agents", "awake", "jobs", "activity", "performance", "general", "welcome"];
 
 function findBrowser() {
   const candidates = [
@@ -133,6 +133,34 @@ async function screensaver(page, settle) {
   if (q.clock_at !== "top-left") fail(`${here}: the arrow keys left the clock at ${q.clock_at}`);
 }
 
+/** The home page: it opens first, its actions take, and "seen" clears what's waiting */
+async function home(page, settle) {
+  const title = () => page.$eval("#hm-title", (x) => x.textContent);
+  const shows = async (want, after) => {
+    for (let i = 0; i < 20 && (await title()) !== want; i++) await settle(50);
+    if ((await title()) !== want) fail(`home: after ${after} it says "${await title()}", not "${want}"`);
+  };
+  await shows("3 waiting", "opening");
+  await page.click('[data-act="quiet"]');
+  await shows("Quiet for 1 hour", "quiet");
+  await page.click('[data-act="quiet"]');
+  await shows("3 waiting", "ending quiet");
+  await page.click('[data-act="pause"]');
+  await shows("Paused", "pause");
+  await page.click('[data-act="pause"]');
+  await shows("3 waiting", "resuming");
+  await page.click('[data-act="awake"]');
+  await page.waitForSelector('[data-act="awake"][aria-pressed="true"]', { timeout: 1000 }).catch(() => fail("home: keep awake didn't take"));
+  await page.click('[data-seen="slack"]');
+  await shows("2 waiting", "one seen");
+  await page.click('[data-key="all"]');
+  await shows("Nothing waiting", "all seen");
+  await page.click('[data-wall="shimmer"]');
+  await page.waitForSelector('[data-wall="shimmer"][aria-pressed="true"]', { timeout: 1000 }).catch(() => fail("home: a click didn't switch the wallpaper"));
+  await page.click('[data-key="surprise"]');
+  await page.waitForSelector('[data-wall="shimmer"][aria-pressed="false"]', { timeout: 1000 }).catch(() => fail("home: surprise me kept the same wallpaper"));
+}
+
 /** The mouse's back and forward buttons, pressed for real, through every kind of page and view */
 async function backAndForward(page) {
   // where the window is: the page, and the view open over it
@@ -159,7 +187,7 @@ async function backAndForward(page) {
     "leaving by Esc, the link or the sidebar adds nothing": [[side("apps"), "apps"], [side("wallpaper"), "wallpaper"], [card("ink"), "wallpaper/ink"], ["esc", "wallpaper"], [card("pond"), "wallpaper/pond"], [".wp-back", "wallpaper"], [card("satin"), "wallpaper/satin"], [side("wallpaper"), "wallpaper"], ["back", "apps"]],
     "the full window": [[side("wallpaper"), "wallpaper"], [card("satin"), "wallpaper/satin"], [".wp-fs", "wallpaper/satin full"], ["back", "wallpaper/satin"], ["forward", "wallpaper/satin full"], ["esc", "wallpaper/satin"], ["back", "wallpaper"]],
     "the screensaver's pickers": [[side("screensaver"), "screensaver"], ['#sv [data-at="saver"]', "screensaver"], ['#sv [data-pick="clock"]', "screensaver picker"], ["back", "screensaver"], ['#sv [data-pick="wall"]', "screensaver picker"], [side("edge"), "edge"], ["back", "screensaver picker"], ["esc", "screensaver"]],
-    "the setup's steps": [[side("general"), "general"], ['a[href="#welcome"]', "welcome welcome"], ["#wl-next", "welcome wallpaper"], ["#wl-next", "welcome your apps"], ["back", "welcome wallpaper"], ["#wl-skip", "welcome done"], ["#wl-back", "welcome wallpaper"], ["#wl-skip", "welcome done"], ["#wl-next", "wallpaper"], ["back", "general"]],
+    "the setup's steps": [[side("general"), "general"], ['a[href="#welcome"]', "welcome welcome"], ["#wl-next", "welcome wallpaper"], ["#wl-next", "welcome your apps"], ["back", "welcome wallpaper"], ["#wl-skip", "welcome done"], ["#wl-back", "welcome wallpaper"], ["#wl-skip", "welcome done"], ["#wl-next", "home"], ["back", "general"]],
     "after a reload": [[side("wallpaper"), "wallpaper"], [card("ink"), "wallpaper/ink"], ["reload", "wallpaper/ink"], ["back", "wallpaper"]],
   };
   for (const [name, steps] of Object.entries(walks)) {
@@ -238,6 +266,7 @@ try {
   await page.reload({ waitUntil: "load" });
   await settle(800);
   takeErrors("start");
+  if ((await page.evaluate(() => location.hash)) !== "#home") fail("home: Settings didn't open on it");
 
   for (const name of PAGES) {
     console.log(`page ${name}`);
@@ -249,6 +278,11 @@ try {
     }, name);
     if (!shown) fail(`${name}: the page didn't show`);
     takeErrors(name);
+    if (name === "home") {
+      await home(page, settle);
+      takeErrors(`${name} (clicking)`);
+      continue;
+    }
     if (name === "welcome") continue; // its buttons move between steps
     // edge's choices wait until it's on
     if (name === "edge" && (await page.$eval("#edge-act", (x) => x.getAttribute("aria-checked"))) !== "true") {

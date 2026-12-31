@@ -64,6 +64,21 @@
   --on: var(--accent); /* what's picked, on black (a card's <3) */
   background: var(--bg);
 }
+/* the home page is one: the wallpaper, with everything written over it */
+:root[data-theme="light"] body[data-page="home"] main {
+  color-scheme: dark;
+  --bg: #000000;
+  --fg: #dcdfdd;
+  --dim: #868b88;
+  --accent: #33ff99;
+  --bright: #ffffff;
+  --on: var(--accent);
+  --on-hover: var(--bright);
+  --ctl: color-mix(in srgb, var(--fg) 13%, var(--bg));
+  --ctl-faint: color-mix(in srgb, var(--fg) 8%, var(--bg));
+  --ctl-edge: color-mix(in srgb, var(--fg) 45%, var(--bg));
+  --quiet: color-mix(in srgb, var(--fg) 72%, var(--bg));
+}
 /* no scanlines or vignette on white */
 :root[data-theme="light"] body::before,
 :root[data-theme="light"] body::after {

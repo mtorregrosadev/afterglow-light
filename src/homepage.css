@@ -1,0 +1,252 @@
+/* Settings → home (src/homepage.js): the wallpaper fills the page, black fades
+   under the words, everything to read at the bottom left. Colours are theme
+   roles only; on this page they're the dark ones in the light theme too
+   (themes.css: pictures of wallpapers are always on black). */
+body[data-page="home"] main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 20px;
+  background: var(--bg);
+  color: var(--fg);
+}
+#page-home:not([hidden]) {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 28px;
+}
+body[data-page="home"] .prompt,
+#page-home > section {
+  position: relative; /* over the picture */
+}
+
+/* the picture ends a little above the page's foot, behind the strip */
+#hm-pic,
+.hm-shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  pointer-events: none;
+}
+#hm-pic {
+  height: calc(100% - 110px);
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+#hm-pic.on {
+  opacity: 1;
+}
+.hm-shade {
+  --strip: calc(60px + 11vw); /* about as high as the strip of wallpapers */
+  height: 100%;
+  background:
+    linear-gradient(to top, var(--bg) var(--strip), transparent calc(var(--strip) + 60px)),
+    radial-gradient(ellipse 80% 62% at 12% 100%, var(--bg) 62%, transparent),
+    radial-gradient(ellipse 260px 70px at 80px 20px, var(--bg) 45%, transparent);
+}
+
+.hm-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 22px;
+  align-items: baseline;
+}
+#hm-title {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.25;
+}
+#page-home p {
+  margin: 6px 0 0;
+  max-width: 62ch;
+  color: var(--quiet);
+  text-shadow: none;
+}
+#page-home p:empty,
+#hm-waiting:empty,
+#hm-fix:empty,
+#hm-all:empty {
+  display: none;
+}
+#hm-fix {
+  margin-top: 14px;
+}
+#page-home a {
+  color: var(--fg);
+  text-underline-offset: 3px;
+}
+#page-home a:hover {
+  color: var(--on);
+}
+
+/* who's waiting */
+#hm-waiting {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+#hm-waiting li {
+  display: grid;
+  grid-template-columns: 1.6ch minmax(0, 19ch) 12ch 8ch max-content;
+  gap: 8px;
+  align-items: center;
+  min-height: 28px;
+}
+#hm-waiting .hm-more {
+  display: block;
+  color: var(--quiet);
+}
+.hm-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.hm-app {
+  overflow: hidden;
+  color: var(--bright);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hm-ago {
+  color: var(--quiet);
+}
+
+/* buttons that read as links: seen, mark all as seen, surprise me */
+#page-home .hm-link,
+#page-home .hm-link:hover {
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#page-home .hm-link:hover {
+  color: var(--on);
+}
+
+/* the quick actions: one line, and two by two in a narrow window */
+#hm-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+  font-size: 13px;
+}
+#hm-acts button,
+.hm-main {
+  padding: 4px 12px;
+}
+#hm-acts button[aria-pressed="true"]:not(:hover) {
+  border-color: var(--on);
+  color: var(--on);
+}
+#page-home .hm-main {
+  border-color: var(--on);
+  background: var(--on);
+  color: var(--bg);
+  font-size: 13px;
+  font-weight: 700;
+}
+#page-home .hm-main:hover {
+  border-color: var(--on-hover);
+  background: var(--on-hover);
+}
+
+/* the strip of wallpapers */
+.hm-bar {
+  display: flex;
+  gap: 22px;
+  align-items: baseline;
+  margin-bottom: 8px;
+  color: var(--quiet);
+  font-size: 13px;
+}
+.hm-bar :first-child {
+  margin-right: auto;
+}
+#page-home .hm-bar a {
+  text-decoration: none;
+}
+#hm-tiles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+.hm-tile,
+#page-home .hm-tile:hover {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--quiet);
+  font-size: 12.5px;
+  text-align: left;
+}
+.hm-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hm-tile img:not([src]) {
+  visibility: hidden; /* no broken-image mark while it's being made */
+}
+.hm-still {
+  aspect-ratio: 16 / 9;
+  border: 1px solid color-mix(in srgb, var(--dim) 45%, var(--bg));
+  background: var(--bg);
+}
+.hm-tile:hover .hm-still {
+  border-color: var(--fg);
+}
+#page-home .hm-tile:hover {
+  color: var(--bright);
+}
+#page-home .hm-tile[aria-pressed="true"] {
+  color: var(--on);
+}
+.hm-tile[aria-pressed="true"] .hm-still {
+  border-color: var(--on);
+}
+.hm-tile span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  /* the words are as wide as the page here: black all the way across */
+  .hm-shade {
+    --strip: calc(60px + 17vw);
+    background:
+      linear-gradient(to top, var(--bg) var(--strip), transparent calc(var(--strip) + 60px)),
+      linear-gradient(to top, var(--bg) 300px, transparent 430px);
+  }
+  #hm-acts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #hm-waiting li {
+    grid-template-columns: 1.6ch minmax(0, 1fr) max-content max-content;
+  }
+  .hm-ago {
+    display: none;
+  }
+  #hm-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .hm-tile:nth-child(n + 4) {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #hm-pic {
+    transition: none;
+  }
+}

@@ -72,7 +72,9 @@ export function say(text) {
   step();
 }
 
-const page = () => location.hash.slice(1).split("/")[0] || "wallpaper"; // #wallpaper/jellyfish is the wallpaper page
+const page = () => location.hash.slice(1).split("/")[0] || "home"; // #wallpaper/jellyfish is the wallpaper page
+// the page as a command's first word: home is just "$ afterglow"
+const word = () => (page() === "home" ? "" : page());
 // a control's flag: its data-pause, name or id (without the page's own
 // prefix), else its label's first words
 function flagOf(el) {
@@ -107,7 +109,7 @@ function commandFor(el) {
   return `${where} --${flagOf(el) || "value"} '…'`;
 }
 function buttonCommand(b) {
-  const p = page();
+  const p = word();
   if ("cmd" in b.dataset) return `${p} ${b.dataset.cmd}`.trim(); // a page's own words for it
   if (b.dataset.set) return `${p} --${b.dataset.set.replaceAll("_", "-")} ${b.dataset.v}`;
   if (b.dataset.style) return `${p} --style ${b.dataset.style}`;
@@ -163,7 +165,7 @@ export function startTerminal({ invoke, status }) {
     if (b && !b.disabled) say(buttonCommand(b));
   });
   addEventListener("hashchange", () => {
-    say(page());
+    say(word());
     paintStatus();
   });
   pollApps();

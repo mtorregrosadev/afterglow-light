@@ -7,7 +7,7 @@ import { esc } from "./appspage.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
-const SHOWN = ["pulse", "flash", "replayed"];
+export const SHOWN = ["pulse", "flash", "replayed"];
 function words(e) {
   switch (e.outcome) {
     case "pulse":

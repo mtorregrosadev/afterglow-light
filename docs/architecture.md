@@ -39,7 +39,7 @@ Reactions that arrive while nobody is watching are held and replayed. AfterGlow 
 - Drawn natively (`native/`, one wall per monitor behind the icons): a wallpaper has a GPU renderer (wgpu) and a CPU one that look the same, picked in Settings, with the CPU as the fallback. `bun run sheets compare` shows them side by side and `bun run test:pictures` checks them. One with no CPU version isn't drawn without a graphics card: the system's own wallpaper shows.
 - The walls pace frames, pause and sleep for every wallpaper; a wallpaper draws a frame for the time it's given and looks complete without the cursor.
 - Windows behind the icons get no mouse events, so the app polls the cursor and hands it to the walls.
-- Settings' previews, stills and the wallpaper page's live picture are drawn by the same code off screen (`previews.rs`).
+- Settings' previews, stills and the live pictures on the home page and a wallpaper's own page are drawn by the same code off screen (`previews.rs`).
 - Add one in `native/src/scenes.rs`, `src/wallpapers/catalog.js` and `WALLPAPERS` in `settings.rs`. A community one has `tag: COMMUNITY` in the catalog and its maker's name in `by`, which puts it in the "community built" tab.
 
 ## Conventions

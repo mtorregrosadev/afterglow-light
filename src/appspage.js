@@ -24,7 +24,7 @@ const setText = (el, text) => {
 // Colours offered besides the app's own (data, like the app colours in apps.rs)
 const SWATCHES = ["#25d366", "#58a6ff", "#8f7bff", "#ff5fa2", "#ff5a4f", "#ffb454", "#33ff99"];
 
-const LISTENERS = {
+export const LISTENERS = {
   notifications: {
     name: "Windows notifications",
     allow: "choose Allow if Windows asks",

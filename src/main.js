@@ -12,7 +12,8 @@
 //                 set_job_tell; agents.rs connect_agent; petpop.rs try_petpop
 //   deskpet.rs    set_deskpet (petpage.js)
 //   edge.rs       set_edge, try_edge (edgepage.js)
-//   hover.rs      set_corner, hover_state, set_hover, set_quiet_now (cornerspage.js)
+//   hover.rs      set_corner, hover_state, set_hover, set_quiet_now (cornerspage.js),
+//                 hover_action "seen" (homepage.js, with signals.rs dismiss_lantern)
 //   host.rs       power_state, set_paused (powerpage.js)
 //   tray.rs       set_pausing, autostart_state, set_autostart
 //   shortcuts.rs  shortcuts_state, set_shortcut, shortcuts_listen (shortcutspage.js)
@@ -44,8 +45,10 @@ import { startReports } from "./reportspage.js";
 import { startScreensaver, DEFAULTS as SCREENSAVER_DEFAULTS } from "./screensaverpage.js";
 import { startSidebar } from "./sidebar.js";
 import { startWallPage } from "./wallpage.js";
+import { startHome } from "./homepage.js";
 import * as nav from "./nav.js";
 import "./wallpage.css";
+import "./homepage.css";
 import markSvg from "../assets/icon/mark.svg?raw";
 import { startTerminal, paintStatus } from "./terminal.js";
 import { livePics } from "./livepics.js";
@@ -72,6 +75,7 @@ function sampleReports() {
   ];
 }
 
+const sampleSeen = new Set(); // the stand-in's waiting apps marked seen, until a reload
 function standIn(cmd, a) {
   let s = {};
   try {
@@ -83,6 +87,12 @@ function standIn(cmd, a) {
     } catch {}
   };
   switch (cmd) {
+    case "dismiss_lantern":
+      sampleSeen.add(a.source);
+      return null;
+    case "hover_action":
+      for (const source of ["slack", "whatsapp", "job:1"]) sampleSeen.add(source);
+      return "all seen";
     case "get_settings":
       return s;
     case "set_wallpaper":
@@ -317,7 +327,7 @@ function standIn(cmd, a) {
         count: 4,
       };
     case "hover_state":
-      return { quiet: !!s.quietNow, quiet_left: s.quietNow?.minutes || null, paused: !!s.paused, awake: false, media: null, waiting: 3, list: [{ name: "Slack", colour: "#e01e5a", count: 1, kind: "", at: Date.now() - 22 * 60000 }, { name: "WhatsApp", colour: "#25d366", count: 3, kind: "", at: Date.now() - 4 * 60000 }, { name: "Claude northlight", colour: "#ffb340", count: null, kind: "needs", at: 0 }], meetings: (() => { const n = Date.now(), m = 60000; return [{ start: n - 120 * m, end: n - 90 * m, title: "inbox zero", all_day: false, day: "" }, { start: n + 12 * m, end: n + 27 * m, title: s.hover?.cal_titles === "busy" ? "busy" : "standup", all_day: false, day: "" }, { start: n + 100 * m, end: n + 160 * m, title: s.hover?.cal_titles === "busy" ? "busy" : "design review", all_day: false, day: "" }]; })(), calendar_status: "", prefs: s.hover ?? { corners: {}, quiet_minutes: 60 } };
+      return { quiet: !!s.quietNow, quiet_left: s.quietNow?.minutes || null, paused: !!s.paused, awake: false, media: null, waiting: 3, list: [{ source: "slack", name: "Slack", colour: "#e01e5a", count: 1, kind: "", at: Date.now() - 22 * 60000 }, { source: "whatsapp", name: "WhatsApp", colour: "#25d366", count: 3, kind: "", at: Date.now() - 4 * 60000 }, { source: "job:1", name: "Claude northlight", colour: "#ffb340", count: null, kind: "needs", at: 0 }].filter((w) => !sampleSeen.has(w.source)), meetings: (() => { const n = Date.now(), m = 60000; return [{ start: n - 120 * m, end: n - 90 * m, title: "inbox zero", all_day: false, day: "" }, { start: n + 12 * m, end: n + 27 * m, title: s.hover?.cal_titles === "busy" ? "busy" : "standup", all_day: false, day: "" }, { start: n + 100 * m, end: n + 160 * m, title: s.hover?.cal_titles === "busy" ? "busy" : "design review", all_day: false, day: "" }]; })(), calendar_status: "", prefs: s.hover ?? { corners: {}, quiet_minutes: 60 } };
     case "set_awake":
       s.awake = a.awake;
       return save();
@@ -370,7 +380,7 @@ document.addEventListener("click", (e) => {
 });
 
 // ---- pages ----
-const PAGES = ["welcome", "wallpaper", "screensaver", "corners", "edge", "apps", "agents", "awake", "jobs", "activity", "performance", "general"];
+const PAGES = ["home", "welcome", "wallpaper", "screensaver", "corners", "edge", "apps", "agents", "awake", "jobs", "activity", "performance", "general"];
 // Settings opened on a page by the app (the first start after installing: welcome)
 // (or on "reports": the tray's "a problem report is waiting" line)
 if (!location.hash && window.__AFTERGLOW_PAGE__ && [...PAGES, "reports"].includes(window.__AFTERGLOW_PAGE__)) history.replaceState(null, "", `#${window.__AFTERGLOW_PAGE__}`);
@@ -390,12 +400,12 @@ function show() {
     $("#reports").scrollIntoView({ block: "start" });
     return;
   }
-  const page = PAGES.includes(first) ? first : "wallpaper";
+  const page = PAGES.includes(first) ? first : "home";
   if (page === "welcome") welcomePage?.show();
   else welcomePage?.leave();
   for (const s of $$("main > section")) s.hidden = s.dataset.page !== page;
   for (const a of $$(".side a")) a.setAttribute("aria-current", a.dataset.page === page ? "page" : "false");
-  $("#cmd").textContent = page;
+  $("#cmd").textContent = page === "home" ? "" : page;
   document.body.dataset.page = page;
   // #wallpaper/<id>: that wallpaper's own page (wallpage.js); anything else closes it
   wallPage.route(page === "wallpaper" ? decodeURIComponent(sub ?? "") || null : null);
@@ -810,7 +820,7 @@ welcomePage = startWelcome({
   choose: (id) => choose(id),
   settings: () => settings,
   done: () => {
-    nav.finish("#wallpaper"); // back doesn't return to the setup
+    nav.finish("#home"); // back doesn't return to the setup
     load().catch(() => {});
   },
 }); // welcomepage.js
@@ -1049,4 +1059,18 @@ startTerminal({
   }),
 });
 startSidebar({ invoke });
-load();
+const homePage = startHome({
+  invoke,
+  pics,
+  inApp: IN_APP,
+  query: (id) => nativeQuery(optionsOf(cards.get(id))),
+  options: (id) => optionsOf(cards.get(id)),
+  fps: () => Math.min(20, savedFps),
+  choose: (id) => choose(id),
+  showing: (id) => {
+    settings.wallpaper = id;
+    markShowing();
+    paintStatus();
+  },
+}); // homepage.js
+load().finally(() => homePage.start());

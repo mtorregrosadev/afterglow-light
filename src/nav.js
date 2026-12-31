@@ -27,7 +27,7 @@ function arrive() {
   const s = history.state;
   if (here && s?.id === here.id) return void (here.hash = location.hash);
   if (here) scrolls.set(here.id, $("main").scrollTop);
-  if (!s?.id) history.replaceState({ id: newId(), from: here?.hash ?? "", depth: 0 }, "", location.hash || "#wallpaper");
+  if (!s?.id) history.replaceState({ id: newId(), from: here?.hash ?? "", depth: 0 }, "", location.hash || "#home");
   // stepped to another wallpaper in the full window: the page under it follows
   else if (here?.view && s.id === here.base && location.hash !== here.hash) history.replaceState(s, "", here.hash);
   here = { ...history.state, hash: location.hash };

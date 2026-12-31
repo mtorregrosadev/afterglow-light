@@ -20,6 +20,9 @@
     <div class="shell">
       <nav class="side" aria-label="settings">
         <div id="mark" class="mark"></div>
+        <ul aria-label="home">
+          <li><a href="#home" data-page="home"><span>home</span></a></li>
+        </ul>
         <h2 class="side-head" id="side-desktop">desktop</h2>
         <ul aria-labelledby="side-desktop">
           <li><a href="#wallpaper" data-page="wallpaper"><span>wallpaper</span> <i></i></a></li>
@@ -43,9 +46,27 @@
       </nav>
 
       <main>
-        <p class="prompt"><span class="ps">$</span> afterglow <span id="cmd">wallpaper</span><span class="cursor" aria-hidden="true"> </span></p>
+        <p class="prompt"><span class="ps">$</span> afterglow <span id="cmd"></span><span class="cursor" aria-hidden="true"> </span></p>
 
-        <!-- wallpaper -->
+        <!-- home: the page the window opens on (src/homepage.js fills it) -->
+        <section id="page-home" data-page="home" hidden>
+          <canvas id="hm-pic" aria-hidden="true"></canvas>
+          <div class="hm-shade" aria-hidden="true"></div>
+          <section aria-labelledby="hm-title">
+            <div class="hm-head"><h1 id="hm-title"></h1><span id="hm-all"></span></div>
+            <p id="hm-under"></p>
+            <div id="hm-fix"></div>
+            <ul id="hm-waiting" aria-label="waiting for you"></ul>
+            <p id="hm-around"></p>
+            <div id="hm-acts" role="group" aria-label="quick actions"></div>
+            <p id="hm-note" role="status"></p>
+          </section>
+          <section aria-labelledby="hm-label">
+            <div class="hm-bar"><span id="hm-label"></span><button type="button" class="hm-link" data-key="surprise" data-cmd="wallpaper --random" title="switch to a random wallpaper">surprise me</button><a href="#wallpaper">all wallpapers &gt;</a></div>
+            <div id="hm-tiles"></div>
+          </section>
+        </section>
+
         <!-- the first-run setup (src/welcomepage.js): the sidebar hides while it's open -->
         <section id="page-welcome" data-page="welcome" hidden>
           <div class="wl-steps" id="wl-steps"></div>

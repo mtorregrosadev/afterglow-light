@@ -25,7 +25,7 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const STEPS = ["welcome", "wallpaper", "your apps", "corners", "done"];
 // The picks (owner, 2026-12-12): exactly these nine, three by three, and no
 // grid of all of them here. Never radar or the black hole in picks.
-const STARTERS = ["jellyfish", "shimmer", "planet", "drape", "worldmap", "clock", "circuit", "pond", "ink"];
+export const STARTERS = ["jellyfish", "shimmer", "planet", "drape", "worldmap", "clock", "circuit", "pond", "ink"];
 const LISTENER_NAMES = { notifications: "Windows notifications", dock: "Dock badges" };
 const KEY = /Mac/.test(navigator.userAgent) ? "Control" : "Ctrl";
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -189,7 +189,7 @@ export function startWelcome({ invoke, pics = null, query = () => "", choose, se
   const finish = () => `<h2>You're set</h2>
     <p class="wl-lede">AfterGlow lives in the ${/Mac/.test(navigator.userAgent) ? "menu bar" : "tray, by the clock on your taskbar"}. Click its AG for your wallpapers, pause, keep awake and Settings.</p>
     <div class="wl-opts"><label class="wl-opt" data-c="login"><span class="wl-x ${S.login ? "on" : ""}">${S.login ? "[x]" : "[ ]"}</span><span>start AfterGlow when I log in</span></label></div>
-    <p class="dim wl-after">Settings opens on the wallpaper page next. Close it any time: AfterGlow keeps running.</p>`;
+    <p class="dim wl-after">Settings opens on its home page next. Close it any time: AfterGlow keeps running.</p>`;
 
   // each step is a view over the page: back goes to the step before (nav.js)
   nav.view("setup", (step) => {
