@@ -80,11 +80,18 @@ export function startActivity({ invoke }) {
         const shown = SHOWN.includes(e.outcome);
         const button = a ? `<button type="button" data-entry="${e.id}" data-app="${esc(e.source)}" aria-label="${a.allowed ? "block" : "allow"} ${esc(a.name)}">${a.allowed ? "block" : "allow"}</button>` : "";
         const head = dayOf(e.at) !== day ? `<p class="act-day">${esc((day = dayOf(e.at)))}</p>` : "";
-        return `${head}<div class="act-row"><span class="dim">${esc(clock(e.at))}</span><span class="act-app">${dot(e.source, e.colour)} ${esc(nameOf(e.source))}</span><span class="${shown ? "" : "dim"}">${esc(words(e))}</span>${button}</div>`;
+        return `${head}<div class="act-row"><span class="dim act-at">${esc(clock(e.at))}</span><span class="act-app">${dot(e.source, e.colour)} ${esc(nameOf(e.source))}</span><span class="act-what${shown ? "" : " dim"}">${esc(words(e))}</span>${button}</div>`;
       })
       .join("");
     if (focused) $(`#act-log [data-entry="${focused}"]`)?.focus();
-    $("#act-none").hidden = rows.length > 0;
+    // nothing to list: say whether that's the log or only this filter
+    const none = $("#act-none");
+    none.hidden = rows.length > 0;
+    none.textContent = !log.length
+      ? "Nothing yet. The next message an app sends shows up here."
+      : `No ${all ? "activity" : "messages"}${pick.value ? ` from ${nameOf(pick.value)}` : ""} yet.${all ? "" : " Unread counts are under everything."}`;
+    $("#act-clear").disabled = !log.length;
+    $("#act-totals").hidden = !log.some((e) => e.kind === "new" || e.kind === "flash");
 
     // per app: shown, not shown (blocked, dropped, too many), still waiting
     const totals = new Map();

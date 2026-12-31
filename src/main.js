@@ -869,7 +869,7 @@ function showOled() {
 // =========================== general ===========================
 const generalNote = $("#general-note");
 $("#autostart").addEventListener("change", (e) =>
-  attempt(invoke("set_autostart", { on: e.target.checked }), () => (e.target.checked = !e.target.checked), generalNote).then((on) => {
+  attempt(invoke("set_autostart", { on: e.target.checked }), () => (e.target.checked = !e.target.checked), $("#startup-note")).then((on) => {
     if (typeof on === "boolean") e.target.checked = on;
   }),
 );
@@ -955,10 +955,10 @@ themeButtons.forEach((b) =>
     showTheme(b.dataset.v);
     try {
       await invoke("set_theme", { theme: b.dataset.v });
-      $("#general-note").textContent = "";
+      $("#theme-note").textContent = "";
     } catch (e) {
       showTheme(before);
-      $("#general-note").textContent = String(e);
+      $("#theme-note").textContent = String(e);
     }
   }),
 );
@@ -974,10 +974,10 @@ syswallButtons.forEach((b) =>
     showSyswall(b.dataset.v);
     try {
       await invoke("set_system_wallpaper", { mode: b.dataset.v });
-      $("#general-note").textContent = "";
+      $("#syswall-note").textContent = "";
     } catch (e) {
       showSyswall(before);
-      $("#general-note").textContent = String(e);
+      $("#syswall-note").textContent = String(e);
     }
   }),
 );

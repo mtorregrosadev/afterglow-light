@@ -70,6 +70,7 @@ export function startApps({ invoke, inApp }) {
   function showListener() {
     const firstTime = !state.setup_done && !!listener;
     $("#setup").hidden = !firstTime;
+    $("#apps-lede").hidden = firstTime; // the setup box says the same
     $("#listen").hidden = firstTime || !listener;
     $("#apps-main").hidden = firstTime;
     if (!listener) return void ($("#listen-problem").hidden = true);
