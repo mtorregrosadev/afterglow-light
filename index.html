@@ -59,24 +59,24 @@
         </section>
 
         <section id="page-wallpaper" data-page="wallpaper">
-          <h2>wallpaper</h2>
+          <h1>wallpaper</h1>
           <p class="dim hint">Every monitor shows the one you pick. Click one to see it big and set it up.</p>
           <div id="wall-tabs" class="tabs" role="tablist" aria-label="wallpaper kinds"></div>
           <div id="cards" class="cards"></div>
 
-          <h3 class="sub">rotation</h3>
+          <h2 class="sub">rotation</h2>
           <div class="list rotate">
             <label><input type="checkbox" id="rotate-on" /> change wallpaper every <select id="rotate-minutes"><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="30">30 minutes</option><option value="60">hour</option></select></label>
             <div class="rotate-walls" id="rotate-walls" hidden></div>
           </div>
 
-          <h3 class="sub">stills</h3>
+          <h2 class="sub">stills</h2>
           <p class="dim hint stills"><span id="still-note">"save a still" on a wallpaper's page saves a PNG at your screen's size to Pictures/AfterGlow.</span> <button type="button" id="open-stills">open folder</button></p>
         </section>
 
         <!-- corners (src/cornerspage.js; the clock's options src/clockpage.js, now playing's src/nowplayingpage.js) -->
         <section id="page-corners" data-page="corners" hidden>
-          <h2>corners</h2>
+          <h1>corners</h1>
           <div id="corners-status" class="status-line">
             <span class="sl-dot"></span>
             <div class="sl-what"><b id="corners-title"></b><span id="corners-sub"></span></div>
@@ -232,7 +232,7 @@
               </div>
             </div>
           </div>
-          <h3 class="sub">for every corner</h3>
+          <h2 class="sub">for every corner</h2>
           <div class="cn-rows">
             <span>actions fire</span>
             <div><div class="seg" role="group" aria-label="when actions fire"><button type="button" data-hover="hold_ctrl" data-v="false">after a 1 s rest</button><button type="button" data-hover="hold_ctrl" data-v="true"><span class="key-name">only while holding Ctrl</span></button></div><p class="dim row-hint" id="cn-ctrl-hint"></p></div>
@@ -253,7 +253,7 @@
 
         <!-- apps -->
         <section id="page-apps" data-page="apps" hidden>
-          <h2>apps</h2>
+          <h1>apps</h1>
           <!-- src/appspage.js -->
           <div id="setup" class="box" hidden>
             <p><span id="setup-how"></span> AfterGlow sees which app and how many, never what it says.</p>
@@ -271,7 +271,7 @@
             <div class="sl-what"><b id="listen-name"></b><span id="listen-status"></span></div>
             <button type="button" class="sl-switch" id="listen-act" role="switch" aria-checked="false"><span class="sw-word">off</span><span class="track" aria-hidden="true"></span></button>
           </div>
-          <p class="dim hint apps-lede">Messages in these apps light up your wallpaper, until you open the app or rest the cursor on its light. AfterGlow sees which app and how many, never what it says.</p>
+          <p class="dim hint apps-lede" id="apps-lede">Messages in these apps light up your wallpaper, until you open the app or rest the cursor on its light. AfterGlow sees which app and how many, never what it says.</p>
           <div id="listen-problem" class="box needs" role="status" hidden>
             <strong id="listen-what"></strong>
             <p id="listen-why"></p>
@@ -280,7 +280,7 @@
 
           <div id="apps-main" class="cols">
             <div class="col">
-            <h3 class="sub">your apps <small>tick an app to let it light up</small></h3>
+            <h2 class="sub">your apps <small>tick an app to let it light up</small></h2>
             <div class="app-tools">
               <input type="text" id="app-find" placeholder="find or add an app" maxlength="32" autocomplete="off" spellcheck="false" aria-label="find or add an app" />
               <span class="dim">new apps start</span>
@@ -293,10 +293,10 @@
             </div>
             <div class="col">
 
-            <h3 class="sub">more connections <small>for apps that don't notify, or exact counts</small></h3>
+            <h2 class="sub">more connections <small>for apps that don't notify, or exact counts</small></h2>
             <div id="connectors" class="app-list"></div>
 
-            <h3 class="sub">how messages show</h3>
+            <h2 class="sub">how messages show</h2>
             <div class="list">
               <label><input type="checkbox" id="echo" /> echo new messages <span class="dim">a new message's light swells a few more times, and once more when you come back to the desktop</span></label>
             </div>
@@ -315,7 +315,7 @@
                 <button type="button" data-signal='{"source":"simulator","kind":"flash"}'>flash</button>
                 <span class="dim" id="waiting"></span>
               </div>
-              <h3 class="sub">from your own scripts</h3>
+              <h2 class="sub">from your own scripts</h2>
               <p class="dim hint">While AfterGlow runs it listens on this computer only. Requests from web pages are refused.</p>
               <p class="endpoint only-win"><span class="dim">PowerShell</span> <code>Invoke-RestMethod http://127.0.0.1:47811/signal -Method Post -Body '{"source":"build","kind":"new"}'</code> <button type="button" data-copy="Invoke-RestMethod http://127.0.0.1:47811/signal -Method Post -Body '{&quot;source&quot;:&quot;build&quot;,&quot;kind&quot;:&quot;new&quot;}'">copy</button></p>
               <p class="endpoint only-win"><span class="dim">Command Prompt</span> <code>curl -X POST http://127.0.0.1:47811/signal -d "{\"source\":\"build\",\"kind\":\"new\"}"</code> <button type="button" data-copy="curl -X POST http://127.0.0.1:47811/signal -d &quot;{\&quot;source\&quot;:\&quot;build\&quot;,\&quot;kind\&quot;:\&quot;new\&quot;}&quot;">copy</button></p>
@@ -334,7 +334,7 @@
 
         <!-- performance (src/powerpage.js) -->
         <section id="page-edge" data-page="edge" hidden>
-          <h2>edge</h2>
+          <h1>edge</h1>
           <div id="edge-status" class="status-line">
             <span class="sl-dot"></span>
             <div class="sl-what"><b id="edge-title"></b><span id="edge-sub"></span></div>
@@ -343,11 +343,11 @@
           <p class="dim hint">When windows hide your desktop, a thin line at the edge of the screen shows each thing waiting. Clicks go straight through it, and it stays away from fullscreen apps and Do Not Disturb.</p>
           <div id="edge-choices" class="cols">
             <div class="col">
-            <h3 class="sub">look</h3>
+            <h2 class="sub">look</h2>
             <div class="edge-looks" role="group" aria-label="look"><button type="button" class="edge-look" data-set="look" data-v="thread"><canvas></canvas><b>thread</b><span>a lit line</span></button><button type="button" class="edge-look" data-set="look" data-v="glyphs"><canvas></canvas><b>glyphs</b><span>a row of characters</span></button><button type="button" class="edge-look" data-set="look" data-v="embers"><canvas></canvas><b>embers</b><span>a string of embers</span></button><button type="button" class="edge-look" data-set="look" data-v="tide"><canvas></canvas><b>tide</b><span>a low wash</span></button></div>
             </div>
             <div class="col">
-            <h3 class="sub">how</h3>
+            <h2 class="sub">how</h2>
             <div class="clock-rows edge-rows">
               <span>shows</span><div><div class="seg" role="group" aria-label="what it shows"><button type="button" data-set="show" data-v="all">everything waiting</button><button type="button" data-set="show" data-v="jobs">jobs only</button></div><p class="dim row-hint" id="edge-show-hint"></p></div>
               <span>side</span><div class="seg" role="group" aria-label="side"><button type="button" data-set="side" data-v="bottom">bottom</button><button type="button" data-set="side" data-v="top">top</button><button type="button" data-set="side" data-v="left">left</button><button type="button" data-set="side" data-v="right">right</button></div>
@@ -359,13 +359,13 @@
             </div>
           </div>
           <div id="edge-fullscreen-part" hidden>
-          <h3 class="sub">full screen</h3>
+          <h2 class="sub">full screen</h2>
           <div class="list">
             <label><input type="checkbox" id="edge-fullscreen" /> show it over apps in full screen too <span class="dim">not over a game, or while a video plays</span></label>
           </div>
           <p class="dim hint">For when full screen is how you work. AfterGlow can't tell a presentation in a browser from a page you're reading, so the edge can show over one: pause AfterGlow before you present.</p>
           </div>
-          <h3 class="sub">tray icon</h3>
+          <h2 class="sub">tray icon</h2>
           <div class="list">
             <label><input type="checkbox" id="edge-tray" /> <span id="edge-tray-label">colour the tray icon with what's waiting</span> <span class="dim">works with the edge off as well</span></label>
           </div>
@@ -374,11 +374,11 @@
 
         <!-- agents (src/jobspage.js too: the same state as jobs) -->
         <section id="page-agents" data-page="agents" hidden>
-          <h2>agents</h2>
+          <h1>agents</h1>
           <p class="dim hint">Coding agents report their work to AfterGlow: running, needs you, done or failed. Connect the ones you use. AfterGlow adds its lines beside your own settings and puts the file back exactly when you disconnect.</p>
           <p class="hint" id="agents-off" hidden>Jobs are off, so a connected agent lights nothing up yet. <button type="button" class="small" id="agents-jobs-on">turn jobs on</button></p>
           <div class="agents-col">
-            <h3 class="sub">connect</h3>
+            <h2 class="sub">connect</h2>
             <div class="app-list">
               <div class="conn-row"><b>Claude Code</b> <span class="dim" id="jobs-claude-state" role="status"></span> <button type="button" id="jobs-claude">connect</button></div>
               <!-- Codex, Gemini, Cursor, opencode, Aider (agents.rs): filled by jobspage.js -->
@@ -400,7 +400,7 @@
 
         <!-- jobs (src/jobspage.js) -->
         <section id="page-jobs" data-page="jobs" hidden>
-          <h2>jobs</h2>
+          <h1>jobs</h1>
           <div id="jobs-status" class="status-line">
             <span class="sl-dot"></span>
             <div class="sl-what"><b id="jobs-title"></b><span id="jobs-sub"></span></div>
@@ -409,30 +409,30 @@
           <p class="dim hint">Long work, like a build, a render or a coding agent, stays lit when it needs you (amber) or failed (red), until you open its window or rest the cursor on its light. When it's done it glows green once, and stays in the waiting list. Connect coding agents on <a href="#agents">agents</a>.</p>
           <div id="jobs-more" class="cols">
             <div class="col">
-            <h3 class="sub">now</h3>
+            <h2 class="sub">now</h2>
             <p class="dim hint" id="jobs-none">Nothing running.</p>
             <div id="jobs-list"></div>
 
-            <h3 class="sub">rules</h3>
+            <h2 class="sub">rules</h2>
             <div class="clock-rows jobs-rows">
               <span>light up after</span><div><select id="jobs-after"><option value="0">any time at all</option><option value="10">10 seconds or more</option><option value="30">30 seconds or more</option><option value="120">2 minutes or more</option></select></div>
               <span>while running</span><label><input type="checkbox" id="jobs-awake" /> keep the computer awake</label>
             </div>
             <div id="jobs-tell-block">
-            <h3 class="sub">how a job tells you</h3>
+            <h2 class="sub">how a job tells you</h2>
             <p class="dim hint">While windows hide the desktop.</p>
             <div class="seg" role="group" aria-label="how a job tells you" id="jobs-tell"><button type="button" data-tell="edge">edge glow</button><button type="button" data-tell="pet">desk pet</button><button type="button" data-tell="both">both</button></div>
             <p class="dim hint" id="jobs-tell-hint"></p>
             <p class="hint"><button type="button" class="small" id="jobs-tell-try">try it</button></p>
             </div>
             <div id="jobs-pet-block" hidden>
-            <h3 class="sub">desk pet</h3>
+            <h2 class="sub">desk pet</h2>
             <p class="dim hint">A small ASCII pet in a corner of the desktop that mirrors your jobs: typing while they run, looking up when one needs you. It is one of the things a corner can hold: <a href="#corners">put it in a corner</a>.</p>
             </div>
             </div>
             <div class="col">
 
-            <h3 class="sub">from scripts</h3>
+            <h2 class="sub">from scripts</h2>
             <p class="dim hint">Coding agents connect on <a href="#agents">agents</a>. Anything else can report a job too:</p>
             <details class="advanced">
               <summary>terminal: light up any command (aglow)</summary>
@@ -451,25 +451,25 @@
         </section>
 
         <section id="page-performance" data-page="performance" hidden>
-          <h2>performance</h2>
+          <h1>performance</h1>
           <div id="power-status" class="status-line">
             <span class="sl-dot"></span>
             <div class="sl-what"><b id="power-title" role="status"></b><div id="power-screens"></div><span id="power-cpu" hidden></span></div>
-            <button type="button" class="sl-act sl-main" id="pause-now">click to pause</button>
+            <button type="button" class="sl-act sl-main" id="pause-now">pause</button>
           </div>
           <p class="hint" id="power-still" hidden></p>
           <p class="dim hint">A paused wallpaper stops drawing and costs almost nothing.</p>
 
           <div class="cols">
           <div class="col">
-          <h3 class="sub">pause by itself</h3>
+          <h2 class="sub">pause by itself</h2>
           <div class="list">
             <label><input type="checkbox" data-pause="covered" /> when windows hide it <span class="dim">each monitor on its own</span></label>
             <label><input type="checkbox" data-pause="fullscreen" /> when an app is fullscreen <span class="dim">games, videos, presentations</span></label>
             <label id="battery-rule"><input type="checkbox" data-pause="battery" /> on battery <span class="dim" id="battery-also"></span></label>
           </div>
 
-          <h3 class="sub">frame rate</h3>
+          <h2 class="sub">frame rate</h2>
           <div class="seg seg-radios" role="radiogroup" aria-label="frame rate">
             <label><input type="radio" name="fps" value="30" />smooth · 30 fps</label>
             <label><input type="radio" name="fps" value="20" />light · 20 fps</label>
@@ -477,7 +477,7 @@
           </div>
           <p class="dim row-hint" id="fps-hint"></p>
 
-          <h3 class="sub">OLED care</h3>
+          <h2 class="sub">OLED care</h2>
           <div class="list">
             <label><input type="checkbox" id="oled" /> lower the risk of burn-in</label>
           </div>
@@ -489,7 +489,7 @@
           </div>
 
           <div class="col">
-          <h3 class="sub">rendering</h3>
+          <h2 class="sub">rendering</h2>
           <!-- a Mac always draws on its graphics card (settings.rs RENDERERS): no choice to make -->
           <div class="seg seg-radios not-mac" role="radiogroup" aria-label="rendering">
             <label><input type="radio" name="render" value="auto" />automatic</label>
@@ -497,7 +497,7 @@
             <label><input type="radio" name="render" value="cpu" />CPU</label>
           </div>
           <p class="dim row-hint not-mac" id="render-hint"></p>
-          <p class="dim hint running">drawing on: <span id="running">…</span></p>
+          <p class="dim row-hint running">Now: <span id="running">…</span></p>
           </div>
           </div>
           <p class="hint" id="power-note" role="status"></p>
@@ -505,7 +505,7 @@
 
         <!-- screensaver (src/screensaverpage.js) -->
         <section id="page-screensaver" data-page="screensaver" hidden>
-          <h2>screensaver</h2>
+          <h1>screensaver</h1>
           <div id="ss-status" class="status-line">
             <span class="sl-dot"></span>
             <div class="sl-what"><b id="ss-title"></b><span id="ss-sub"></span></div>
@@ -518,7 +518,7 @@
 
         <!-- awake (src/awakepage.js) -->
         <section id="page-awake" data-page="awake" hidden>
-          <h2>awake</h2>
+          <h1>awake</h1>
           <div id="awake-status" class="status-line" role="status">
             <span class="sl-dot"></span>
             <div class="sl-what"><b id="awake-title"></b><span id="awake-sub"></span></div>
@@ -527,12 +527,12 @@
 
           <div class="cols awake-cols">
           <div class="col awake-hand">
-          <h3 class="sub">by hand</h3>
+          <h2 class="sub">by hand</h2>
           <div class="seg awake-now" id="awake-now" role="group" aria-label="keep awake by hand"><button type="button" data-set="by-hand" data-v="off" aria-pressed="true">off</button><button type="button" data-set="by-hand" data-v="30" aria-pressed="false">30 min</button><button type="button" data-set="by-hand" data-v="60" aria-pressed="false">1 hour</button><button type="button" data-set="by-hand" data-v="120" aria-pressed="false">2 hours</button><button type="button" data-set="by-hand" data-v="on" aria-pressed="false" title="until you turn it off">until I turn it off</button></div>
           </div>
 
           <div class="col awake-apps-col">
-          <h3 class="sub">while an app runs <small>stay awake while one of these is open, or in front</small></h3>
+          <h2 class="sub">while an app runs <small>stay awake while one of these is open, or in front</small></h2>
           <div id="awake-apps"></div>
           <input type="text" id="awake-find" placeholder="find a running app" maxlength="40" autocomplete="off" spellcheck="false" aria-label="find a running app" />
           <div id="awake-found" class="awake-found" role="list"></div>
@@ -542,7 +542,7 @@
           </div>
 
           <div class="col awake-opts">
-          <h3 class="sub">options</h3>
+          <h2 class="sub">options</h2>
           <div class="list">
             <label><input type="checkbox" id="awake-screen" /> keep the screen on too <span class="dim">windows left open can burn in on an OLED</span></label>
             <label id="awake-saver-row" class="awake-sub"><input type="checkbox" id="awake-saver" name="screensaver" /> the screensaver still starts <span class="dim" id="awake-saver-note">when you step away</span></label>
@@ -555,16 +555,17 @@
 
         <!-- activity (src/activitypage.js) -->
         <section id="page-activity" data-page="activity" hidden>
-          <h2>activity</h2>
+          <h1>activity</h1>
           <p class="dim hint">What lit your wallpaper, and what didn't. Kept until AfterGlow quits.</p>
           <div class="act-tools">
-            <div class="seg" id="act-show" role="group" aria-label="show"><button type="button" data-v="lit" aria-pressed="true">what lit up</button><button type="button" data-v="all" aria-pressed="false">everything</button></div>
+            <div class="seg" id="act-show" role="group" aria-label="show"><button type="button" data-v="lit" aria-pressed="true">messages</button><button type="button" data-v="all" aria-pressed="false">everything</button></div>
             <select id="act-app" aria-label="which app"><option value="">every app</option></select>
-            <button type="button" id="act-clear">clear</button> <span id="act-note" role="status"></span>
+            <button type="button" id="act-clear">clear</button>
           </div>
+          <p class="hint" id="act-note" role="status"></p>
           <div id="act-log" class="app-list"></div>
-          <p class="dim hint" id="act-none">Nothing yet.</p>
-          <details class="advanced">
+          <p class="dim hint" id="act-none"></p>
+          <details class="advanced" id="act-totals">
             <summary>totals by app</summary>
             <div class="scroll-x"><table class="apps" id="act-apps">
               <thead><tr><th>app</th><th>shown</th><th>waiting</th><th>not shown</th><th>last</th></tr></thead>
@@ -575,21 +576,24 @@
 
         <!-- general: startup, updates, and about AfterGlow -->
         <section id="page-general" data-page="general" hidden>
-          <h2>general</h2>
+          <h1>general</h1>
           <div class="cols">
           <div class="col">
-          <h3 class="sub">theme</h3>
+          <h2 class="sub">theme</h2>
           <p class="dim hint" id="theme-hint">This window's colours. Wallpapers, the clock and reactions keep their own.</p>
           <div class="seg themes" id="themes" role="group" aria-label="theme" aria-describedby="theme-hint"><button type="button" data-set="theme" data-v="light">light</button><button type="button" data-set="theme" data-v="dark">dark</button><button type="button" data-set="theme" data-v="afterglow">afterglow</button></div>
-          <h3 class="sub">startup</h3>
+          <p class="hint" id="theme-note" role="status"></p>
+          <h2 class="sub">startup</h2>
           <div class="list">
             <label><input type="checkbox" id="autostart" /> start at login</label>
           </div>
-          <p class="hint"><a href="#welcome">run the setup again</a> <span class="dim">the five steps from the first start: wallpaper, apps, corners</span></p>
-          <h3 class="sub">system wallpaper</h3>
+          <p class="hint" id="startup-note" role="status"></p>
+          <p class="hint again"><a href="#welcome">run the setup again</a> <span class="dim">the five steps from the first start: wallpaper, apps, corners</span></p>
+          <h2 class="sub">system wallpaper</h2>
           <p class="dim hint" id="syswall-hint">What your computer shows where AfterGlow can't draw: the lock screen, Mission Control on a Mac, a moment while the wallpaper wakes on Windows. Quit puts your own back.</p>
           <div class="seg" id="syswall" role="group" aria-label="system wallpaper" aria-describedby="syswall-hint"><button type="button" data-v="still">a still of this wallpaper</button><button type="button" data-v="black">black</button><button type="button" data-v="mine">my own</button></div>
-          <h3 class="sub">updates</h3>
+          <p class="hint" id="syswall-note" role="status"></p>
+          <h2 class="sub">updates</h2>
           <div id="update-status" class="status-line">
             <span class="sl-dot"></span>
             <div class="sl-what"><b id="update-text"></b></div>
@@ -599,8 +603,31 @@
             <label><input type="checkbox" id="check-updates" /> look for updates <span class="dim">asks once a day, counted by version and system only; installed only when you restart</span></label>
           </div>
           <p class="hint" id="general-note" role="status"></p>
+          </div>
+
+          <div class="col">
+          <h2 class="sub">shortcuts</h2>
+          <p class="dim hint" id="shortcuts-hint">Optional keys that work whatever app is in front. Off until you record them: click a field, then press the keys. Using one shows nothing but the change itself.</p>
+          <div class="keys-rows" id="shortcuts" aria-describedby="shortcuts-hint">
+            <div class="keys-row" data-shortcut="pause">
+              <span class="keys-what">pause wallpaper <span class="dim">freezes it, or runs it again</span></span>
+              <button type="button" class="keys-clear ghost" aria-label="pause wallpaper: clear its keys" hidden>clear</button>
+              <button type="button" class="keys-field" aria-label="pause wallpaper: record its keys"></button>
+            </div>
+            <div class="keys-row" data-shortcut="seen">
+              <span class="keys-what">mark all as seen <span class="dim">clears the edge and the desk pet; the waiting list keeps everything</span></span>
+              <button type="button" class="keys-clear ghost" aria-label="mark all as seen: clear its keys" hidden>clear</button>
+              <button type="button" class="keys-field" aria-label="mark all as seen: record its keys"></button>
+            </div>
+            <div class="keys-row" data-shortcut="screensaver">
+              <span class="keys-what">start screensaver <span class="dim">now, whatever its timer says</span></span>
+              <button type="button" class="keys-clear ghost" aria-label="start screensaver: clear its keys" hidden>clear</button>
+              <button type="button" class="keys-field" aria-label="start screensaver: record its keys"></button>
+            </div>
+          </div>
+          <p class="hint" id="shortcuts-note" role="status"></p>
           <!-- problem reports (reports.rs, src/reportspage.js): kept here, sent only by hand -->
-          <h3 class="sub" id="reports">problem reports</h3>
+          <h2 class="sub" id="reports">problem reports</h2>
           <p class="dim hint" id="rp-hint">If AfterGlow hits a problem it keeps a short report on this computer. Nothing is sent unless you click send. A report says which version, system and wallpaper, and where it went wrong: nothing about your apps, messages or files.</p>
           <div class="status-line" id="rp-status" data-state="off">
             <span class="sl-dot"></span>
@@ -614,36 +641,13 @@
           <p class="dim row-hint" id="rp-where" hidden>Send posts this text, and nothing else, to <span id="rp-to">afterglow-updates.heywajih.com</span>, then removes it here. Discard only removes it. <a href="https://github.com/wajenaqv/afterglow/blob/main/docs/what-afterglow-sends.md" target="_blank" rel="noreferrer">everything AfterGlow can send</a></p>
           <div class="seg" id="rp-ask" role="group" aria-label="when there is a report" aria-describedby="rp-ask-hint"><button type="button" data-v="ask">ask me</button><button type="button" data-v="never">never ask</button></div>
           <p class="dim row-hint" id="rp-ask-hint"></p>
-          </div>
-
-          <div class="col">
-          <h3 class="sub">shortcuts</h3>
-          <p class="dim hint" id="shortcuts-hint">Optional keys that work whatever app is in front. Off until you record them: click a field, then press the keys. Using one shows nothing but the change itself.</p>
-          <div class="keys-rows" id="shortcuts" aria-describedby="shortcuts-hint">
-            <div class="keys-row" data-shortcut="pause">
-              <span class="keys-what">pause wallpaper <span class="dim">freezes it, or runs it again</span></span>
-              <button type="button" class="keys-field" aria-label="pause wallpaper: record its keys"></button>
-              <button type="button" class="keys-clear ghost" aria-label="pause wallpaper: clear its keys" hidden>clear</button>
-            </div>
-            <div class="keys-row" data-shortcut="seen">
-              <span class="keys-what">mark all as seen <span class="dim">clears the edge and the desk pet; the waiting list keeps everything</span></span>
-              <button type="button" class="keys-field" aria-label="mark all as seen: record its keys"></button>
-              <button type="button" class="keys-clear ghost" aria-label="mark all as seen: clear its keys" hidden>clear</button>
-            </div>
-            <div class="keys-row" data-shortcut="screensaver">
-              <span class="keys-what">start screensaver <span class="dim">now, whatever its timer says</span></span>
-              <button type="button" class="keys-field" aria-label="start screensaver: record its keys"></button>
-              <button type="button" class="keys-clear ghost" aria-label="start screensaver: clear its keys" hidden>clear</button>
-            </div>
-          </div>
-          <p class="hint" id="shortcuts-note" role="status"></p>
-          <h3 class="sub">about</h3>
-          <p class="hint"><span id="about-version">AfterGlow</span>. ASCII live wallpapers that react to your apps. MIT licensed.</p>
-          <p class="dim hint"><a href="https://github.com/wajenaqv/afterglow" target="_blank" rel="noreferrer">github.com/wajenaqv/afterglow</a></p>
-          <!-- a nod to the maker: their MW ribbon, a link to heywajih.com (owner, 2026-12-03) -->
-          <p class="hint"><a class="made-by" href="https://heywajih.com/" target="_blank" rel="noopener" title="heywajih.com">made by <svg viewBox="-92 -52 184 104" aria-label="Wajih" role="img"><path fill="currentColor" d="M-60 -50 L-10 0 L20 -30 L50 0 L90 -40 L60 50 L10 0 L-20 30 L-50 0 L-90 40 Z"/></svg></a></p>
-          <p class="hint">Something wrong? Copy the details, then paste them into a report on GitHub. They hold versions and settings, never messages.</p>
+          <h2 class="sub">get help</h2>
+          <p class="dim hint">Something wrong? Copy the details, then paste them into a report on GitHub. They hold versions and settings, never messages.</p>
           <p class="about-acts"><button type="button" id="copy-details">copy details</button> <button type="button" id="report">report a problem</button> <button type="button" id="open-log">open the log</button> <span class="dim" id="log-note" role="status"></span></p>
+          <h2 class="sub">about</h2>
+          <p class="dim hint"><span id="about-version">AfterGlow</span>. ASCII live wallpapers that react to your apps. MIT licensed.</p>
+          <!-- a nod to the maker: their MW ribbon, a link to heywajih.com (owner, 2026-12-03) -->
+          <p class="about-links"><a href="https://github.com/wajenaqv/afterglow" target="_blank" rel="noreferrer">github.com/wajenaqv/afterglow</a> <a class="made-by" href="https://heywajih.com/" target="_blank" rel="noopener" title="heywajih.com">made by <svg viewBox="-92 -52 184 104" aria-label="Wajih" role="img"><path fill="currentColor" d="M-60 -50 L-10 0 L20 -30 L50 0 L90 -40 L60 50 L10 0 L-20 30 L-50 0 L-90 40 Z"/></svg></a></p>
           </div>
           </div>
         </section>
