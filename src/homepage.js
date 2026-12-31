@@ -195,7 +195,7 @@ export function startHome({ invoke, pics, inApp, query, options, fps, choose, sh
     const h = Math.max(9, Math.min(1200, Math.round((w * r.height) / r.width)));
     const key = `${id}?${query(id)} ${w}x${h}`;
     if (live?.key === key) return;
-    const me = { key, first: true, told: "" };
+    const me = { key, first: true, told: "", lit: 0 };
     live = me; // (the last one's loop ends; wall_live replaces it in the app)
     try {
       await invoke("wall_live", { id, query: query(id), w, h, dpr: w / Math.max(960, r.width) });
@@ -210,8 +210,8 @@ export function startHome({ invoke, pics, inApp, query, options, fps, choose, sh
     const ctx = pic.getContext("2d");
     while (live === me) {
       const t0 = performance.now();
-      // paused holds the picture still too
-      const still = document.hidden || (!me.first && state.hover.paused);
+      // paused holds the picture still too, once the lights it was told have come up
+      const still = document.hidden || (state.hover.paused && !me.first && performance.now() > me.lit);
       if (!still) {
         let bytes;
         try {
@@ -247,6 +247,7 @@ export function startHome({ invoke, pics, inApp, query, options, fps, choose, sh
     const told = JSON.stringify([items, state.unread]);
     if (live.told === told) return;
     live.told = told;
+    live.lit = performance.now() + 3000;
     invoke("wall_react", { reaction: { type: "lanterns", items } });
     invoke("wall_react", { reaction: { type: "count", n: state.unread } });
   }
