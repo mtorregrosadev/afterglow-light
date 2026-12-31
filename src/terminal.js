@@ -129,8 +129,9 @@ async function pollApps() {
   if (document.hidden) return;
   try {
     const list = (await invokeFn("apps_state")).apps;
-    const waiting = await invokeFn("unread_by_app");
-    apps = { on: list.filter((a) => a.allowed).length, waiting: Object.values(waiting ?? {}).reduce((a, b) => a + (Number(b) || 0), 0) };
+    // (as the home page counts them: apps and jobs that want you, not marked seen)
+    const waiting = ((await invokeFn("hover_state")).list ?? []).filter((w) => w.kind !== "done").length;
+    apps = { on: list.filter((a) => a.allowed).length, waiting };
   } catch {}
   paintStatus();
 }

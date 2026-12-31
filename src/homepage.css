@@ -7,6 +7,7 @@ body[data-page="home"] main {
   display: flex;
   flex-direction: column;
   padding-bottom: 20px;
+  overflow-x: hidden; /* (the black behind the words reaches a little past the edge) */
   background: var(--bg);
   color: var(--fg);
 }
@@ -43,8 +44,23 @@ body[data-page="home"] .prompt,
   height: 100%;
   background:
     linear-gradient(to top, var(--bg) var(--strip), transparent calc(var(--strip) + 60px)),
-    radial-gradient(ellipse 80% 62% at 12% 100%, var(--bg) 62%, transparent),
     radial-gradient(ellipse 260px 70px at 80px 20px, var(--bg) 45%, transparent);
+}
+
+/* black behind the words, as far as they reach and soft at its edges, so
+   nothing bright drifts through what you're reading */
+.hm-now {
+  z-index: 0;
+  align-self: flex-start;
+  max-width: 100%;
+}
+.hm-now::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -10px -22px -10px -40px;
+  background: var(--bg);
+  filter: blur(18px);
 }
 
 .hm-head {
@@ -221,12 +237,11 @@ body[data-page="home"] .prompt,
 }
 
 @media (max-width: 760px) {
-  /* the words are as wide as the page here: black all the way across */
   .hm-shade {
     --strip: calc(60px + 17vw);
-    background:
-      linear-gradient(to top, var(--bg) var(--strip), transparent calc(var(--strip) + 60px)),
-      linear-gradient(to top, var(--bg) 300px, transparent 430px);
+  }
+  .hm-now {
+    align-self: stretch;
   }
   #hm-acts {
     display: grid;

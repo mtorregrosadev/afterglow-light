@@ -6,10 +6,9 @@ import { WALLPAPERS } from "./wallpapers/catalog.js";
 import { layoutOf } from "./cornerspage.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
-const sum = (o) => Object.values(o ?? {}).reduce((a, n) => a + (Number(n) || 0), 0);
 
 /** page -> [text, is it on] from what Rust says. Parts that couldn't be read are missing. */
-export function states({ settings: s, apps, unread, awake, jobs, playing, hover }) {
+export function states({ settings: s, apps, awake, jobs, playing, hover }) {
   const out = {};
   if (s) {
     out.wallpaper = [(WALLPAPERS.find((w) => w.id === (s.wallpaper ?? "jellyfish"))?.name ?? s.wallpaper).toLowerCase(), true];
@@ -21,7 +20,8 @@ export function states({ settings: s, apps, unread, awake, jobs, playing, hover 
   }
   if (apps) {
     const on = apps.apps.filter((a) => a.allowed).length;
-    const waiting = sum(unread);
+    // (as the home page counts them: apps not marked seen)
+    const waiting = (hover?.list ?? []).filter((w) => !w.kind).length;
     out.apps = waiting ? [`${waiting} waiting`, true] : on ? [`${on} allowed`, true] : ["none yet", false];
   }
   if (s && jobs) {
@@ -56,8 +56,8 @@ export function startSidebar({ invoke }) {
     if (running) return void (again = true);
     running = true;
     const get = (cmd) => invoke(cmd).catch(() => null);
-    const [settings, apps, unread, awake, jobs, playing, hover] = await Promise.all(["get_settings", "apps_state", "unread_by_app", "awake_state", "jobs_state", "now_playing_state", "hover_state"].map(get));
-    for (const [page, [text, on]] of Object.entries(states({ settings, apps, unread, awake, jobs, playing, hover }))) {
+    const [settings, apps, awake, jobs, playing, hover] = await Promise.all(["get_settings", "apps_state", "awake_state", "jobs_state", "now_playing_state", "hover_state"].map(get));
+    for (const [page, [text, on]] of Object.entries(states({ settings, apps, awake, jobs, playing, hover }))) {
       const el = $(`.side a[data-page="${page}"] i`);
       if (!el) continue;
       if (el.textContent !== text) el.textContent = text;
